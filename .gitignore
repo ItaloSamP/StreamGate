@@ -8,8 +8,9 @@ Thumbs.db
 .idea/
 .vscode/
 
-# Skills do projeto sao versionadas em .agents/skills
-/.claude/
+# Harness do time (.claude/) e versionado; so o que e local fica fora
+/.claude/settings.local.json
+/.claude/worktrees/
 /skills-lock.json
 
 coverage/
@@ -66,16 +67,16 @@ scripts/smokes/reports/*
 
 infra/volumes/
 
-# AG Kit / Agents — version the shared structure
-!/.agents/
-/.agents/*
-!/.agents/agent/
-!/.agents/rules/
-!/.agents/scripts/
-!/.agents/skills/
-!/.agents/workflows/
-!/.agents/ARCHITECTURE.md
-
-# AG Kit — ignore local-only / runtime items
-/.agents/memory/
-/.agents/mcp_config.json
+# Harness
+.specs/logs/
+prototypes/**/node_modules/
+.taste-skill/
+.env.*
+!.env.example
+.mcp.local.json
+data/raw/
+dados/
+*.parquet
+*.pkl
+*.joblib
+*.pbix
