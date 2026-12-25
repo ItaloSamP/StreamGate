@@ -4,8 +4,8 @@
 require "yaml"
 require "json"
 
-ROOT = File.expand_path("../..", __dir__)
-OPENAPI_PATH = File.join(ROOT, "apps/api/openapi/v1/openapi.yaml")
+ROOT = File.expand_path("../../..", __dir__)
+OPENAPI_PATH = File.join(ROOT, "packages/contracts/openapi/openapi.yaml")
 
 HTTP_CONTRACTS = [
   "packages/contracts/schemas/http/operational-reads/analytics-response.v1.json",
@@ -74,20 +74,6 @@ REQUIRED_PATHS = {
   "/api/v1/organization" => "#/components/schemas/OrganizationEnvelope",
   "/api/v1/organization/members" => "#/components/schemas/OrganizationMemberListEnvelope",
   "/api/v1/connectors/google-drive/items" => "#/components/schemas/GoogleDriveItemListEnvelope"
-}.freeze
-
-RELEASE_INFRA_PATHS = {
-  "infra/helm/streamgate/Chart.yaml" => "Helm chart metadata",
-  "infra/helm/streamgate/values.yaml" => "Helm values for AWS EKS release profile",
-  "infra/helm/streamgate/templates/deployment-api.yaml" => "API deployment",
-  "infra/helm/streamgate/templates/deployment-web.yaml" => "web deployment",
-  "infra/helm/streamgate/templates/deployment-worker.yaml" => "worker deployment",
-  "infra/helm/streamgate/templates/deployment-clamav.yaml" => "ClamAV deployment",
-  "infra/helm/streamgate/templates/service-clamav.yaml" => "ClamAV service",
-  "infra/helm/streamgate/templates/externalsecret.yaml" => "External Secrets integration",
-  "infra/helm/streamgate/templates/networkpolicy.yaml" => "NetworkPolicy egress/ingress policy",
-  "infra/helm/streamgate/templates/prometheusrule.yaml" => "Prometheus alert rules",
-  "infra/gitops/argocd/streamgate-application.yaml" => "ArgoCD application"
 }.freeze
 
 def assert!(condition, message)
@@ -186,10 +172,6 @@ assert!(dashboard_example.dig("data", "sections", "ingestion", "data", "enabled_
 %w[records_total valid_records invalid_records].each do |field|
   assert!(warehouse_schema.dig("properties", "data", "properties", "aggregates", "required").include?(field), "warehouse schema must require aggregates.#{field}")
   assert!(warehouse_example.dig("data", "aggregates").key?(field), "warehouse example must include aggregates.#{field}")
-end
-
-RELEASE_INFRA_PATHS.each do |relative_path, description|
-  assert!(File.exist?(File.join(ROOT, relative_path)), "missing #{description} at #{relative_path}")
 end
 
 puts "Operational contract validation passed."

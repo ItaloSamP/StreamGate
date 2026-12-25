@@ -7,7 +7,7 @@ info:
     O runtime operacional consolida runtime real de worker com RabbitMQ, camada materializada de analytics
     e leituras operacionais de quarantine/audit/DLQ.
 servers:
-  - url: http://localhost:3000
+  - url: http://localhost:23000
     description: Desenvolvimento local
 tags:
   - name: Health
@@ -1644,7 +1644,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
         '422':
-          description: Estado invalido ou idempotency key ausente
+          description: Estado invalido, idempotency key ausente ou arquivo infectado (`malware_detected`)
           content:
             application/json:
               schema:
@@ -1720,6 +1720,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Payload invalido (`invalid_payload`) ou arquivo infectado (`malware_detected`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
   /api/v1/dlq-replay-requests/{id}/approve:
     post:
@@ -1777,7 +1783,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DlqReplayRequestResponseEnvelope'
         '422':
-          description: Solicitacao nao aprovada ou payload invalido
+          description: Solicitacao nao aprovada, payload invalido ou arquivo infectado (`malware_detected`)
           content:
             application/json:
               schema:
@@ -1822,6 +1828,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ArtifactDownloadUrlResponseEnvelope'
+        '422':
+          description: Arquivo infectado (`malware_detected`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
   /api/v1/notifications:
     get:

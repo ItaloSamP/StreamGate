@@ -1,27 +1,28 @@
-# 📜 StreamGate Contracts
+# Contratos
 
-Este pacote atua como a única fonte da verdade (SSOT) para comunicação entre o **Command Center (Frontend)** e a **API Server (Backend)**.
+| Pasta | Conteúdo |
+|---|---|
+| `openapi/openapi.yaml` | API HTTP da v1 (servida em `/api-docs`) |
+| `schemas/` | JSON Schema de respostas e eventos |
+| `examples/` | Exemplos por schema |
+| `scripts/validate.rb` | Confere presença e forma dos contratos; não valida respostas reais da API |
 
-## 🌟 O que são os contratos?
+Compatibilidade:
 
-Os contratos garantem que o frontend não envie payloads inesperados e o backend não retorne estruturas não documentadas. Usamos schemas **OpenAPI** (YAML/JSON) para definir rigidamente os Bounded Contexts.
+- Evolução aditiva dentro da mesma versão; a API muda no mesmo ciclo do contrato.
+- Remover, renomear, mudar tipo ou tornar obrigatório um campo exige nova versão.
+- `error.code` é contrato, não texto livre.
+- Eventos são identificados por `event_name` e `payload_version`; quebra publica nova versão; campos de rastreabilidade são obrigatórios quando houver contexto.
+- Exemplos refletem os schemas.
 
-## 🏗️ Estrutura de Domínios
+A validação de respostas e mensagens reais em teste é planejada (v2).
 
-Os arquivos estão mapeados por domínios, espelhando a infraestrutura das aplicações:
+## Validar
 
-- `auth.yml`
-- `uploads.yml`
-- `analytics.yml`
-- `operations.yml`
-- `shared.yml` (Schemas genéricos como paginação e metadata padrão)
+Na raiz do repositório, em PowerShell ou Linux:
 
-## ⚖️ Regras de Quebra de Contrato
-
-- **Retrocompatibilidade é lei**: Você não pode simplesmente remover um campo do contrato porque o frontend pode estar em cache e ainda requerer este campo.
-- Ao atualizar o `packages/contracts`, a API deve ser atualizada simultaneamente no mesmo PR/Ciclo.
-
-Para validar os contratos:
 ```bash
-ruby scripts/ci/validate-operational-contracts.rb
+docker compose --profile worker run --rm --no-deps -v ./:/repo v2-worker ruby /repo/packages/contracts/scripts/validate.rb
 ```
+
+No Git Bash, prefixe `MSYS_NO_PATHCONV=1`. Precisa do `.env` com o nome de projeto correto ([GOTCHAS](../../context/GOTCHAS.md)). A CI roda o mesmo script com Ruby direto.
