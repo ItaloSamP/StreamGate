@@ -1,13 +1,13 @@
 /* eslint-disable react-refresh/only-export-components */
 import type { ReactNode } from 'react'
 
-import { Button } from '@/components/ui/button'
+import { Button } from '@/shared/components/ui/button'
 import {
   copyText,
   formatDateTime,
   maskOperationalPayload,
   shouldMarkStale,
-} from '@/lib/operational-utils'
+} from '@/shared/lib/operational-utils'
 
 export type OperationalStatus = 'loading' | 'success' | 'empty' | 'error' | 'denied'
 

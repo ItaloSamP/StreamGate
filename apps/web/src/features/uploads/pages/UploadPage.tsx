@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
-import { Button } from '@/components/ui/button'
+import { Button } from '@/shared/components/ui/button'
 import { WorkspacePageFrame } from '@/features/dashboard/components/workspace-page-frame'
 import { useAuth } from '@/features/auth/auth-context'
-import { streamgateApi, type ConnectorProfile, type JobSummary, type UploadSummary } from '@/lib/streamgate-api'
-import { humanizeOperationalError } from '@/lib/operational-utils'
+import { streamgateApi, type ConnectorProfile, type JobSummary, type UploadSummary } from '@/shared/lib/streamgate-api'
+import { humanizeOperationalError } from '@/shared/lib/operational-utils'
 
 import type { ListState, UploadMode } from '@/features/uploads/types'
 import { UploadTable } from '@/features/uploads/components/UploadTable'

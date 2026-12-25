@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { createStoredAuthSession, storeAuthSession } from '@/lib/auth'
+import { createStoredAuthSession, storeAuthSession } from '@/shared/lib/auth'
 import { AuthProvider } from '@/features/auth/auth-context'
 import { ProtectedRoute } from '@/features/auth/protected-route'
 

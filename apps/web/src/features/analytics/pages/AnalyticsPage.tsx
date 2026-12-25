@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 
 import { OperationalStateBlock, OperationalToolbar } from '@/features/operations/components/operational-readout'
 import { WorkspacePageFrame } from '@/features/dashboard/components/workspace-page-frame'
-import { useOperationalQueryState } from '@/hooks/use-operational-query-state'
-import { buildCsv, buildOperationalQuery, downloadCsv, formatNumber, humanizeOperationalError } from '@/lib/operational-utils'
-import { streamgateApi, type AnalyticsSnapshot } from '@/lib/streamgate-api'
+import { useOperationalQueryState } from '@/shared/hooks/use-operational-query-state'
+import { buildCsv, buildOperationalQuery, downloadCsv, formatNumber, humanizeOperationalError } from '@/shared/lib/operational-utils'
+import { streamgateApi, type AnalyticsSnapshot } from '@/shared/lib/streamgate-api'
 
 type AnalyticsViewState = {
   status: 'loading' | 'success' | 'empty' | 'error'

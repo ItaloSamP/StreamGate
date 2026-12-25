@@ -4,9 +4,9 @@ import { Link, useParams } from 'react-router-dom'
 
 import { IdCopy, JsonPreview, OperationalStateBlock, statusPillClass } from '@/features/operations/components/operational-readout'
 import { WorkspacePageFrame } from '@/features/dashboard/components/workspace-page-frame'
-import { Button } from '@/components/ui/button'
-import { ApiClientError } from '@/lib/api-client'
-import { formatDateTime, humanizeOperationalError } from '@/lib/operational-utils'
+import { Button } from '@/shared/components/ui/button'
+import { ApiClientError } from '@/shared/lib/api-client'
+import { formatDateTime, humanizeOperationalError } from '@/shared/lib/operational-utils'
 import {
   streamgateApi,
   type AuditEvent,
@@ -14,8 +14,8 @@ import {
   type JobArtifact,
   type JobSummary,
   type QuarantineRecord,
-} from '@/lib/streamgate-api'
-import { showSingletonToast } from '@/lib/toast'
+} from '@/shared/lib/streamgate-api'
+import { showSingletonToast } from '@/shared/lib/toast'
 
 type DetailState<T> = {
   status: 'loading' | 'success' | 'empty' | 'error' | 'denied'

@@ -6,9 +6,9 @@ import { useAuth } from '@/features/auth/auth-context'
 import {
   buildDashboardCommandCenterModel,
   type DashboardExportKind,
-} from '@/lib/dashboard-command-center'
-import { useDashboardRealtime } from '@/lib/dashboard-realtime'
-import { downloadTextFile, humanizeOperationalError } from '@/lib/operational-utils'
+} from '@/shared/lib/dashboard-command-center'
+import { useDashboardRealtime } from '@/shared/lib/dashboard-realtime'
+import { downloadTextFile, humanizeOperationalError } from '@/shared/lib/operational-utils'
 import {
   createIdempotencyKey,
   streamgateApi,
@@ -16,13 +16,13 @@ import {
   type JobSummary,
   type PublicLinkUploadResponse,
   type UploadSummary,
-} from '@/lib/streamgate-api'
-import { showSingletonToast } from '@/lib/toast'
+} from '@/shared/lib/streamgate-api'
+import { showSingletonToast } from '@/shared/lib/toast'
 import {
   createPublicLinkIdempotencyKey,
   inferUploadContentType,
   runSignedFileUpload,
-} from '@/lib/upload-flow'
+} from '@/shared/lib/upload-flow'
 
 type DashboardViewState = {
   status: 'loading' | 'success' | 'empty' | 'error'

@@ -1,5 +1,5 @@
-import { formatDateTime } from '@/lib/operational-utils'
-import type { UploadSummary } from '@/lib/streamgate-api'
+import { formatDateTime } from '@/shared/lib/operational-utils'
+import type { UploadSummary } from '@/shared/lib/streamgate-api'
 import type { ListState } from '../types'
 
 export function UploadTable({ state }: { state: ListState<UploadSummary> }) {

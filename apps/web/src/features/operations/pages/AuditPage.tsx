@@ -9,11 +9,11 @@ import {
   PaginationSummary,
 } from '@/features/operations/components/operational-readout'
 import { WorkspacePageFrame } from '@/features/dashboard/components/workspace-page-frame'
-import { ApiClientError } from '@/lib/api-client'
+import { ApiClientError } from '@/shared/lib/api-client'
 import { useAuth } from '@/features/auth/auth-context'
-import { useOperationalQueryState } from '@/hooks/use-operational-query-state'
-import { buildCsv, buildOperationalQuery, downloadCsv, formatDateTime, humanizeOperationalError } from '@/lib/operational-utils'
-import { streamgateApi, type AuditEvent, type PaginationMeta } from '@/lib/streamgate-api'
+import { useOperationalQueryState } from '@/shared/hooks/use-operational-query-state'
+import { buildCsv, buildOperationalQuery, downloadCsv, formatDateTime, humanizeOperationalError } from '@/shared/lib/operational-utils'
+import { streamgateApi, type AuditEvent, type PaginationMeta } from '@/shared/lib/streamgate-api'
 
 type AuditViewState = {
   status: 'loading' | 'success' | 'empty' | 'error' | 'denied'

@@ -1,4 +1,4 @@
-import type { DashboardDistributionRow, DashboardSeriesPoint } from '@/lib/dashboard-command-center'
+import type { DashboardDistributionRow, DashboardSeriesPoint } from '@/shared/lib/dashboard-command-center'
 
 const CHART_WIDTH = 580
 const CHART_HEIGHT = 132

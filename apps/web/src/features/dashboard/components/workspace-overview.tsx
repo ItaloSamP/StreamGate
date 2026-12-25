@@ -7,8 +7,8 @@ import {
   type DashboardCommandCenterModel,
   type DashboardDetailTarget,
   type DashboardExportKind,
-} from '@/lib/dashboard-command-center'
-import type { DashboardRealtimeState } from '@/lib/dashboard-realtime'
+} from '@/shared/lib/dashboard-command-center'
+import type { DashboardRealtimeState } from '@/shared/lib/dashboard-realtime'
 
 type QuickUploadState = {
   state: 'idle' | 'signing' | 'uploading' | 'confirming' | 'requesting_link' | 'success' | 'error'

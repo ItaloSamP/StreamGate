@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 
-import { humanizeOperationalError } from '@/lib/operational-utils'
-import { streamgateApi, type SaasReadiness } from '@/lib/streamgate-api'
-import { showSingletonToast } from '@/lib/toast'
+import { humanizeOperationalError } from '@/shared/lib/operational-utils'
+import { streamgateApi, type SaasReadiness } from '@/shared/lib/streamgate-api'
+import { showSingletonToast } from '@/shared/lib/toast'
 
 export function SaasReadinessPanel() {
   const [readiness, setReadiness] = useState<SaasReadiness | null>(null)

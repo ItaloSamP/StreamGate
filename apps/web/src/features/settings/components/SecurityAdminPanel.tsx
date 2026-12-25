@@ -1,11 +1,11 @@
 import { useState } from 'react'
 
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { humanizeOperationalError } from '@/lib/operational-utils'
-import { streamgateApi } from '@/lib/streamgate-api'
-import { showSingletonToast } from '@/lib/toast'
+import { Button } from '@/shared/components/ui/button'
+import { Input } from '@/shared/components/ui/input'
+import { Label } from '@/shared/components/ui/label'
+import { humanizeOperationalError } from '@/shared/lib/operational-utils'
+import { streamgateApi } from '@/shared/lib/streamgate-api'
+import { showSingletonToast } from '@/shared/lib/toast'
 
 export function SecurityAdminPanel() {
   const [mfaStatus, setMfaStatus] = useState('nao iniciado')

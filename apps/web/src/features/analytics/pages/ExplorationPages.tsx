@@ -2,13 +2,13 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 
 import { WorkspacePageFrame } from '@/features/dashboard/components/workspace-page-frame'
-import { formatDateTime, formatNumber, humanizeOperationalError } from '@/lib/operational-utils'
+import { formatDateTime, formatNumber, humanizeOperationalError } from '@/shared/lib/operational-utils'
 import {
   streamgateApi,
   type AnalyticsLineage,
   type AnalyticsWarehouseSnapshot,
   type JobSummary,
-} from '@/lib/streamgate-api'
+} from '@/shared/lib/streamgate-api'
 
 type AsyncState<T> = {
   status: 'loading' | 'success' | 'empty' | 'error'

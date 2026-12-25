@@ -4,11 +4,11 @@ import { NavLink } from 'react-router-dom'
 
 import '@/features/dashboard/components/dashboard-surface.css'
 
-import { StreamGateMark } from '@/components/app/brand'
+import { StreamGateMark } from '@/shared/components/app/brand'
 import { dashboardNavIcon } from '@/features/dashboard/components/dashboard-data'
 import { getVisibleWorkspaceNavGroups, workspaceTopChips } from '@/features/dashboard/components/workspace-config'
 import { WorkspaceOverview } from '@/features/dashboard/components/workspace-overview'
-import { streamgateApi } from '@/lib/streamgate-api'
+import { streamgateApi } from '@/shared/lib/streamgate-api'
 
 function getInitials(name: string) {
   return name
