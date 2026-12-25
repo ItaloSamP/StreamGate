@@ -1,16 +1,19 @@
-﻿name: streamgate
+# Stack local da v2. Convive com a v1: servicos (v2-*), volumes, rede e portas proprios.
+# COMPOSE_PROJECT_NAME no .env vence o name abaixo: use streamgate-v2. Com o nome da v1, as duas sobem,
+# mas um `down --remove-orphans` em uma derruba os containers da outra.
+# Portas do host: variaveis SG2_*_PORT. O prefixo v2- sai quando a v1 for aposentada.
+name: streamgate-v2
 
 services:
-  postgres:
+  v2-postgres:
     image: postgres:16
-    container_name: streamgate-postgres
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "${POSTGRES_PORT}:5432"
+      - "${SG2_POSTGRES_PORT:-25432}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -19,14 +22,14 @@ services:
       timeout: 5s
       retries: 10
     networks:
-      - streamgate
+      streamgate_v2:
+        aliases: [postgres]
 
-  redis:
+  v2-redis:
     image: redis:7-alpine
-    container_name: streamgate-redis
     restart: unless-stopped
     ports:
-      - "${REDIS_PORT}:6379"
+      - "${SG2_REDIS_PORT:-26379}:6379"
     volumes:
       - redis_data:/data
     healthcheck:
@@ -35,18 +38,18 @@ services:
       timeout: 5s
       retries: 10
     networks:
-      - streamgate
+      streamgate_v2:
+        aliases: [redis]
 
-  rabbitmq:
+  v2-rabbitmq:
     image: rabbitmq:3.13-management
-    container_name: streamgate-rabbitmq
     restart: unless-stopped
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS}
     ports:
-      - "${RABBITMQ_PORT}:5672"
-      - "${RABBITMQ_MANAGEMENT_PORT}:15672"
+      - "${SG2_RABBITMQ_PORT:-25672}:5672"
+      - "${SG2_RABBITMQ_MANAGEMENT_PORT:-25673}:15672"
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     healthcheck:
@@ -55,19 +58,19 @@ services:
       timeout: 5s
       retries: 10
     networks:
-      - streamgate
+      streamgate_v2:
+        aliases: [rabbitmq]
 
-  minio:
+  v2-minio:
     image: minio/minio:RELEASE.2025-02-18T16-25-55Z
-    container_name: streamgate-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     ports:
-      - "${MINIO_API_PORT}:9000"
-      - "${MINIO_CONSOLE_PORT}:9001"
+      - "${SG2_MINIO_API_PORT:-29000}:9000"
+      - "${SG2_MINIO_CONSOLE_PORT:-29001}:9001"
     volumes:
       - minio_data:/data
     healthcheck:
@@ -76,18 +79,17 @@ services:
       timeout: 10s
       retries: 5
     networks:
-      - streamgate
+      streamgate_v2:
+        aliases: [minio]
 
-  minio-init:
+  v2-minio-init:
     image: minio/mc:RELEASE.2025-03-12T17-29-24Z
-    container_name: streamgate-minio-init
     depends_on:
-      minio:
+      v2-minio:
         condition: service_healthy
     environment:
-      MINIO_BUCKET_RAW: ${MINIO_BUCKET_RAW:-streamgate-uploads}
       UPLOAD_STORAGE_BUCKET: ${UPLOAD_STORAGE_BUCKET:-streamgate-uploads}
-      MINIO_CORS_ALLOWED_ORIGIN: ${MINIO_CORS_ALLOWED_ORIGIN:-http://localhost:5173}
+      MINIO_CORS_ALLOWED_ORIGIN: http://localhost:${SG2_WEB_PORT:-25173}
       MINIO_ROOT_USER: ${MINIO_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
     entrypoint:
@@ -102,7 +104,7 @@ services:
         cat >/tmp/minio-cors.xml <<EOF
         <CORSConfiguration>
           <CORSRule>
-            <AllowedOrigin>${MINIO_CORS_ALLOWED_ORIGIN}</AllowedOrigin>
+            <AllowedOrigin>http://localhost:${SG2_WEB_PORT:-25173}</AllowedOrigin>
             <AllowedMethod>PUT</AllowedMethod>
             <AllowedMethod>GET</AllowedMethod>
             <AllowedMethod>HEAD</AllowedMethod>
@@ -112,11 +114,11 @@ services:
         EOF
         mc cors set "local/$${bucket}" /tmp/minio-cors.xml || echo "[minio-init] warning: cors set not supported by current MinIO build; continuing"
     networks:
-      - streamgate
+      streamgate_v2:
+        aliases: [minio-init]
 
-  clickhouse:
+  v2-clickhouse:
     image: clickhouse/clickhouse-server:25.3
-    container_name: streamgate-clickhouse
     restart: unless-stopped
     environment:
       CLICKHOUSE_DB: ${CLICKHOUSE_DB}
@@ -124,8 +126,8 @@ services:
       CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
       CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
     ports:
-      - "${CLICKHOUSE_HTTP_PORT}:8123"
-      - "${CLICKHOUSE_NATIVE_PORT}:9000"
+      - "${SG2_CLICKHOUSE_HTTP_PORT:-28123}:8123"
+      - "${SG2_CLICKHOUSE_NATIVE_PORT:-29440}:9000"
     volumes:
       - clickhouse_data:/var/lib/clickhouse
     healthcheck:
@@ -134,13 +136,15 @@ services:
       timeout: 10s
       retries: 10
     networks:
-      - streamgate
+      streamgate_v2:
+        aliases: [clickhouse]
 
-  clamav:
+  v2-clamav:
     profiles: ["full", "worker"]
     image: clamav/clamav:stable
-    container_name: streamgate-clamav
     restart: unless-stopped
+    environment:
+      CLAMD_CONF_AlertExceedsMax: "yes"
     volumes:
       - clamav_data:/var/lib/clamav
     healthcheck:
@@ -154,14 +158,14 @@ services:
       timeout: 15s
       retries: 20
     networks:
-      - streamgate
+      streamgate_v2:
+        aliases: [clamav]
 
-  api:
+  v2-api:
     profiles: ["app", "full"]
     build:
       context: ./apps/api
       dockerfile: Dockerfile.dev
-    container_name: streamgate-api
     restart: unless-stopped
     init: true
     working_dir: /app
@@ -185,7 +189,7 @@ services:
       AUTH_SESSION_TRANSPORT: ${AUTH_SESSION_TRANSPORT:-bearer}
       AUTH_COOKIE_ENABLED: ${AUTH_COOKIE_ENABLED:-false}
       AUTH_CSRF_MODE: ${AUTH_CSRF_MODE:-token}
-      API_CORS_ALLOWED_ORIGINS: ${API_CORS_ALLOWED_ORIGINS:-http://localhost:5173}
+      API_CORS_ALLOWED_ORIGINS: http://localhost:${SG2_WEB_PORT:-25173}
       API_CORS_ALLOW_CREDENTIALS: ${API_CORS_ALLOW_CREDENTIALS:-false}
       UPLOAD_STORAGE_ENDPOINT: ${UPLOAD_STORAGE_ENDPOINT:-http://minio:9000}
       UPLOAD_STORAGE_BUCKET: ${UPLOAD_STORAGE_BUCKET:-streamgate-uploads}
@@ -218,22 +222,23 @@ services:
       OPERATIONAL_READS_ERROR_BUDGET_PERCENT: ${OPERATIONAL_READS_ERROR_BUDGET_PERCENT:-1}
       DEFAULT_ORGANIZATION_ID: ${DEFAULT_ORGANIZATION_ID:-org_default}
     ports:
-      - "${API_PORT:-3000}:3000"
+      - "${SG2_API_PORT:-23000}:3000"
     volumes:
       - ./apps/api:/app
+      - ./packages/contracts:/packages/contracts:ro
       - api_bundle:/usr/local/bundle
     depends_on:
-      postgres:
+      v2-postgres:
         condition: service_healthy
-      redis:
+      v2-redis:
         condition: service_healthy
-      rabbitmq:
+      v2-rabbitmq:
         condition: service_healthy
-      minio:
+      v2-minio:
         condition: service_healthy
-      minio-init:
+      v2-minio-init:
         condition: service_completed_successfully
-      clickhouse:
+      v2-clickhouse:
         condition: service_healthy
     healthcheck:
       test:
@@ -246,14 +251,14 @@ services:
       timeout: 5s
       retries: 10
     networks:
-      - streamgate
+      streamgate_v2:
+        aliases: [api]
 
-  web:
+  v2-web:
     profiles: ["app", "full"]
     build:
       context: ./apps/web
       dockerfile: Dockerfile.dev
-    container_name: streamgate-web
     restart: unless-stopped
     init: true
     working_dir: /app
@@ -263,14 +268,14 @@ services:
       "
     environment:
       CHOKIDAR_USEPOLLING: "true"
-      VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:3000}
+      VITE_API_BASE_URL: http://localhost:${SG2_API_PORT:-23000}
     ports:
-      - "${WEB_PORT:-5173}:5173"
+      - "${SG2_WEB_PORT:-25173}:5173"
     volumes:
       - ./apps/web:/app
       - web_node_modules:/app/node_modules
     depends_on:
-      api:
+      v2-api:
         condition: service_started
     healthcheck:
       test:
@@ -282,21 +287,21 @@ services:
       timeout: 5s
       retries: 10
     networks:
-      - streamgate
+      streamgate_v2:
+        aliases: [web]
 
-  worker:
+  v2-worker:
     profiles: ["full", "worker"]
     build:
       context: ./apps/worker
       dockerfile: Dockerfile.dev
-    container_name: streamgate-worker
     restart: unless-stopped
     init: true
     working_dir: /app
     command: >
       bash -lc "
       (bundle check || bundle install) &&
-      exec bundle exec ruby -e 'require \"worker\"; Worker.run!'
+      exec bundle exec ruby -Ilib -e 'require \"sg_worker\"; SgWorker.run!'
       "
     environment:
       POSTGRES_HOST: postgres
@@ -319,6 +324,7 @@ services:
       BROKER_UPLOAD_SCAN_REQUESTED_DLQ: ${BROKER_UPLOAD_SCAN_REQUESTED_DLQ:-streamgate.worker.upload.scan.requested.v1.dlq}
       BROKER_UPLOAD_SCAN_REQUESTED_DLQ_ROUTING_KEY: ${BROKER_UPLOAD_SCAN_REQUESTED_DLQ_ROUTING_KEY:-upload.scan.requested.v1.dlq}
       WORKER_MAX_RETRIES: ${WORKER_MAX_RETRIES:-3}
+      WORKER_ENV: development
       CLAMAV_ENABLED: ${CLAMAV_ENABLED:-1}
       CLAMAV_HOST: ${CLAMAV_HOST:-clamav}
       CLAMAV_PORT: ${CLAMAV_PORT:-3310}
@@ -337,37 +343,48 @@ services:
       - ./apps/worker:/app
       - worker_bundle:/usr/local/bundle
     depends_on:
-      postgres:
+      v2-postgres:
         condition: service_healthy
-      redis:
+      v2-redis:
         condition: service_healthy
-      rabbitmq:
+      v2-rabbitmq:
         condition: service_healthy
-      minio-init:
+      v2-minio-init:
         condition: service_completed_successfully
-      clickhouse:
+      v2-clickhouse:
         condition: service_healthy
-      clamav:
+      v2-clamav:
         condition: service_healthy
     healthcheck:
-      test: ["CMD-SHELL", 'bundle exec ruby -e "require ''worker''"']
+      test: ["CMD-SHELL", 'bundle exec ruby -Ilib -e "require ''sg_worker''"']
       interval: 30s
       timeout: 10s
       retries: 3
     networks:
-      - streamgate
+      streamgate_v2:
+        aliases: [worker]
 
 volumes:
   postgres_data:
+    name: streamgate-v2-postgres-data
   redis_data:
+    name: streamgate-v2-redis-data
   rabbitmq_data:
+    name: streamgate-v2-rabbitmq-data
   minio_data:
+    name: streamgate-v2-minio-data
   clickhouse_data:
+    name: streamgate-v2-clickhouse-data
   clamav_data:
+    name: streamgate-v2-clamav-data
   api_bundle:
+    name: streamgate-v2-api-bundle
   worker_bundle:
+    name: streamgate-v2-worker-bundle
   web_node_modules:
+    name: streamgate-v2-web-node-modules
 
 networks:
-  streamgate:
+  streamgate_v2:
+    name: streamgate-v2
     driver: bridge
