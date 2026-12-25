@@ -1,18 +1,15 @@
 # frozen_string_literal: true
 
-if ENV["STREAMGATE_REPORTS"] == "1"
-  require "simplecov"
-
-  SimpleCov.coverage_dir("spec/reports/coverage")
-  SimpleCov.start do
-    enable_coverage :branch
-    add_filter "/spec/"
-  end
-end
-
-require "worker"
+require "sg_worker"
 
 RSpec.configure do |config|
+  # Specs tagged :postgres need a Postgres with the Rails schema. With the variable set, a missing database or an empty run is a failure.
+  if ENV["WORKER_DB_SPECS"] == "required"
+    config.fail_if_no_examples = true
+  else
+    config.filter_run_excluding :postgres
+  end
+
   # Enable flags like --only-failures and --next-failure
   config.example_status_persistence_file_path = ".rspec_status"
 

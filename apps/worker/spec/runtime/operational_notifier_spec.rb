@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-RSpec.describe Worker::Runtime::OperationalNotifier do
+RSpec.describe SgWorker::Runtime::OperationalNotifier do
   let(:notifier) { described_class.new }
   let(:connection) { FakeNotifierConnection.new }
   let(:ids) do
