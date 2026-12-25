@@ -3,7 +3,7 @@
 # StreamGate auth strategy for fundacao de autenticacao is bearer token (SPA) and
 # requires explicit CORS allowlist for frontend origins.
 
-allowed_origins = ENV.fetch("API_CORS_ALLOWED_ORIGINS", "http://localhost:5173")
+allowed_origins = ENV.fetch("API_CORS_ALLOWED_ORIGINS", "http://localhost:25173")
                      .split(",")
                      .map(&:strip)
                      .reject(&:empty?)
