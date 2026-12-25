@@ -66,6 +66,66 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
     assert_equal JSON.parse(first_body), parsed_json
   end
 
+  test "admin retry of an infected job is refused with its own reason" do
+    job = jobs(:external_failed_job)
+    job.update!(error_code: "malware_detected", error_category: "validation")
+    create_scan(job, "infected")
+
+    assert_no_difference [ "ProcessingAttempt.count", "IntegrationOutboxEvent.count" ] do
+      request_retry(job, key: "retry-infected-1")
+    end
+
+    assert_response :unprocessable_entity
+    assert_equal "malware_detected", parsed_json.dig("error", "code")
+  end
+
+  test "retry is refused when the upload has an infected verdict" do
+    job = jobs(:external_failed_job)
+    create_scan(job, "infected")
+
+    assert_no_difference "IntegrationOutboxEvent.count" do
+      request_retry(job, key: "retry-infected-2")
+    end
+
+    assert_response :unprocessable_entity
+    assert_equal "malware_detected", parsed_json.dig("error", "code")
+  end
+
+  test "retry of a never scanned upload goes back to the antivirus" do
+    job = jobs(:external_failed_job)
+
+    assert_difference "MalwareScan.count", 1 do
+      request_retry(job, key: "retry-unscanned-1")
+    end
+
+    assert_response :accepted
+    assert_sent_to_antivirus(IntegrationOutboxEvent.find(parsed_json.dig("data", "outbox_id")), job)
+  end
+
+  test "retry of an upload whose scan failed goes back to the antivirus" do
+    job = jobs(:external_failed_job)
+    scan = create_scan(job, "error")
+
+    assert_no_difference "MalwareScan.count" do
+      request_retry(job, key: "retry-scan-error-1")
+    end
+
+    assert_response :accepted
+    assert_sent_to_antivirus(IntegrationOutboxEvent.find(parsed_json.dig("data", "outbox_id")), job)
+    assert_equal "pending", scan.reload.status
+  end
+
+  test "retry of a clean upload is accepted and scans the stored file again" do
+    job = jobs(:external_failed_job)
+    scan = create_scan(job, "clean")
+
+    request_retry(job, key: "retry-clean-1")
+
+    assert_response :accepted
+    assert_sent_to_antivirus(IntegrationOutboxEvent.find(parsed_json.dig("data", "outbox_id")), job)
+    assert_equal "pending", scan.reload.status
+  end
+
   test "idempotency key cannot be reused with different payload" do
     token = login_as("admin@example.com", "StrongPass123!")
     job = jobs(:external_failed_job)
@@ -201,6 +261,82 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
     assert_equal "executed", parsed_json.dig("data", "status")
   end
 
+  test "dlq replay request for an infected job is refused" do
+    create_scan(jobs(:pending_job), "infected")
+    token = login_as("admin@example.com", "StrongPass123!")
+
+    assert_no_difference "DlqReplayRequest.count" do
+      post "/api/v1/quarantine/dlq/message-infected/replay-requests",
+           params: { operation: { reason: "Replay de arquivo infectado.", payload: dlq_payload } },
+           headers: auth_header(token).merge("Idempotency-Key" => "replay-infected-1"),
+           as: :json
+    end
+
+    assert_response :unprocessable_entity
+    assert_equal "malware_detected", parsed_json.dig("error", "code")
+  end
+
+  test "dlq replay request for a job and upload that do not match is refused" do
+    token = login_as("admin@example.com", "StrongPass123!")
+
+    assert_no_difference "DlqReplayRequest.count" do
+      post "/api/v1/quarantine/dlq/message-mismatch/replay-requests",
+           params: { operation: { reason: "Replay com envio trocado.", payload: dlq_payload.merge(upload_id: uploads(:peer_upload).id) } },
+           headers: auth_header(token).merge("Idempotency-Key" => "replay-mismatch-1"),
+           as: :json
+    end
+
+    assert_response :unprocessable_entity
+    assert_equal "invalid_payload", parsed_json.dig("error", "code")
+  end
+
+  test "dlq replay execution checks the verdict again" do
+    replay = approved_replay
+    create_scan(jobs(:pending_job), "infected")
+
+    assert_no_difference "IntegrationOutboxEvent.count" do
+      execute_replay(replay, key: "replay-late-infection-1")
+    end
+
+    assert_response :unprocessable_entity
+    assert_equal "malware_detected", parsed_json.dig("error", "code")
+    assert_equal "failed", replay.reload.status
+  end
+
+  test "dlq replay of an upload without a clean verdict goes back to the antivirus" do
+    replay = approved_replay
+
+    execute_replay(replay, key: "replay-unscanned-1")
+
+    assert_response :accepted
+    event = IntegrationOutboxEvent.find(replay.reload.outbox_event_id)
+    assert_sent_to_antivirus(event, jobs(:pending_job))
+    assert_equal replay.id, event.headers["x-replay-request-id"]
+  end
+
+  test "dlq replay takes the file from the database and ignores the requested content" do
+    scan = create_scan(jobs(:pending_job), "clean")
+    divergent = dlq_payload.deep_merge(
+      trace_id: "trace_divergent",
+      payload: { storage_key: "uploads/external-orders.csv", checksum_sha256: "f" * 64, content_type: "application/zip" }
+    )
+    replay = approved_replay(payload: divergent)
+
+    execute_replay(replay, key: "replay-divergent-1")
+
+    assert_response :accepted
+    event = IntegrationOutboxEvent.find(replay.reload.outbox_event_id)
+    upload = uploads(:registered_upload)
+    assert_sent_to_antivirus(event, jobs(:pending_job))
+    assert_equal upload.id, event.payload["upload_id"]
+    assert_equal jobs(:pending_job).id, event.payload["job_id"]
+    assert_equal jobs(:pending_job).trace_id, event.payload["trace_id"]
+    assert_equal(
+      { "scan_id" => scan.id, "storage_key" => upload.storage_key, "checksum_sha256" => upload.checksum_sha256, "content_type" => upload.content_type, "byte_size" => upload.byte_size },
+      event.payload["payload"]
+    )
+  end
+
   test "dlq replay request validates idempotency and payload contract" do
     token = login_as("admin@example.com", "StrongPass123!")
 
@@ -264,6 +400,30 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
     assert_response :ok
     assert_includes parsed_json.dig("data", "download_url"), "X-Amz-Signature="
     assert parsed_json.dig("data", "expires_at").present?
+  end
+
+  test "content derived from a file flagged as malware is not handed out" do
+    token = login_as("operator@example.com", "StrongPass123!")
+    job = jobs(:pending_job)
+    artifact = JobArtifact.create!(
+      job: job, artifact_type: :quality_report, status: :available, storage_key: "artifacts/flagged.json",
+      filename: "quality-report.json", content_type: "application/json", trace_id: job.trace_id
+    )
+    quarantine_ids = lambda do
+      get "/api/v1/quarantine", headers: auth_header(token)
+      assert_response :ok
+      parsed_json.fetch("data").pluck("id")
+    end
+    assert_includes quarantine_ids.call, quarantine_records(:warning_record).id
+    create_scan(job, "infected")
+
+    assert_no_difference "AuditEvent.where(action: 'artifact.download_url_created').count" do
+      post "/api/v1/jobs/#{job.id}/artifacts/#{artifact.id}/download-url", headers: auth_header(token), as: :json
+    end
+
+    assert_response :unprocessable_entity
+    assert_equal "malware_detected", parsed_json.dig("error", "code")
+    assert_equal [ quarantine_records(:peer_warning_record).id ], quarantine_ids.call
   end
 
   test "notification settings and webhook test create pending delivery" do
@@ -423,6 +583,47 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def create_scan(job, status)
+    MalwareScan.create!(upload: job.upload, job: job, status: status, trace_id: job.trace_id)
+  end
+
+  def request_retry(job, key:)
+    token = login_as("admin@example.com", "StrongPass123!")
+    post "/api/v1/jobs/#{job.id}/retry",
+         params: { operation: { reason: "Reprocessar apos ajuste operacional." } },
+         headers: auth_header(token).merge("Idempotency-Key" => key),
+         as: :json
+  end
+
+  def approved_replay(payload: dlq_payload)
+    DlqReplayRequest.create!(
+      message_id: "message-approved",
+      requested_by: users(:admin),
+      reason: "Replay controlado apos inspecao.",
+      payload: payload,
+      trace_id: "trace_fixture_1",
+      status: :approved
+    )
+  end
+
+  def execute_replay(replay, key:)
+    token = login_as("admin@example.com", "StrongPass123!")
+    post "/api/v1/dlq-replay-requests/#{replay.id}/execute",
+         params: { operation: { reason: "Executar replay aprovado." } },
+         headers: auth_header(token).merge("Idempotency-Key" => key),
+         as: :json
+  end
+
+  def assert_sent_to_antivirus(event, job)
+    assert_equal "upload.scan.requested.v1", event.event_name
+    assert_equal "upload.scan.requested.v1", event.routing_key
+    assert_equal "upload.scan.requested.v1", event.payload["event_name"]
+    assert_equal job.id, event.payload["job_id"]
+    assert_equal job.upload.storage_key, event.payload.dig("payload", "storage_key")
+    scan = MalwareScan.find(event.payload.dig("payload", "scan_id"))
+    assert_equal [ "pending", job.id, job.upload_id ], [ scan.status, scan.job_id, scan.upload_id ]
+  end
 
   def dlq_payload
     {
