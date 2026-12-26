@@ -53,13 +53,14 @@ Kind: web
 | api-sec | `docker compose --profile app run --rm --no-deps v2-api bash -lc "bundle install && bundle exec brakeman -q --no-pager"` | exit0 |
 | worker-test | `docker compose --profile worker run --rm --no-deps v2-worker bash -lc "bundle install && bundle exec rspec"` | exit0 |
 | worker-lint | `docker compose --profile worker run --rm --no-deps v2-worker bash -lc "bundle install && bundle exec rubocop"` | exit0 |
+| worker-db | `docker compose up -d --wait v2-postgres && docker compose --profile app run --rm --no-deps -e RAILS_ENV=test -e POSTGRES_TEST_DB=streamgate_worker_test v2-api bash -lc "bundle install && bundle exec rails db:create db:schema:load" && docker compose --profile worker run --rm --no-deps -e POSTGRES_DB=streamgate_worker_test -e WORKER_DB_SPECS=required v2-worker bash -lc "bundle install && bundle exec rspec --tag postgres"` | exit0 |
 | contracts | `docker compose --profile worker run --rm --no-deps -v ./:/repo v2-worker ruby /repo/packages/contracts/scripts/validate.rb` | exit0 |
 
 | Surface | Proves it | Command or step |
 |---------|-----------|-----------------|
 | Web | Lint, tipos, testes, build; fluxo no browser | gates `web-*`; `pnpm --dir apps/web test:e2e` com a stack no ar |
 | API | Autoload, testes, RuboCop, Brakeman, contrato | gates `api-*` e `contracts` |
-| Worker | RSpec e RuboCop | gates `worker-*` |
+| Worker | RSpec, RuboCop e SQL em Postgres real, no banco `streamgate_worker_test` | gates `worker-*` |
 
 Delivered means: gates dos apps tocados verdes e, se a API mudou, contrato atualizado em `packages/contracts`.
 
@@ -72,7 +73,7 @@ Delivered means: gates dos apps tocados verdes e, se a API mudou, contrato atual
 - Docs do projeto em português e nunca descrevem o que não existe como pronto.
 
 ## Standing instructions
-<!-- Vazio = padrão solo: trabalho com gate verde entra na main local, um commit por tarefa; push pergunta antes. Atenção: a CI roda em push para `dev` e em PR para `dev`/`main`. -->
+<!-- Vazio = padrão solo: trabalho com gate verde entra na main local, um commit por tarefa; push pergunta antes. Atenção: a CI roda em push para qualquer branch e em todo PR. -->
 
 ## Context index
 context/ARCH.md · context/API.md · context/DATA_MODEL.md · context/DESIGN.md · context/DECISIONS.md · context/FOLDER_ARCH.md · context/ENVIRONMENT.md · context/TESTING-POLICY.md · context/GOTCHAS.md · docs/
