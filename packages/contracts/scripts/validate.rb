@@ -149,7 +149,7 @@ assert!(!connector_event_example.dig("payload").key?("lease_token"), "connector 
 assert!(connector_ingestion_schema.dig("properties", "data", "properties", "lease", "required") == [ "id", "expires_at" ], "connector ingestion response lease must require only id and expires_at")
 assert!(!connector_ingestion_schema.dig("properties", "data", "properties", "lease", "properties").key?("token"), "connector ingestion response schema must not expose lease token")
 assert!(!connector_ingestion_example.dig("data", "lease").key?("token"), "connector ingestion response example must not expose lease token")
-assert!(saas_readiness_schema.dig("properties", "data", "properties", "access", "properties", "role", "enum") == [ "admin" ], "SaaS readiness must be admin-only in schema")
+assert!(saas_readiness_schema.dig("properties", "data", "properties", "access", "properties", "role", "enum") == [ "owner", "admin" ], "SaaS readiness must be limited to owner and admin in schema")
 assert!(saas_readiness_example.dig("data", "connectors", "supported").include?("google_drive"), "SaaS readiness example must include Google Drive connector")
 assert!(saas_readiness_example.dig("data", "connectors", "clear_lease_credentials_circulate") == false, "SaaS readiness must assert clear lease credentials do not circulate")
 assert!(saas_readiness_example.dig("data", "billing", "status") == "out_of_scope", "SaaS readiness must keep billing out of scope")

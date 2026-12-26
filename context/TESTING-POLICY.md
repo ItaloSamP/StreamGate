@@ -4,7 +4,7 @@ Regra geral: `.claude/rules/70-testing.md`. Comandos: [desenvolvimento](../docs/
 
 | Suíte | Base medida em 2026-12-25 |
 |---|---|
-| API (`rails test`) | 96 testes, 0 falhas |
+| API (`rails test`) | 135 testes, 0 falhas (medido em 2026-12-26) |
 | Worker (`rspec`) | 117 exemplos, 0 falhas |
 | Worker em Postgres real (`rspec --tag postgres`, pulado por padrão) | 77 exemplos, 0 falhas |
 | Web (`vitest`) | 49 passam, 33 pulados; 5 arquivos pulados |

@@ -50,14 +50,21 @@ class ApplicationController < ActionController::API
       return render_api_error(code: "access_denied", message: "Acesso negado para este recurso.", status: :forbidden)
     end
 
+    membership = result.user.active_membership_for(result.user.organization_id)
+    if membership.nil? || !membership.organization&.active?
+      return render_api_error(code: "access_denied", message: "Acesso negado para este recurso.", status: :forbidden)
+    end
+
     Current.actor = result.user
     Current.actor_id = result.user.id
     Current.auth_session_id = result.session.id
-    Current.organization = result.user.ensure_default_organization_membership!
+    Current.organization = membership.organization
+    Current.membership = membership
 
     @current_actor = result.user
     @current_session = result.session
     @current_organization = Current.organization
+    @current_membership = membership
   end
 
   def current_actor
@@ -68,8 +75,12 @@ class ApplicationController < ActionController::API
     @current_organization || Current.organization || current_actor&.current_organization
   end
 
+  def current_membership
+    @current_membership || Current.membership
+  end
+
   def require_admin!
-    return true if current_actor&.admin? && current_actor.active_membership_for?(current_organization)
+    return true if current_actor&.has_role_in?(current_organization, :owner, :admin)
 
     render_api_error(code: "access_denied", message: "Acesso negado para este recurso.", status: :forbidden)
     false

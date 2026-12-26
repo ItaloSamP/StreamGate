@@ -4,7 +4,7 @@ module Api
       before_action :authenticate_request!
 
       def show
-        return forbidden unless current_actor.admin? && current_actor.active_membership_for?(current_organization)
+        return forbidden unless current_actor.has_role_in?(current_organization, :owner, :admin)
 
         render_success(data: readiness_payload)
       end
@@ -27,8 +27,8 @@ module Api
             }
           },
           access: {
-            role: current_actor.role,
-            admin: current_actor.admin?
+            role: current_actor.role_in(current_organization),
+            admin: current_actor.has_role_in?(current_organization, :owner, :admin)
           },
           identity: {
             mfa: {

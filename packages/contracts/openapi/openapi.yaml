@@ -745,6 +745,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AlertActionEnvelope'
+        '403':
+          description: Papel insuficiente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Recurso inexistente ou de outra organizacao; as duas respostas sao iguais (`not_found`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
   /api/v1/alerts/{id}/dismiss:
     post:
@@ -774,6 +786,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AlertActionEnvelope'
+        '403':
+          description: Papel insuficiente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Recurso inexistente ou de outra organizacao; as duas respostas sao iguais (`not_found`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
   /api/v1/saas/readiness:
     get:
@@ -885,6 +909,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrganizationMemberEnvelope'
+        '403':
+          description: Papel insuficiente. So `owner` concede ou retira os papeis `owner` e `admin`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Recurso inexistente ou de outra organizacao; as duas respostas sao iguais (`not_found`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: Papel ou status invalido (`validation_failed`). A mudanca deixaria a organizacao sem `owner` ativo (`last_owner_required`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
     delete:
       summary: Suspende membro da organizacao admin-only
       operationId: deleteOrganizationMember
@@ -906,6 +948,24 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrganizationMemberEnvelope'
+        '403':
+          description: Papel insuficiente. So `owner` concede ou retira os papeis `owner` e `admin`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Recurso inexistente ou de outra organizacao; as duas respostas sao iguais (`not_found`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '422':
+          description: A mudanca deixaria a organizacao sem `owner` ativo (`last_owner_required`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
   /api/v1/organization/invites:
     post:
@@ -930,6 +990,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrganizationInviteEnvelope'
+        '403':
+          description: Papel insuficiente. So `owner` convida para `owner` e `admin`
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
   /api/v1/organization/invites/{token}/accept:
     post:
@@ -951,11 +1017,17 @@ paths:
               $ref: '#/components/schemas/OrganizationInviteAcceptanceRequest'
       responses:
         '201':
-          description: Usuario e membership criados ou vinculados
+          description: Usuario e membership criados
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/OrganizationInviteAcceptanceEnvelope'
+        '422':
+          description: Convite expirado, ja usado ou de quem nao pode mais conceder o papel (`invite_expired`), ou e-mail que ja tem conta (`account_already_exists`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
   /api/v1/auth/mfa/setup:
     post:
@@ -1011,7 +1083,7 @@ paths:
 
   /api/v1/auth/oidc/config:
     patch:
-      summary: Configura OIDC Google Workspace admin-only
+      summary: Configura OIDC Google Workspace owner-only
       operationId: updateGoogleOidcProvider
       tags:
         - Auth
@@ -1030,6 +1102,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/OidcProviderEnvelope'
+        '403':
+          description: So `owner` configura o login unico
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
   /api/v1/auth/oidc/google/start:
     get:
@@ -1618,7 +1696,7 @@ paths:
 
   /api/v1/jobs/{job_id}/retry:
     post:
-      summary: Solicita retry operacional de um job
+      summary: Solicita retry operacional de um job (todos os papeis da organizacao)
       operationId: retryJob
       tags: [Operations]
       parameters:
@@ -1651,6 +1729,12 @@ paths:
                 $ref: '#/components/schemas/ErrorEnvelope'
         '409':
           description: Idempotency key reutilizada com payload divergente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Recurso inexistente ou de outra organizacao; as duas respostas sao iguais (`not_found`)
           content:
             application/json:
               schema:
@@ -1689,6 +1773,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Recurso inexistente ou de outra organizacao; as duas respostas sao iguais (`not_found`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
   /api/v1/quarantine/dlq/{message_id}/replay-requests:
     post:
@@ -1699,6 +1789,7 @@ paths:
         - name: message_id
           in: path
           required: true
+          description: O `event_id` da mensagem na fila
           schema: { type: string }
         - $ref: '#/components/parameters/IdempotencyKeyHeader'
       requestBody:
@@ -1721,7 +1812,19 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
         '422':
-          description: Payload invalido (`invalid_payload`) ou arquivo infectado (`malware_detected`)
+          description: Mensagem guardada invalida (`invalid_payload`) ou arquivo infectado (`malware_detected`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Recurso inexistente ou de outra organizacao; as duas respostas sao iguais (`not_found`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '503':
+          description: Fila indisponivel (`dependency_unavailable`)
           content:
             application/json:
               schema:
@@ -1757,6 +1860,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Recurso inexistente ou de outra organizacao; as duas respostas sao iguais (`not_found`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
   /api/v1/dlq-replay-requests/{id}/execute:
     post:
@@ -1788,6 +1897,18 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Papel insuficiente (`access_denied`), ou quem pediu, aprovou ou executa nao tem mais vinculo ativo como `owner` ou `admin` (`participant_authorization_revoked`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Recurso inexistente ou de outra organizacao; as duas respostas sao iguais (`not_found`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
   /api/v1/jobs/{job_id}/artifacts:
     get:
@@ -1805,6 +1926,12 @@ paths:
                 $ref: '#/components/schemas/ArtifactListResponseEnvelope'
         '403':
           description: Acesso negado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Recurso inexistente ou de outra organizacao; as duas respostas sao iguais (`not_found`)
           content:
             application/json:
               schema:
@@ -1830,6 +1957,18 @@ paths:
                 $ref: '#/components/schemas/ArtifactDownloadUrlResponseEnvelope'
         '422':
           description: Arquivo infectado (`malware_detected`)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '403':
+          description: Artefato com dado real para quem nao tem essa permissao
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '404':
+          description: Recurso inexistente ou de outra organizacao; as duas respostas sao iguais (`not_found`)
           content:
             application/json:
               schema:
@@ -2099,6 +2238,10 @@ components:
                 - resource_conflict
                 - dependency_unavailable
                 - not_found
+                - participant_authorization_revoked
+                - last_owner_required
+                - invite_expired
+                - account_already_exists
               example: validation_failed
             message:
               type: string
@@ -2651,6 +2794,7 @@ components:
                   type: string
                 queue_depth:
                   type: integer
+                  description: Mensagens da organizacao atual entre as lidas nesta inspecao, depois dos filtros. Nao e o tamanho total da fila.
             filters:
               $ref: '#/components/schemas/FilterMeta'
 
@@ -3430,7 +3574,7 @@ components:
         user_id: { type: string }
         email: { type: string, format: email }
         full_name: { type: string, nullable: true }
-        role: { type: string, enum: [admin, operator] }
+        role: { type: string, enum: [owner, admin, reviewer, operator] }
         status: { type: string, enum: [active, suspended, invited] }
         created_at: { type: string, format: date-time, nullable: true }
         updated_at: { type: string, format: date-time, nullable: true }
@@ -3442,7 +3586,7 @@ components:
         membership:
           type: object
           properties:
-            role: { type: string, enum: [admin, operator] }
+            role: { type: string, enum: [owner, admin, reviewer, operator] }
             status: { type: string, enum: [active, suspended] }
 
     OrganizationInviteEnvelope:
@@ -3459,7 +3603,7 @@ components:
         id: { type: string }
         organization_id: { type: string }
         email: { type: string, format: email }
-        role: { type: string, enum: [admin, operator] }
+        role: { type: string, enum: [owner, admin, reviewer, operator] }
         status: { type: string, enum: [pending, accepted, expired, revoked] }
         expires_at: { type: string, format: date-time }
         accepted_at: { type: string, format: date-time, nullable: true }
@@ -3474,7 +3618,7 @@ components:
           required: [email, role]
           properties:
             email: { type: string, format: email }
-            role: { type: string, enum: [admin, operator] }
+            role: { type: string, enum: [owner, admin, reviewer, operator] }
 
     OrganizationInviteAcceptanceRequest:
       type: object
@@ -3719,7 +3863,7 @@ components:
           type: object
           required: [role, admin]
           properties:
-            role: { type: string, enum: [admin] }
+            role: { type: string, enum: [owner, admin] }
             admin: { type: boolean, example: true }
         identity:
           type: object
@@ -4072,11 +4216,13 @@ components:
       properties:
         operation:
           type: object
-          required: [reason, payload]
+          required: [reason]
           properties:
             reason: { type: string, minLength: 1, maxLength: 500 }
             payload:
               type: object
+              deprecated: true
+              description: Aceito e ignorado. O replay usa a mensagem guardada na fila.
 
     DlqReplayRequestResponseEnvelope:
       type: object

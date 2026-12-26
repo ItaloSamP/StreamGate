@@ -7,6 +7,8 @@ module Api
       before_action :authenticate_request!
 
       def index
+        return render_api_error(code: "access_denied", message: "Acesso negado para este recurso.", status: :forbidden) unless JobPolicy.new(current_actor, Job, organization: current_organization).index?
+
         scope = base_scope
 
         status = params[:status].to_s.strip
@@ -67,7 +69,7 @@ module Api
       private
 
       def base_scope
-        Job.joins(:requested_by, :upload).where(users: { organization_id: current_organization.id })
+        Job.for_organization(current_organization.id).joins(:upload)
       end
     end
   end

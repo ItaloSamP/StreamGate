@@ -28,6 +28,10 @@ class JobArtifact < ApplicationRecord
   validates :storage_key, :filename, :content_type, :trace_id, presence: true
   validates :byte_size, numericality: { greater_than_or_equal_to: 0, only_integer: true }
 
+  def real_data?
+    processed_dataset? || job&.upload&.restricted? || false
+  end
+
   private
 
   def apply_default_expiration

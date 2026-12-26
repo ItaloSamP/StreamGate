@@ -1,6 +1,6 @@
 class UploadPolicy < ApplicationPolicy
   def index?
-    actor.present?
+    active_membership_for?(active_organization_id)
   end
 
   def show?
@@ -8,12 +8,12 @@ class UploadPolicy < ApplicationPolicy
   end
 
   def create?
-    actor.present?
+    active_membership_for?(active_organization_id)
   end
 
   private
 
   def same_organization?
-    actor.present? && record.user.organization_id == actor.organization_id
+    active_membership_for?(record.user&.organization_id)
   end
 end

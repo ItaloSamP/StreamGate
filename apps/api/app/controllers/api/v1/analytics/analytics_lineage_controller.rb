@@ -14,9 +14,9 @@ module Api
           )
         end
 
-        job = Job.includes(:upload, :requested_by).find_by(id: job_id)
-        return render_api_error(code: "not_found", message: "Job nao encontrado.", status: :not_found) if job.nil?
-        return render_api_error(code: "access_denied", message: "Acesso negado para este recurso.", status: :forbidden) unless JobPolicy.new(current_actor, job).show?
+        job = Job.for_organization(current_organization.id).includes(:upload, :requested_by).find_by(id: job_id)
+        return render_api_error(code: "not_found", message: "O recurso solicitado nao foi encontrado.", status: :not_found) if job.nil?
+        return render_api_error(code: "access_denied", message: "Acesso negado para este recurso.", status: :forbidden) unless JobPolicy.new(current_actor, job, organization: current_organization).show?
 
         render_success(
           data: {

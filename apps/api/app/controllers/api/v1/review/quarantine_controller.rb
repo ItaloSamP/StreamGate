@@ -8,6 +8,8 @@ module Api
       before_action :authenticate_request!
 
       def index
+        return render_api_error(code: "access_denied", message: "Acesso negado para este recurso.", status: :forbidden) unless QuarantineRecordPolicy.new(current_actor, QuarantineRecord, organization: current_organization).index?
+
         window = resolve_window!
         return if window.nil?
 
@@ -76,8 +78,7 @@ module Api
       private
 
       def base_scope
-        QuarantineRecord.joins(job: :requested_by)
-          .where(users: { organization_id: current_organization.id })
+        QuarantineRecord.for_organization(current_organization.id)
           .where.not(job_id: Job.malware_detected.select(:id))
       end
     end

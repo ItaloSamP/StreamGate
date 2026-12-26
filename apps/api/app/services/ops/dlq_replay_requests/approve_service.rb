@@ -13,6 +13,7 @@ module DlqReplayRequests
     end
 
     def call
+      return Result.new(reason: :access_denied) unless actor&.has_role_in?(request.organization_id, :owner, :admin)
       return Result.new(reason: :self_approval) if request.requested_by_id == actor.id
       return Result.new(reason: :invalid_state) unless request.requested?
 

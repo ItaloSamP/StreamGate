@@ -8,22 +8,27 @@ O código em `apps/` é o da v1 e **não deve ser exposto à internet**. Use ape
 
 Não descreva a falha em issue ou PR público. Use o relatório privado de vulnerabilidade do GitHub (aba **Security** do repositório). Se a opção não estiver disponível, abra uma issue pedindo um canal privado, sem detalhes.
 
-## Papéis hoje (v1)
+## Papéis hoje
 
-Papéis do usuário: `admin`, `operator`, `service_account`. As permissões marcadas com * vêm da matriz em `services/organizations/permissions/matrix.rb` e podem ser alteradas por registros em `permission_rules`.
+O papel é do vínculo com a organização e só vale nela: `owner`, `admin`, `reviewer`, `operator`. O seed cria o `owner` da organização de desenvolvimento; quem entra por convite recebe o papel do convite, e o cadastro público sempre dá `operator`. Convite só cria conta nova: e-mail que já tem conta é recusado. Recurso de outra organização responde como inexistente. As permissões marcadas com * vêm da matriz em `services/organizations/permissions/matrix.rb` e podem ser alteradas por registros em `permission_rules`.
 
-| Ação | admin | operator | service_account |
-|---|---|---|---|
-| Enviar, listar envios e jobs, ver análises e registros em quarentena | sim | sim | sim |
-| Ler eventos em tempo real * | sim | sim | sim |
-| Exportar painel *, revisar alerta * | sim | sim | não |
-| Fechar alerta *, gerir perfis de conector * | sim | não | não |
-| Retry de job, resolver quarentena, DLQ, ler auditoria, prontidão SaaS | sim | não | não |
-| Alterar organização, membros, convites, OIDC, Google Drive | sim | não | não |
+| Ação | owner | admin | reviewer | operator |
+|---|---|---|---|---|
+| Enviar, listar envios e jobs, reprocessar job, ver análises e registros em quarentena | sim | sim | sim | sim |
+| Ler eventos em tempo real *, exportar painel *, revisar alerta * | sim | sim | sim | sim |
+| Fechar alerta *, gerir perfis de conector * | sim | sim | não | não |
+| Resolver quarentena, DLQ, ler auditoria, prontidão SaaS | sim | sim | não | não |
+| Alterar organização, Google Drive; gerir membros e convites de `reviewer` e `operator` | sim | sim | não | não |
+| Configurar OIDC; conceder ou retirar `owner` e `admin`, em membro ou convite | sim | não | não | não |
+| Baixar artefato com dado real | sim | não | não | não |
+
+O último `owner` ativo não pode ser rebaixado, suspenso nem removido.
 
 Notificações são sempre do próprio usuário. Rota a rota: [API](../context/API.md).
 
-## Papéis na v2 (planejado, não existe)
+## Matriz da v2 (planejada)
+
+Os quatro papéis já existem; esta é a matriz completa, ainda não aplicada por inteiro. A permissão `dados_reais` como concessão separada, as contas de serviço com escopos e a exigência de MFA abaixo ainda não existem.
 
 | Ação | owner | admin | reviewer | operator |
 |---|---|---|---|---|

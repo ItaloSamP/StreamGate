@@ -6,8 +6,8 @@ module Api
       before_action :authenticate_request!
 
       def create
-        record = QuarantineRecord.find(params[:id])
-        return render_api_error(code: "access_denied", message: "Acesso negado para esta operacao.", status: :forbidden) unless QuarantineRecordPolicy.new(current_actor, record).resolve_quarantine?
+        record = QuarantineRecord.for_organization(current_organization.id).find(params[:id])
+        return render_api_error(code: "access_denied", message: "Acesso negado para esta operacao.", status: :forbidden) unless QuarantineRecordPolicy.new(current_actor, record, organization: current_organization).resolve_quarantine?
 
         reason = OperationalReason.parse(operation_params[:reason])
         return render_reason_error(reason.reason) unless reason.success?
@@ -45,6 +45,10 @@ module Api
       end
 
       def service_error(reason)
+        if reason == :access_denied
+          return [ 403, { error: { code: "access_denied", message: "Acesso negado para esta operacao.", request_id: Current.request_id, trace_id: Current.trace_id, correlation_id: Current.correlation_id } } ]
+        end
+
         [ 422, { error: { code: reason.to_s, message: "Operacao nao permitida no estado atual.", request_id: Current.request_id, trace_id: Current.trace_id, correlation_id: Current.correlation_id } } ]
       end
     end

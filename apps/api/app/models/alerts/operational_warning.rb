@@ -31,6 +31,15 @@ class OperationalWarning < ApplicationRecord
   validates :code, :message, :trace_id, :expires_at, presence: true
   validates :retry_count, numericality: { greater_than_or_equal_to: 0, only_integer: true }
 
+  scope :for_organization, lambda { |organization_id|
+    org_job_ids = Job.for_organization(organization_id).select(:id)
+    org_upload_ids = Upload.joins(:user).where(users: { organization_id: organization_id }).select(:id)
+
+    where(organization_id: organization_id)
+      .or(where(organization_id: nil, job_id: org_job_ids))
+      .or(where(organization_id: nil, upload_id: org_upload_ids))
+  }
+
   def reviewed?
     reviewed_at.present?
   end

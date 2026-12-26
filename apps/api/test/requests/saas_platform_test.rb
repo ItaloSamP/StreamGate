@@ -106,6 +106,7 @@ class SaasPlatformTest < ActionDispatch::IntegrationTest
   end
 
   test "OIDC Google Workspace flow stores secrets server-side and links verified users" do
+    organization_memberships(:admin_alpha).update!(role: :owner)
     admin_token = login_as("admin@example.com", "StrongPass123!")
 
     patch "/api/v1/auth/oidc/config",

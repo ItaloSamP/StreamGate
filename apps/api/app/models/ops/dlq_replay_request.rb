@@ -24,9 +24,25 @@ class DlqReplayRequest < ApplicationRecord
 
   validates :message_id, :reason, :payload, :trace_id, presence: true
 
+  scope :for_organization, lambda { |organization_id|
+    joins("INNER JOIN jobs ON jobs.id = dlq_replay_requests.payload->>'job_id' AND jobs.upload_id = dlq_replay_requests.payload->>'upload_id'")
+      .joins("INNER JOIN users AS job_requesters ON job_requesters.id = jobs.requested_by_id")
+      .where(job_requesters: { organization_id: organization_id })
+  }
+
   # The payload only says which job to replay; the file itself always comes from the database.
   def job
-    Job.find_by(id: payload["job_id"].to_s, upload_id: payload["upload_id"].to_s)
+    return nil unless payload.is_a?(Hash)
+
+    job_id = payload["job_id"].to_s.strip
+    upload_id = payload["upload_id"].to_s.strip
+    return nil if job_id.blank? || upload_id.blank?
+
+    Job.find_by(id: job_id, upload_id: upload_id)
+  end
+
+  def organization_id
+    job&.organization_id
   end
 
   def approve!(actor:, reason:)

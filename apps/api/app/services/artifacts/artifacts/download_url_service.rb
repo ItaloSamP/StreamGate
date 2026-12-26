@@ -6,12 +6,15 @@ module Artifacts
       end
     end
 
-    def initialize(artifact:, actor:)
+    def initialize(artifact:, actor:, organization: Current.organization)
       @artifact = artifact
       @actor = actor
+      @organization = organization
     end
 
     def call
+      org_id = resolved_organization_id
+      return Result.new(reason: :access_denied) unless authorized?(org_id)
       return Result.new(reason: :malware_detected) if artifact.job.malware_detected?
       return Result.new(reason: :invalid_state) unless artifact.available?
 
@@ -34,6 +37,26 @@ module Artifacts
 
     private
 
-    attr_reader :artifact, :actor
+    attr_reader :artifact, :actor, :organization
+
+    def resolved_organization_id
+      if organization.is_a?(Organization)
+        organization.id
+      elsif organization.present?
+        organization.to_s
+      else
+        actor&.organization_id
+      end
+    end
+
+    def authorized?(org_id)
+      artifact_org_id = artifact.job.organization_id
+      return false if actor.blank? || org_id.blank? || artifact_org_id.blank?
+      return false unless org_id == artifact_org_id
+      return false unless actor.active_membership_for?(org_id)
+      return actor.has_real_data_access?(org_id) if artifact.real_data?
+
+      true
+    end
   end
 end

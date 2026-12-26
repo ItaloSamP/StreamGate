@@ -15,6 +15,7 @@ module Jobs
     end
 
     def call
+      return Result.new(reason: :access_denied) unless actor&.active_membership_for?(job.organization_id)
       return Result.new(reason: :malware_detected) if job.malware_detected?
       return Result.new(reason: :invalid_state) unless ALLOWED_STATUSES.include?(job.status)
       return Result.new(reason: :cooldown_active) if cooldown_active?

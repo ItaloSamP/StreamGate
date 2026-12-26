@@ -65,12 +65,32 @@ class User < ApplicationRecord
     Organization.find_by(id: organization_id)
   end
 
-  def active_membership_for?(organization)
-    organization_id = organization.is_a?(Organization) ? organization.id : organization.to_s
-    organization_memberships.active.exists?(organization_id: organization_id)
+  def active_membership_for(organization)
+    org_id = organization.is_a?(Organization) ? organization.id : organization.to_s
+    return nil if org_id.blank?
+
+    organization_memberships.active.find_by(organization_id: org_id)
   end
 
-  def ensure_default_organization_membership!
+  def active_membership_for?(organization)
+    active_membership_for(organization).present?
+  end
+
+  def role_in(organization)
+    active_membership_for(organization)&.role
+  end
+
+  def has_role_in?(organization, *roles)
+    current_role = role_in(organization)
+    current_role.present? && roles.map(&:to_s).include?(current_role)
+  end
+
+  def has_real_data_access?(organization)
+    has_role_in?(organization, :owner)
+  end
+
+  # Joining never grants owner by itself; only a trusted caller (seeds) may ask for it, and only while there is none.
+  def ensure_default_organization_membership!(grant_owner: false)
     organization = Organization.find_or_create_by!(id: organization_id) do |record|
       record.name = organization_id
       record.slug = organization_id.to_s.parameterize.presence || organization_id
@@ -78,7 +98,11 @@ class User < ApplicationRecord
     end
 
     organization_memberships.find_or_create_by!(organization: organization) do |membership|
-      membership.role = admin? ? "admin" : "operator"
+      membership.role = if grant_owner && organization.organization_memberships.owner.none?
+        "owner"
+      else
+        admin? ? "admin" : "operator"
+      end
       membership.status = active? ? "active" : status
       membership.joined_at = created_at || Time.current
     end

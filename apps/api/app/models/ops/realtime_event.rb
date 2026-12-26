@@ -16,12 +16,18 @@ class RealtimeEvent < ApplicationRecord
 
   validates :event_type, :organization_id, :severity, :occurred_at, :expires_at, :trace_id, presence: true
 
-  scope :visible_to, ->(actor) {
-    if actor&.admin?
-      all
-    else
-      where(organization_id: actor&.organization_id)
-    end
+  scope :visible_to, ->(actor, organization: Current.organization) {
+    org_id =
+      if organization.is_a?(Organization)
+        organization.id
+      elsif organization.present?
+        organization.to_s
+      else
+        actor&.organization_id
+      end
+    return none if actor.blank? || org_id.blank?
+
+    where(organization_id: org_id)
   }
   scope :active, -> { where("expires_at > ?", Time.current) }
 

@@ -8,38 +8,35 @@ module Api
       before_action :authenticate_request!
 
       def index
-        return render_api_error(code: "access_denied", message: "Acesso negado para este recurso.", status: :forbidden) unless current_actor.admin?
+        return render_api_error(code: "access_denied", message: "Acesso negado para este recurso.", status: :forbidden) unless DlqReplayRequestPolicy.new(current_actor, DlqReplayRequest, organization: current_organization).index_dlq?
         return render_invalid_filter!("page", "unsupported_for_dlq") if normalized_page > 1
 
         per_page = normalized_per_page
-        result = Messaging::DlqInspector.call(
-          limit: per_page,
-          queue_name: Rails.application.config.x.broker_upload_received_dlq,
-          vhost: Rails.application.config.x.broker_vhost,
-          management_url: Rails.application.config.x.broker_management_url,
-          username: Rails.application.config.x.broker_username,
-          password: Rails.application.config.x.broker_password
-        )
+        fetch_limit = [ per_page * 5, 200 ].max
+        result = Messaging::DlqInspector.upload_received(limit: fetch_limit)
 
-        records = apply_filters(result.messages)
+        records = filter_by_organization(result.messages)
+        records = apply_filters(records)
 
         sorted = apply_array_sort!(records)
         return if sorted.nil?
 
         records, sort_by, sort_order = sorted
+        total_count = records.size
+        page_records = records.first(per_page)
 
         render_success(
-          data: records.map { |record| sanitize_record(record) },
+          data: page_records.map { |record| sanitize_record(record) },
           meta: {
             pagination: {
               page: 1,
               per_page: per_page,
-              total_count: records.size,
+              total_count: total_count,
               total_pages: 1
             },
             queue: {
               name: Rails.application.config.x.broker_upload_received_dlq,
-              queue_depth: result.queue_depth
+              queue_depth: total_count
             },
             filters: {
               dead_letter_reason: params[:dead_letter_reason].presence,
@@ -61,6 +58,29 @@ module Api
       end
 
       private
+
+      def filter_by_organization(messages)
+        job_ids = messages.filter_map do |message|
+          payload = message[:payload]
+          next unless payload.is_a?(Hash)
+
+          payload["job_id"].to_s.presence
+        end.uniq
+        return [] if job_ids.empty?
+
+        org_jobs = Job.for_organization(current_organization.id).where(id: job_ids).pluck(:id, :upload_id).to_h
+
+        messages.select do |message|
+          payload = message[:payload]
+          next false unless payload.is_a?(Hash)
+
+          job_id = payload["job_id"].to_s
+          next false unless org_jobs.key?(job_id)
+
+          upload_id = payload["upload_id"].to_s.presence
+          upload_id.nil? || upload_id == org_jobs[job_id]
+        end
+      end
 
       def apply_filters(messages)
         messages = filter_by(messages, params[:dead_letter_reason]) { |message, value| message[:dead_letter_reason].to_s == value }

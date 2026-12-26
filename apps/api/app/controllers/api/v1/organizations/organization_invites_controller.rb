@@ -5,6 +5,9 @@ module Api
 
       def create
         return unless require_admin!
+        unless OrganizationMembershipPolicy.new(current_actor, OrganizationMembership, organization: current_organization).manage_roles?(invite_params[:role])
+          return render_api_error(code: "access_denied", message: "Acesso negado para esta operacao.", status: :forbidden)
+        end
 
         invite, raw_token = OrganizationInvite.issue!(
           organization: current_organization,
@@ -30,21 +33,28 @@ module Api
 
       def accept
         invite = OrganizationInvite.find_by!(token_digest: ::Auth::TokenService.digest(params[:token].to_s))
-        if invite.expired_for_acceptance?
+        if invite.expired_for_acceptance? || !invite.issuer_can_grant_role?
           return render_api_error(code: "invite_expired", message: "Convite expirado ou indisponivel.", status: :unprocessable_entity)
         end
 
-        user = User.find_or_initialize_by(email: invite.email)
+        # An existing account must prove it is its owner before joining, and this route has no session.
+        if User.exists?(email: invite.email)
+          return render_api_error(code: "account_already_exists", message: "Este e-mail ja tem conta. O convite nao pode ser aceito por aqui.", status: :unprocessable_entity)
+        end
+
+        user = User.new(email: invite.email)
         user.assign_attributes(
           full_name: acceptance_params[:full_name],
           organization_id: invite.organization_id,
-          role: invite.role,
+          role: OrganizationMembership.legacy_user_role(invite.role),
           status: "active",
           password: acceptance_params[:password],
           password_confirmation: acceptance_params[:password_confirmation]
         )
-        user.save!
-        invite.accept!(user)
+        ApplicationRecord.transaction do
+          user.save!
+          invite.accept!(user)
+        end
 
         render_success(
           data: {
@@ -61,7 +71,7 @@ module Api
         raw = params.require(:invite)
         {
           email: raw[:email],
-          role: raw[:role]
+          role: raw[:role].is_a?(String) ? raw[:role] : ""
         }
       end
 

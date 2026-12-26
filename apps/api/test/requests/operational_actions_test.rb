@@ -1,21 +1,21 @@
 require "test_helper"
 
 class OperationalActionsTest < ActionDispatch::IntegrationTest
-  test "operator cannot retry a job" do
+  test "operator can retry a job of its own organization" do
     token = login_as("operator@example.com", "StrongPass123!")
 
-    post "/api/v1/jobs/#{jobs(:external_failed_job).id}/retry",
+    post "/api/v1/jobs/#{failed_alpha_job.id}/retry",
          params: { operation: { reason: "Reprocessar apos ajuste operacional." } },
-         headers: auth_header(token).merge("Idempotency-Key" => "retry-denied-1"),
+         headers: auth_header(token).merge("Idempotency-Key" => "retry-operator-1"),
          as: :json
 
-    assert_response :forbidden
+    assert_response :accepted
   end
 
   test "admin retry requires idempotency key" do
     token = login_as("admin@example.com", "StrongPass123!")
 
-    post "/api/v1/jobs/#{jobs(:external_failed_job).id}/retry",
+    post "/api/v1/jobs/#{failed_alpha_job.id}/retry",
          params: { operation: { reason: "Reprocessar apos ajuste operacional." } },
          headers: auth_header(token),
          as: :json
@@ -38,7 +38,7 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
 
   test "admin retry creates attempt audit and outbox event idempotently" do
     token = login_as("admin@example.com", "StrongPass123!")
-    job = jobs(:external_failed_job)
+    job = failed_alpha_job
 
     assert_difference "ProcessingAttempt.count", 1 do
       assert_difference "AuditEvent.where(action: 'job.retry_requested').count", 1 do
@@ -67,7 +67,7 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
   end
 
   test "admin retry of an infected job is refused with its own reason" do
-    job = jobs(:external_failed_job)
+    job = failed_alpha_job
     job.update!(error_code: "malware_detected", error_category: "validation")
     create_scan(job, "infected")
 
@@ -80,7 +80,7 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
   end
 
   test "retry is refused when the upload has an infected verdict" do
-    job = jobs(:external_failed_job)
+    job = failed_alpha_job
     create_scan(job, "infected")
 
     assert_no_difference "IntegrationOutboxEvent.count" do
@@ -92,7 +92,7 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
   end
 
   test "retry of a never scanned upload goes back to the antivirus" do
-    job = jobs(:external_failed_job)
+    job = failed_alpha_job
 
     assert_difference "MalwareScan.count", 1 do
       request_retry(job, key: "retry-unscanned-1")
@@ -103,7 +103,7 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
   end
 
   test "retry of an upload whose scan failed goes back to the antivirus" do
-    job = jobs(:external_failed_job)
+    job = failed_alpha_job
     scan = create_scan(job, "error")
 
     assert_no_difference "MalwareScan.count" do
@@ -116,7 +116,7 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
   end
 
   test "retry of a clean upload is accepted and scans the stored file again" do
-    job = jobs(:external_failed_job)
+    job = failed_alpha_job
     scan = create_scan(job, "clean")
 
     request_retry(job, key: "retry-clean-1")
@@ -128,7 +128,7 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
 
   test "idempotency key cannot be reused with different payload" do
     token = login_as("admin@example.com", "StrongPass123!")
-    job = jobs(:external_failed_job)
+    job = failed_alpha_job
 
     post "/api/v1/jobs/#{job.id}/retry",
          params: { operation: { reason: "Primeiro motivo operacional." } },
@@ -200,18 +200,16 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
       role: :admin,
       status: :active
     )
+    approver.ensure_default_organization_membership!
     approver_token = login_as(approver.email, "StrongPass123!")
 
     assert_difference "DlqReplayRequest.count", 1 do
-      post "/api/v1/quarantine/dlq/message-123/replay-requests",
-           params: {
-             operation: {
-               reason: "Replay controlado apos inspecao.",
-               payload: dlq_payload
-             }
-           },
-           headers: auth_header(creator_token).merge("Idempotency-Key" => "replay-request-1"),
-           as: :json
+      with_dlq(dlq_payload) do
+        post "/api/v1/quarantine/dlq/event_fixture_replay/replay-requests",
+             params: { operation: { reason: "Replay controlado apos inspecao." } },
+             headers: auth_header(creator_token).merge("Idempotency-Key" => "replay-request-1"),
+             as: :json
+      end
     end
     assert_response :created
     request_id = parsed_json.dig("data", "id")
@@ -224,13 +222,14 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
       role: :admin,
       status: :active
     )
+    external_admin.ensure_default_organization_membership!
     external_admin_token = login_as(external_admin.email, "StrongPass123!")
 
     post "/api/v1/dlq-replay-requests/#{request_id}/approve",
          params: { operation: { reason: "Tentativa de aprovacao cross-org." } },
          headers: auth_header(external_admin_token).merge("Idempotency-Key" => "replay-approve-cross-org-1"),
          as: :json
-    assert_response :forbidden
+    assert_response :not_found
 
     post "/api/v1/dlq-replay-requests/#{request_id}/approve",
          params: { operation: { reason: "Tentativa de auto-aprovacao." } },
@@ -266,10 +265,12 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
     token = login_as("admin@example.com", "StrongPass123!")
 
     assert_no_difference "DlqReplayRequest.count" do
-      post "/api/v1/quarantine/dlq/message-infected/replay-requests",
-           params: { operation: { reason: "Replay de arquivo infectado.", payload: dlq_payload } },
-           headers: auth_header(token).merge("Idempotency-Key" => "replay-infected-1"),
-           as: :json
+      with_dlq(dlq_payload) do
+        post "/api/v1/quarantine/dlq/event_fixture_replay/replay-requests",
+             params: { operation: { reason: "Replay de arquivo infectado." } },
+             headers: auth_header(token).merge("Idempotency-Key" => "replay-infected-1"),
+             as: :json
+      end
     end
 
     assert_response :unprocessable_entity
@@ -280,10 +281,12 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
     token = login_as("admin@example.com", "StrongPass123!")
 
     assert_no_difference "DlqReplayRequest.count" do
-      post "/api/v1/quarantine/dlq/message-mismatch/replay-requests",
-           params: { operation: { reason: "Replay com envio trocado.", payload: dlq_payload.merge(upload_id: uploads(:peer_upload).id) } },
-           headers: auth_header(token).merge("Idempotency-Key" => "replay-mismatch-1"),
-           as: :json
+      with_dlq(dlq_payload.merge(upload_id: uploads(:peer_upload).id)) do
+        post "/api/v1/quarantine/dlq/event_fixture_replay/replay-requests",
+             params: { operation: { reason: "Replay com envio trocado." } },
+             headers: auth_header(token).merge("Idempotency-Key" => "replay-mismatch-1"),
+             as: :json
+      end
     end
 
     assert_response :unprocessable_entity
@@ -353,15 +356,12 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_entity
     assert_equal "idempotency_key_required", parsed_json.dig("error", "code")
 
-    post "/api/v1/quarantine/dlq/message-invalid/replay-requests",
-         params: {
-           operation: {
-             reason: "Payload invalido.",
-             payload: dlq_payload.except(:trace_id)
-           }
-         },
-         headers: auth_header(token).merge("Idempotency-Key" => "replay-invalid-payload-1"),
-         as: :json
+    with_dlq(dlq_payload.except(:trace_id)) do
+      post "/api/v1/quarantine/dlq/event_fixture_replay/replay-requests",
+           params: { operation: { reason: "Payload invalido." } },
+           headers: auth_header(token).merge("Idempotency-Key" => "replay-invalid-payload-1"),
+           as: :json
+    end
 
     assert_response :unprocessable_entity
     assert_equal "invalid_payload", parsed_json.dig("error", "code")
@@ -390,7 +390,7 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
     post "/api/v1/jobs/#{jobs(:pending_job).id}/artifacts/#{artifact.id}/download-url",
          headers: auth_header(external_token),
          as: :json
-    assert_response :forbidden
+    assert_response :not_found
 
     assert_difference "AuditEvent.where(action: 'artifact.download_url_created').count", 1 do
       post "/api/v1/jobs/#{jobs(:pending_job).id}/artifacts/#{artifact.id}/download-url",
@@ -584,6 +584,34 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
 
   private
 
+  def failed_alpha_job
+    @failed_alpha_job ||= begin
+      upload = Upload.create!(
+        user: users(:operator),
+        filename: "alpha-failed.csv",
+        content_type: "text/csv",
+        byte_size: 1024,
+        checksum_sha256: "d" * 64,
+        storage_key: "uploads/alpha-failed.csv",
+        status: :registered,
+        sensitivity_level: :internal,
+        request_id: "req_alpha_failed",
+        trace_id: "trace_alpha_failed",
+        metadata: {}
+      )
+      Job.create!(
+        upload: upload,
+        requested_by: users(:operator),
+        source_type: "upload",
+        status: :failed,
+        error_code: "terminal_processing_error",
+        error_category: :integration,
+        request_id: "req_alpha_failed",
+        trace_id: "trace_alpha_failed"
+      )
+    end
+  end
+
   def create_scan(job, status)
     MalwareScan.create!(upload: job.upload, job: job, status: status, trace_id: job.trace_id)
   end
@@ -597,9 +625,21 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
   end
 
   def approved_replay(payload: dlq_payload)
+    approver = User.find_or_create_by!(email: "replay-approver@example.com") do |user|
+      user.full_name = "Replay Approver"
+      user.password = "StrongPass123!"
+      user.organization_id = "org_fixture_alpha"
+      user.role = :admin
+      user.status = :active
+    end
+    approver.ensure_default_organization_membership!
+
     DlqReplayRequest.create!(
       message_id: "message-approved",
       requested_by: users(:admin),
+      approved_by: approver,
+      approval_reason: "Aprovado por segundo admin.",
+      approved_at: Time.current,
       reason: "Replay controlado apos inspecao.",
       payload: payload,
       trace_id: "trace_fixture_1",
@@ -623,6 +663,17 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
     assert_equal job.upload.storage_key, event.payload.dig("payload", "storage_key")
     scan = MalwareScan.find(event.payload.dig("payload", "scan_id"))
     assert_equal [ "pending", job.id, job.upload_id ], [ scan.status, scan.job_id, scan.upload_id ]
+  end
+
+  def with_dlq(*payloads)
+    messages = payloads.map { |payload| { payload: payload.deep_stringify_keys, headers: {} } }
+    result = Messaging::DlqInspector::Result.new(queue_depth: messages.size, messages: messages)
+    singleton = Messaging::DlqInspector.singleton_class
+    original = Messaging::DlqInspector.method(:call)
+    singleton.define_method(:call) { |*_, **_| result }
+    yield
+  ensure
+    singleton.define_method(:call, original)
   end
 
   def dlq_payload

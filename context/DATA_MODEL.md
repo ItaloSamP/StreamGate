@@ -41,7 +41,7 @@ erDiagram
 | `mfa_factors`, `mfa_challenges` | `mfa`, `mfach` | TOTP e desafio do login | via usuário |
 | `oidc_providers`, `oidc_login_states` | `oidcp`, `oidcs` | configuração OIDC e estado do fluxo | sim |
 | `organizations` | `org` | tenant e cotas | (é o tenant) |
-| `organization_memberships` | `omem` | usuário na organização, papel `admin` ou `operator` | sim |
+| `organization_memberships` | `omem` | usuário na organização, papel `owner`, `admin`, `reviewer` ou `operator` (é o que decide a permissão; `users.role` continua `admin` ou `operator`) | sim |
 | `organization_invites` | `oinv` | convites | sim |
 | `organization_usage_counters` | `ouc` | consumo mensal para cotas | sim |
 | `permission_rules` | `perm` | sobrescreve a matriz de permissões | opcional (nulo = global) |

@@ -7,7 +7,7 @@ module Api
       before_action :authenticate_request!
 
       def create
-        return render_api_error(code: "access_denied", message: "Acesso negado para export.", status: :forbidden) unless Permissions::Matrix.allowed?(current_actor, "dashboard.export", organization_id: current_actor.organization_id)
+        return render_api_error(code: "access_denied", message: "Acesso negado para export.", status: :forbidden) unless Permissions::Matrix.allowed?(current_actor, "dashboard.export", organization_id: current_organization.id)
 
         window = resolve_window_from_payload!
         return if window.nil?
@@ -16,6 +16,7 @@ module Api
         with_idempotency!(scope: "dashboard.export:#{payload[:kind]}:#{payload[:format]}", payload: payload.merge(window: serialize_window(window))) do
           result = DashboardExports::CreateService.call(
             actor: current_actor,
+            organization: current_organization,
             kind: payload[:kind],
             format: payload[:format],
             window: window

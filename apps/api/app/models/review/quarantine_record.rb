@@ -23,6 +23,12 @@ class QuarantineRecord < ApplicationRecord
   validates :row_number, numericality: { greater_than: 0, only_integer: true }, allow_nil: true
   validates :code, :message, :trace_id, presence: true
 
+  scope :for_organization, ->(organization_id) { joins(job: :requested_by).where(users: { organization_id: organization_id }) }
+
+  def organization_id
+    job&.organization_id
+  end
+
   def resolve!(actor:, reason:)
     raise ArgumentError, "quarantine record already resolved" if resolved?
 

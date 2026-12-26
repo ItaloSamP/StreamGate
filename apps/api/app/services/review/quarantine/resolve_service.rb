@@ -13,6 +13,7 @@ module Quarantine
     end
 
     def call
+      return Result.new(reason: :access_denied) unless actor&.has_role_in?(record.organization_id, :owner, :admin)
       return Result.new(reason: :invalid_state) if record.resolved?
 
       ApplicationRecord.transaction do

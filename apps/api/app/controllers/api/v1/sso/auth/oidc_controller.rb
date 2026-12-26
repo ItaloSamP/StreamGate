@@ -5,7 +5,9 @@ module Api
         before_action :authenticate_request!, only: :update
 
         def update
-          return unless require_admin!
+          unless current_actor.has_role_in?(current_organization, :owner)
+            return render_api_error(code: "access_denied", message: "Acesso negado para este recurso.", status: :forbidden)
+          end
 
           provider = OidcProvider.find_or_initialize_by(
             organization: current_organization,

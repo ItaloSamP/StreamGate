@@ -14,6 +14,8 @@ Rotas que **existem hoje** (`apps/api/config/routes.rb`), prefixo `/api/v1`. Con
 
 Permissão: `-` não exige login; `login` qualquer usuário autenticado; nomes com ponto vêm da matriz de permissões; a matriz por papel está em [segurança](../docs/security.md). Idem = exige `Idempotency-Key`.
 
+Papéis (do vínculo com a organização): `owner`, `admin`, `reviewer`, `operator`. Nas linhas abaixo, `admin` quer dizer `owner` ou `admin`; `owner` quer dizer só `owner`. Conceder ou retirar os papéis `owner` e `admin`, em membro ou convite, é só do `owner`.
+
 | Método | Rota | Permissão | Idem |
 |---|---|---|---|
 | POST | `auth/register`, `auth/login` | - | |
@@ -23,7 +25,7 @@ Permissão: `-` não exige login; `login` qualquer usuário autenticado; nomes c
 | POST | `auth/mfa/{setup,recovery-codes/regenerate}` | login | |
 | POST | `auth/mfa/verify` | login, ou `challenge_token` no login com MFA | |
 | GET | `auth/oidc/google/{start,callback}` | - | |
-| PATCH | `auth/oidc/config` | admin | |
+| PATCH | `auth/oidc/config` | owner | |
 | GET | `organization`, `organization/members` | login | |
 | PATCH | `organization` | admin | |
 | PATCH, DELETE | `organization/members/:id` | admin | |
@@ -34,7 +36,7 @@ Permissão: `-` não exige login; `login` qualquer usuário autenticado; nomes c
 | POST | `uploads/public-link` (importa por URL) | login | sim |
 | GET | `jobs`, `jobs/:job_id/artifacts` | login | |
 | POST | `jobs/:job_id/artifacts/:artifact_id/download-url` | login, mesma organização | |
-| POST | `jobs/:job_id/retry` | admin | sim |
+| POST | `jobs/:job_id/retry` | login, mesma organização (todos os papéis) | sim |
 | GET | `analytics`, `analytics/{dashboard,warehouse,lineage}` | login | |
 | POST | `analytics/dashboard/exports` | `dashboard.export` | sim |
 | POST | `realtime/tickets` | `realtime.read` | |

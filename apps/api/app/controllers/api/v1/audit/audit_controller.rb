@@ -8,14 +8,13 @@ module Api
       before_action :authenticate_request!
 
       def index
-        return render_api_error(code: "access_denied", message: "Acesso negado para este recurso.", status: :forbidden) unless current_actor.admin?
+        return render_api_error(code: "access_denied", message: "Acesso negado para este recurso.", status: :forbidden) unless current_actor.has_role_in?(current_organization, :owner, :admin)
 
         window = resolve_window!
         return if window.nil?
 
-        scope = AuditEvent.where(occurred_at: window[:from]..window[:to])
-          .left_outer_joins(:actor)
-          .where("users.organization_id = :organization_id OR audit_events.actor_id IS NULL", organization_id: current_organization.id)
+        scope = AuditEvent.for_organization(current_organization.id)
+          .where(occurred_at: window[:from]..window[:to])
         scope = scope.where("occurred_at >= ?", retention_cutoff)
 
         event_action = request.query_parameters["action"].to_s.strip

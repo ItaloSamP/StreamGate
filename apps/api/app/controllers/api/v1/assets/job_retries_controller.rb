@@ -6,8 +6,8 @@ module Api
       before_action :authenticate_request!
 
       def create
-        job = Job.find(params[:job_id])
-        return render_api_error(code: "access_denied", message: "Acesso negado para esta operacao.", status: :forbidden) unless JobPolicy.new(current_actor, job).retry_job?
+        job = Job.for_organization(current_organization.id).find(params[:job_id])
+        return render_api_error(code: "access_denied", message: "Acesso negado para esta operacao.", status: :forbidden) unless JobPolicy.new(current_actor, job, organization: current_organization).retry_job?
 
         reason = OperationalReason.parse(operation_params[:reason])
         return render_reason_error(reason.reason) unless reason.success?
@@ -44,8 +44,15 @@ module Api
 
       def service_error(reason)
         code = reason.to_s
-        status = %i[invalid_state malware_detected].include?(reason) ? :unprocessable_entity : :too_many_requests
-        [ Rack::Utils.status_code(status), { error: { code: code, message: "Operacao nao permitida no estado atual.", request_id: Current.request_id, trace_id: Current.trace_id, correlation_id: Current.correlation_id } } ]
+        status, message =
+          if reason == :access_denied
+            [ :forbidden, "Acesso negado para esta operacao." ]
+          elsif %i[invalid_state malware_detected].include?(reason)
+            [ :unprocessable_content, "Operacao nao permitida no estado atual." ]
+          else
+            [ :too_many_requests, "Operacao nao permitida no estado atual." ]
+          end
+        [ Rack::Utils.status_code(status), { error: { code: code, message: message, request_id: Current.request_id, trace_id: Current.trace_id, correlation_id: Current.correlation_id } } ]
       end
     end
   end

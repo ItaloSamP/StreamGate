@@ -45,7 +45,7 @@
           "type": "object",
           "required": ["role", "admin"],
           "properties": {
-            "role": { "type": "string", "enum": ["admin"] },
+            "role": { "type": "string", "enum": ["owner", "admin"] },
             "admin": { "type": "boolean", "const": true }
           },
           "additionalProperties": false

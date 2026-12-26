@@ -48,11 +48,20 @@ class OrganizationInvite < ApplicationRecord
         invited_by: invited_by,
         joined_at: Time.current
       )
-      user.update!(organization_id: organization_id, role: role, status: "active")
+      user.update!(
+        organization_id: organization_id,
+        role: OrganizationMembership.legacy_user_role(role),
+        status: "active"
+      )
     end
   end
 
   def expired_for_acceptance?
     !pending? || expires_at.past?
+  end
+
+  def issuer_can_grant_role?
+    invited_by.active? &&
+      OrganizationMembershipPolicy.new(invited_by, OrganizationMembership, organization: organization).manage_roles?(role)
   end
 end

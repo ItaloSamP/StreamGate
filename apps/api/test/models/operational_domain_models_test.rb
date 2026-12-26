@@ -57,14 +57,21 @@ class OperationalDomainModelsTest < ActiveSupport::TestCase
   end
 
   test "named policies cover admin operator and replay self approval" do
-    assert JobPolicy.new(users(:admin), jobs(:external_failed_job)).retry_job?
-    assert_not JobPolicy.new(users(:operator), jobs(:external_failed_job)).retry_job?
+    assert JobPolicy.new(users(:admin), jobs(:pending_job), organization: organizations(:alpha)).retry_job?
+    assert JobPolicy.new(users(:operator), jobs(:pending_job), organization: organizations(:alpha)).retry_job?
+    assert_not JobPolicy.new(users(:admin), jobs(:external_failed_job), organization: organizations(:alpha)).retry_job?
+    assert_not JobPolicy.new(users(:operator), jobs(:external_failed_job), organization: organizations(:alpha)).retry_job?
 
     replay = DlqReplayRequest.create!(
       message_id: "message-456",
       requested_by: users(:admin),
       reason: "Replay controlado.",
-      payload: { event_id: "event_2", event_name: "upload.received.v1" },
+      payload: {
+        event_id: "event_2",
+        event_name: "upload.received.v1",
+        job_id: jobs(:pending_job).id,
+        upload_id: uploads(:registered_upload).id
+      },
       trace_id: "trace_fixture_1"
     )
     external_admin = User.create!(
@@ -75,9 +82,10 @@ class OperationalDomainModelsTest < ActiveSupport::TestCase
       role: :admin,
       status: :active
     )
+    external_admin.ensure_default_organization_membership!
 
-    assert_not DlqReplayRequestPolicy.new(users(:admin), replay).approve_dlq_replay?
-    assert_not DlqReplayRequestPolicy.new(external_admin, replay).approve_dlq_replay?
-    assert_not DlqReplayRequestPolicy.new(external_admin, replay).execute_dlq_replay?
+    assert_not DlqReplayRequestPolicy.new(users(:admin), replay, organization: organizations(:alpha)).approve_dlq_replay?
+    assert_not DlqReplayRequestPolicy.new(external_admin, replay, organization: organizations(:beta)).approve_dlq_replay?
+    assert_not DlqReplayRequestPolicy.new(external_admin, replay, organization: organizations(:beta)).execute_dlq_replay?
   end
 end

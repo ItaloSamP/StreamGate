@@ -37,12 +37,18 @@ class Job < ApplicationRecord
 
   validates :trace_id, :source_type, :status, presence: true
 
+  scope :for_organization, ->(organization_id) { joins(:requested_by).where(users: { organization_id: organization_id }) }
+
   scope :malware_detected, lambda {
     with_upload = joins(:upload)
     with_upload.where(error_code: "malware_detected")
       .or(with_upload.where(uploads: { status: "quarantined" }))
       .or(with_upload.where(upload_id: MalwareScan.infected.select(:upload_id)))
   }
+
+  def organization_id
+    requested_by&.organization_id
+  end
 
   def malware_detected?
     error_code == "malware_detected" || upload.quarantined? || MalwareScan.infected.exists?(upload_id: upload_id)

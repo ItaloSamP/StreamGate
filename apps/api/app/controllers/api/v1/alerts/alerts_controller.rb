@@ -6,8 +6,8 @@ module Api
       before_action :authenticate_request!
 
       def review
-        warning = OperationalWarning.find(params[:id])
-        return render_api_error(code: "access_denied", message: "Acesso negado para revisar alerta.", status: :forbidden) unless OperationalWarningPolicy.new(current_actor, warning).review?
+        warning = find_warning!
+        return render_api_error(code: "access_denied", message: "Acesso negado para revisar alerta.", status: :forbidden) unless OperationalWarningPolicy.new(current_actor, warning, organization: current_organization).review?
 
         reason = OperationalReason.parse(operation_params[:reason])
         return render_reason_error(reason.reason) unless reason.success?
@@ -21,8 +21,8 @@ module Api
       end
 
       def dismiss
-        warning = OperationalWarning.find(params[:id])
-        return render_api_error(code: "access_denied", message: "Acesso negado para fechar alerta.", status: :forbidden) unless OperationalWarningPolicy.new(current_actor, warning).dismiss?
+        warning = find_warning!
+        return render_api_error(code: "access_denied", message: "Acesso negado para fechar alerta.", status: :forbidden) unless OperationalWarningPolicy.new(current_actor, warning, organization: current_organization).dismiss?
 
         reason = OperationalReason.parse(operation_params[:reason])
         return render_reason_error(reason.reason) unless reason.success?
@@ -36,6 +36,10 @@ module Api
       end
 
       private
+
+      def find_warning!
+        OperationalWarning.for_organization(current_organization.id).find(params[:id])
+      end
 
       def operation_params
         params.fetch(:operation, ActionController::Parameters.new).permit(:reason)

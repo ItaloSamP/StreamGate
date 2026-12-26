@@ -9,6 +9,18 @@ module Messaging
 
     Result = Struct.new(:messages, :queue_depth, keyword_init: true)
 
+    def self.upload_received(limit:)
+      settings = Rails.application.config.x
+      call(
+        limit: limit,
+        queue_name: settings.broker_upload_received_dlq,
+        vhost: settings.broker_vhost,
+        management_url: settings.broker_management_url,
+        username: settings.broker_username,
+        password: settings.broker_password
+      )
+    end
+
     def initialize(limit:, queue_name:, vhost:, management_url:, username:, password:)
       @limit = limit
       @queue_name = queue_name
@@ -44,6 +56,8 @@ module Messaging
       Result.new(messages: messages, queue_depth: queue_depth)
     rescue JSON::ParserError => error
       raise InspectionError, "dlq inspection parse error: #{error.message}"
+    rescue SystemCallError, SocketError, Timeout::Error
+      raise InspectionError, "dlq inspection unavailable"
     end
 
     private

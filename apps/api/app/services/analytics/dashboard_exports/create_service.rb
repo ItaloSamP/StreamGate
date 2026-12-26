@@ -12,11 +12,12 @@ module DashboardExports
       "event_log" => %w[timestamp type severity message job_id upload_id]
     }.freeze
 
-    def initialize(actor:, kind:, format:, window:)
+    def initialize(actor:, kind:, format:, window:, organization: Current.organization)
       @actor = actor
       @kind = kind.to_s
       @format = format.to_s
       @window = window
+      @organization = organization
     end
 
     def call
@@ -24,7 +25,7 @@ module DashboardExports
       content = format == "json" ? JSON.pretty_generate(rows) : to_csv(rows)
       export = DashboardExport.create!(
         actor: actor,
-        organization_id: actor.organization_id,
+        organization_id: target_organization_id,
         kind: kind,
         format: format,
         filename: filename,
@@ -49,7 +50,17 @@ module DashboardExports
 
     private
 
-    attr_reader :actor, :kind, :format, :window
+    attr_reader :actor, :kind, :format, :window, :organization
+
+    def target_organization_id
+      if organization.is_a?(Organization)
+        organization.id
+      elsif organization.present?
+        organization.to_s
+      else
+        actor&.organization_id
+      end
+    end
 
     def export_rows
       case kind
@@ -76,9 +87,7 @@ module DashboardExports
     end
 
     def event_rows
-      events = AuditEvent
-        .where(occurred_at: window[:from]..window[:to])
-      events = scope_audit_events(events) unless actor.admin?
+      events = scope_audit_events(AuditEvent.where(occurred_at: window[:from]..window[:to]))
 
       events.order(occurred_at: :desc).limit(100).map do |event|
         {
@@ -105,8 +114,9 @@ module DashboardExports
     end
 
     def scoped_snapshots
-      scope = AnalyticsJobSnapshot.where(job_created_at: window[:from]..window[:to])
-      actor.admin? ? scope : scope.where(organization_id: actor.organization_id)
+      AnalyticsJobSnapshot
+        .where(job_created_at: window[:from]..window[:to])
+        .where(organization_id: target_organization_id)
     end
 
     def to_csv(rows)
