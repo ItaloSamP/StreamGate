@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   api:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16
@@ -88,7 +88,7 @@ jobs:
       - run: bundle exec bundler-audit check --update
 
   worker:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: apps/worker
@@ -103,7 +103,7 @@ jobs:
       - run: bundle exec rubocop
 
   worker-db:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16
@@ -145,7 +145,7 @@ jobs:
         working-directory: apps/worker
 
   web:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: apps/web
@@ -169,7 +169,7 @@ jobs:
       - run: pnpm exec playwright test e2e/release-browser-sweep.spec.ts --project=chromium --max-failures=1
 
   contracts-and-secrets:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
         with:
