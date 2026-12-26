@@ -70,6 +70,17 @@ RSpec.describe "file clearance", :postgres do
       expect { run_received }.to raise_error(SgWorker::FileNotClearedError, "malware_detected")
     end
 
+    it "fails the job with storage_object_not_found when the storage object is missing after the scan" do
+      insert_scan("job_1", "clean")
+      allow(storage).to receive(:read_object).and_raise(Aws::S3::Errors::NoSuchKey.new(nil, "missing"))
+
+      expect { run_received }.to raise_error(SgWorker::FileNotClearedError, "storage_object_not_found")
+      expect(job).to include("status" => "failed", "error_code" => "storage_object_not_found")
+      expect(snapshot_status).to eq("failed")
+      expect(query("SELECT status, error_code FROM processing_attempts WHERE job_id = 'job_1'"))
+        .to eq([{ "status" => "failed", "error_code" => "storage_object_not_found" }])
+    end
+
     it "closes the quarantine rows of the previous run when a job is reprocessed" do
       insert_scan("job_1", "clean")
       insert_quarantine_record("quarantine_old", "job_1")
@@ -127,6 +138,18 @@ RSpec.describe "file clearance", :postgres do
       expect(scans).to eq("job_1" => "infected")
       expect(job).to include("error_code" => "malware_detected")
     end
+
+    it "keeps an infected record when update_scan runs for a clean or error verdict" do
+      insert_scan("job_1", "infected")
+
+      run_scan
+      expect(scans).to eq("job_1" => "infected")
+      expect { run_received }.to raise_error(SgWorker::FileNotClearedError, "malware_detected")
+
+      allow(scanner).to receive(:scan_io).and_raise(SgWorker::TransientProcessingError, "clamd_down")
+      expect { run_scan }.to raise_error(SgWorker::TransientProcessingError)
+      expect(scans).to eq("job_1" => "infected")
+    end
   end
 
   it "records an infected file from a public link and fails its job" do
@@ -143,6 +166,68 @@ RSpec.describe "file clearance", :postgres do
     expect(scans).to eq("job_1" => "infected")
     expect(job).to include("status" => "failed")
     expect(snapshot_status).to eq("failed")
+  end
+
+  it "records an infected file from a connector and fails its job" do
+    allow(storage).to receive(:write_object_stream)
+    allow(scanner).to receive(:scan_io).and_return(SgWorker::Runtime::MalwareScanner::Result.new(status: "infected", signature: "Test"))
+    processor = SgWorker::Runtime::ConnectorRequestedProcessor.new(
+      config: config, db_client: db_client, storage_client: storage, logger: logger, scanner: scanner,
+      lease_client: instance_double(
+        SgWorker::Runtime::ConnectorLeaseClient,
+        claim: { "connector" => {}, "ingestion" => { "storage_key" => "uploads/orders.csv" } }
+      ),
+      fetcher: instance_double(
+        SgWorker::Runtime::ConnectorFetcher,
+        call: SgWorker::Runtime::ConnectorFetcher::Result.new(io: StringIO.new(csv), content_type: "text/csv")
+      )
+    )
+    connector_event = event("connector.ingestion.requested.v1")
+    connector_event["payload"].merge!("lease_id" => "lease_1")
+
+    expect { processor.process(connector_event, retry_count: 0) }.to raise_error(SgWorker::MalwareDetectedError)
+    expect(scans).to eq("job_1" => "infected")
+    expect(job).to include("status" => "failed", "error_code" => "malware_detected")
+    expect(snapshot_status).to eq("failed")
+  end
+
+  it "fails the job with the reason code when a connector hits a terminal error" do
+    allow(storage).to receive(:write_object_stream)
+    processor = SgWorker::Runtime::ConnectorRequestedProcessor.new(
+      config: config, db_client: db_client, storage_client: storage, logger: logger, scanner: scanner,
+      lease_client: instance_double(
+        SgWorker::Runtime::ConnectorLeaseClient,
+        claim: { "connector" => {}, "ingestion" => { "storage_key" => "uploads/orders.csv" } }
+      ),
+      fetcher: instance_double(SgWorker::Runtime::ConnectorFetcher).tap do |fetcher|
+        allow(fetcher).to receive(:call).and_raise(SgWorker::TerminalProcessingError, "connector_http_blocked_host")
+      end
+    )
+    connector_event = event("connector.ingestion.requested.v1")
+    connector_event["payload"].merge!("lease_id" => "lease_1")
+
+    expect { processor.process(connector_event, retry_count: 0) }
+      .to raise_error(SgWorker::TerminalProcessingError, "connector_http_blocked_host")
+    expect(job).to include("status" => "failed", "error_code" => "connector_http_blocked_host")
+    expect(snapshot_status).to eq("failed")
+  end
+
+  it "fails the job of a connector when the last retry ends in a transient error" do
+    error = SgWorker::TransientProcessingError.new("connector_lease_status=403")
+
+    expect { run_connector(error, retry_count: config.max_retries) }.to raise_error(error)
+    expect(job).to include("status" => "failed", "error_code" => "connector_lease_status")
+    expect(snapshot_status).to eq("failed")
+  end
+
+  it "does not fail a finished job when its connector message is delivered again" do
+    query("UPDATE jobs SET status = 'completed' WHERE id = 'job_1'")
+
+    [SgWorker::TransientProcessingError, SgWorker::TerminalProcessingError].each do |error_class|
+      expect { run_connector(error_class.new("connector_lease_status=403"), retry_count: config.max_retries) }
+        .to raise_error(error_class)
+    end
+    expect(job).to include("status" => "completed", "error_code" => nil)
   end
 
   describe SgWorker::Runtime::ScanVerdict do
@@ -165,6 +250,17 @@ RSpec.describe "file clearance", :postgres do
     def record(status)
       db_client.with_connection { |connection| described_class.record(connection, ids, status) }
     end
+  end
+
+  def run_connector(claim_error, retry_count:)
+    lease_client = instance_double(SgWorker::Runtime::ConnectorLeaseClient)
+    allow(lease_client).to receive(:claim).and_raise(claim_error)
+    processor = SgWorker::Runtime::ConnectorRequestedProcessor.new(
+      config: config, db_client: db_client, storage_client: storage, logger: logger, scanner: scanner, lease_client: lease_client
+    )
+    connector_event = event("connector.ingestion.requested.v1")
+    connector_event["payload"].merge!("lease_id" => "lease_1")
+    processor.process(connector_event, retry_count: retry_count)
   end
 
   def csv_with_empty_row

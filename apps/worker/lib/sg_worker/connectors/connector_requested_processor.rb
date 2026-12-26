@@ -23,10 +23,7 @@ module SgWorker
         lease_data = lease_client.claim(lease_id: payload.fetch("lease_id"))
         result = fetcher.call(connector: lease_data.fetch("connector"), ingestion: lease_data.fetch("ingestion"))
         scan_result = scanner.scan_io(result.io, content_type: result.content_type)
-        if scan_result.infected?
-          record_verdict(ids, "infected")
-          raise MalwareDetectedError, "connector_malware_detected"
-        end
+        raise MalwareDetectedError, "connector_malware_detected" if scan_result.infected?
 
         storage_key = lease_data.fetch("ingestion").fetch("storage_key")
         storage_client.write_object_stream(storage_key: storage_key, io: result.io, content_type: result.content_type)
@@ -39,15 +36,23 @@ module SgWorker
             payload: upload_received_event(ids, storage_key, result)
           }
         }
-      rescue TransientProcessingError
+      rescue MalwareDetectedError
+        record_verdict(ids, "infected")
+        fail_job(ids, error_code: "malware_detected", error_category: "validation")
         raise
       rescue FileNotClearedError => e
         db_client.with_connection { |connection| ScanVerdict.refuse(connection, ids, e.message) }
         raise
-      rescue TerminalProcessingError
+      rescue TerminalProcessingError => e
+        fail_job(ids, error_code: reason_code(e), error_category: "integration")
         raise
       rescue KeyError => e
+        fail_job(ids, error_code: "connector_payload_missing_key", error_category: "integration")
         raise TerminalProcessingError, "connector_payload_missing_key: #{e.message}"
+      rescue StandardError => e
+        # With no retry left the consumer sends the message to the DLQ, so the job has to end here.
+        fail_exhausted_job(ids, e) if retry_count.to_i >= config.max_retries
+        raise
       ensure
         close_result_io(result&.io)
       end
@@ -87,6 +92,34 @@ module SgWorker
 
       def record_verdict(ids, status)
         db_client.with_connection { |connection| ScanVerdict.record(connection, ids, status) }
+      end
+
+      def fail_job(ids, error_code:, error_category:)
+        return if ids.nil? || ids[:job_id].to_s.empty?
+
+        db_client.with_connection do |connection|
+          connection.exec_params(
+            <<~SQL,
+              UPDATE jobs SET status = 'failed', error_code = $2, error_category = $3, updated_at = NOW()
+               WHERE id = $1 AND status = 'pending' AND error_code IS DISTINCT FROM 'malware_detected'
+            SQL
+            [ids[:job_id], error_code, error_category]
+          )
+          JobSnapshot.sync(connection, ids[:job_id])
+        end
+      end
+
+      def fail_exhausted_job(ids, error)
+        if error.is_a?(TransientProcessingError)
+          fail_job(ids, error_code: reason_code(error), error_category: "transient_infra")
+        else
+          fail_job(ids, error_code: "unexpected_processing_error", error_category: "unexpected")
+        end
+      end
+
+      def reason_code(error)
+        code = error.message.to_s.split(/[:=]/, 2).first.to_s.strip
+        code.empty? ? "terminal_processing_error" : code[0, 100]
       end
 
       def upload_received_event(ids, storage_key, result)

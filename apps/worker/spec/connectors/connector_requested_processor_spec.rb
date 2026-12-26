@@ -117,6 +117,122 @@ RSpec.describe SgWorker::Runtime::ConnectorRequestedProcessor do
 
     expect(storage).not_to have_received(:write_object_stream)
     expect(db_client.verdicts).to eq([{ upload_id: "upload_connector_1", job_id: "job_connector_1", status: "infected" }])
+    expect(db_client.job_failure).to eq(%w[job_connector_1 malware_detected validation])
+  end
+
+  it "fails the job with the reason code when a terminal processing error occurs" do
+    storage = instance_double(SgWorker::Runtime::StorageClient, write_object_stream: nil)
+    lease_client = instance_double(
+      SgWorker::Runtime::ConnectorLeaseClient,
+      claim: { "connector" => {}, "ingestion" => { "storage_key" => "uploads/connectors/orders.ndjson" } }
+    )
+    fetcher = instance_double(SgWorker::Runtime::ConnectorFetcher)
+    allow(fetcher).to receive(:call).and_raise(SgWorker::TerminalProcessingError, "connector_http_blocked_host")
+    processor = described_class.new(
+      config: SgWorker::Config.new(env: {}),
+      db_client: db_client,
+      storage_client: storage,
+      lease_client: lease_client,
+      fetcher: fetcher,
+      scanner: instance_double(SgWorker::Runtime::MalwareScanner),
+      logger: Logger.new(nil)
+    )
+
+    expect { processor.process(connector_event, retry_count: 0) }
+      .to raise_error(SgWorker::TerminalProcessingError, "connector_http_blocked_host")
+
+    expect(storage).not_to have_received(:write_object_stream)
+    expect(db_client.job_failure).to eq(%w[job_connector_1 connector_http_blocked_host integration])
+  end
+
+  it "fails the job with the base reason code when a terminal error includes detail text" do
+    storage = instance_double(SgWorker::Runtime::StorageClient, write_object_stream: nil)
+    lease_client = instance_double(SgWorker::Runtime::ConnectorLeaseClient)
+    allow(lease_client).to receive(:claim)
+      .and_raise(SgWorker::TerminalProcessingError, 'invalid_connector_lease_response: key not found: "data"')
+    processor = described_class.new(
+      config: SgWorker::Config.new(env: {}),
+      db_client: db_client,
+      storage_client: storage,
+      lease_client: lease_client,
+      fetcher: instance_double(SgWorker::Runtime::ConnectorFetcher),
+      scanner: instance_double(SgWorker::Runtime::MalwareScanner),
+      logger: Logger.new(nil)
+    )
+
+    expect { processor.process(connector_event, retry_count: 0) }
+      .to raise_error(SgWorker::TerminalProcessingError, /invalid_connector_lease_response/)
+
+    expect(storage).not_to have_received(:write_object_stream)
+    expect(db_client.job_failure).to eq(%w[job_connector_1 invalid_connector_lease_response integration])
+  end
+
+  it "fails the job with connector_payload_missing_key when a required payload key is absent" do
+    storage = instance_double(SgWorker::Runtime::StorageClient, write_object_stream: nil)
+    event = connector_event
+    event["payload"] = {}
+    processor = described_class.new(
+      config: SgWorker::Config.new(env: {}),
+      db_client: db_client,
+      storage_client: storage,
+      lease_client: instance_double(SgWorker::Runtime::ConnectorLeaseClient),
+      fetcher: instance_double(SgWorker::Runtime::ConnectorFetcher),
+      scanner: instance_double(SgWorker::Runtime::MalwareScanner),
+      logger: Logger.new(nil)
+    )
+
+    expect { processor.process(event, retry_count: 0) }
+      .to raise_error(SgWorker::TerminalProcessingError, /connector_payload_missing_key/)
+
+    expect(storage).not_to have_received(:write_object_stream)
+    expect(db_client.job_failure).to eq(%w[job_connector_1 connector_payload_missing_key integration])
+  end
+
+  it "raises the database error, so the message is retried, when the job failure cannot be written" do
+    lease_client = instance_double(SgWorker::Runtime::ConnectorLeaseClient)
+    allow(lease_client).to receive(:claim).and_raise(SgWorker::TerminalProcessingError, "invalid_connector_lease_response")
+    allow(db_client).to receive(:exec_params).and_raise(PG::ConnectionBad, "connection lost")
+
+    expect { processor_with(lease_client).process(connector_event, retry_count: 0) }.to raise_error(PG::ConnectionBad)
+
+    expect(db_client).to have_received(:exec_params).with(/UPDATE jobs/, anything)
+  end
+
+  {
+    "a transient error" => [
+      SgWorker::TransientProcessingError.new("connector_lease_status=403"), %w[connector_lease_status transient_infra]
+    ],
+    "an unexpected error" => [RuntimeError.new("boom"), %w[unexpected_processing_error unexpected]]
+  }.each do |situation, (error, failure)|
+    it "fails the job when no retry is left after #{situation}" do
+      lease_client = instance_double(SgWorker::Runtime::ConnectorLeaseClient)
+      allow(lease_client).to receive(:claim).and_raise(error)
+
+      expect { processor_with(lease_client).process(connector_event, retry_count: 3) }.to raise_error(error)
+
+      expect(db_client.job_failure).to eq(["job_connector_1", *failure])
+    end
+
+    it "leaves the job pending while retries remain after #{situation}" do
+      lease_client = instance_double(SgWorker::Runtime::ConnectorLeaseClient)
+      allow(lease_client).to receive(:claim).and_raise(error)
+
+      expect { processor_with(lease_client).process(connector_event, retry_count: 2) }.to raise_error(error)
+
+      expect(db_client.job_failure).to be_nil
+    end
+  end
+
+  def processor_with(lease_client)
+    described_class.new(
+      config: SgWorker::Config.new(env: {}),
+      db_client: db_client,
+      storage_client: instance_double(SgWorker::Runtime::StorageClient),
+      lease_client: lease_client,
+      fetcher: instance_double(SgWorker::Runtime::ConnectorFetcher),
+      scanner: instance_double(SgWorker::Runtime::MalwareScanner),
+      logger: Logger.new(nil)
+    )
   end
 
   def connector_event

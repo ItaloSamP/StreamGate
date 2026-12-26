@@ -198,6 +198,18 @@ RSpec.describe SgWorker::Runtime::UploadReceivedProcessor do
       expect(db_client.connection.attempt_statuses).to eq(["failed"])
     end
 
+    it "fails the job with storage_object_not_found when the storage object is missing after the scan" do
+      allow(storage_client).to receive(:read_object).and_raise(Aws::S3::Errors::NoSuchKey.new(nil, "missing"))
+
+      expect { processor.process(event, retry_count: 0) }.to raise_error(SgWorker::FileNotClearedError, "storage_object_not_found")
+
+      expect(parser).not_to have_received(:parse)
+      expect(warehouse_loader).not_to have_received(:call)
+      expect(db_client.connection.job_status("job_fixture")).to eq("failed")
+      expect(db_client.connection.job_error_code("job_fixture")).to eq("storage_object_not_found")
+      expect(db_client.connection.attempt_statuses).to eq(["failed"])
+    end
+
     it "parses with the registered content type, not the one in the event" do
       event["payload"]["content_type"] = "application/zip"
 

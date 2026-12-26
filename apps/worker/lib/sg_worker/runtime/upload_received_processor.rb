@@ -265,7 +265,7 @@ module SgWorker
 
         parser.parse(content_type: registered["content_type"], raw_content: raw_content)
       rescue Aws::S3::Errors::NoSuchKey
-        raise TerminalProcessingError, "storage_object_not_found"
+        raise FileNotClearedError, "storage_object_not_found"
       rescue Aws::S3::Errors::ServiceError, Seahorse::Client::NetworkingError => e
         raise TransientProcessingError, "storage_transient_error: #{e.class.name}"
       rescue KeyError => e
