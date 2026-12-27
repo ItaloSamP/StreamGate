@@ -26,20 +26,18 @@ Stack-specific skills (React, NestJS, Rails, React Native, deploy targets, AWS�
 # Project
 
 ## What this is
-StreamGate: plataforma de ingestão e segurança de arquivos (quarentena, antivírus, analytics). Monorepo: `apps/web` (React 19 + Vite + Tailwind, pnpm), `apps/api` (Rails API-only, Postgres), `apps/worker` (Ruby puro, RabbitMQ/ClamAV/ClickHouse), `packages/contracts` (OpenAPI e schemas), `infra`, `scripts`.
+StreamGate: portão de entrada de arquivos externos (quarentena, antivírus, regras, analytics). Branch `v2/rebuild`: o código ainda é o da v1, reorganizado; a especificação da v2 ainda não está versionada nesta branch. Monorepo: `apps/api` (Rails API-only), `apps/worker` (Ruby puro), `apps/web` (React 19 + Vite + Tailwind, pnpm), `packages/contracts`; stack em `compose.yaml`.
 
-Ruby não é instalado no host: API e worker rodam via Docker Compose.
+Ruby não é instalado no host: API e worker rodam via Docker Compose, sempre a partir da raiz.
 
 ## Commands
 | Purpose | Command |
 |---------|---------|
-| Dev (stack completa) | `powershell -ExecutionPolicy Bypass -File .\scripts\dev\dev-up.ps1 -Mode full` |
-| Derrubar a stack | `powershell -ExecutionPolicy Bypass -File .\scripts\dev\dev-down.ps1` |
-| Test web (scoped) | `cd apps/web && node ./scripts/vitest-safe-runner.mjs run --config vitest.config.ts <arquivo>` |
-| Test API (scoped) | `docker compose --profile app run --rm -e RAILS_ENV=test api bundle exec rails test <arquivo>` |
-| Test worker (scoped) | `docker compose --profile worker run --rm --no-deps worker bundle exec rspec <arquivo>` |
-| Contratos | `ruby scripts/ci/validate-operational-contracts.rb` (requer Ruby; rodar em container) |
-| CI completo local | `powershell -ExecutionPolicy Bypass -File .\scripts\ci\ci-local.ps1 all` (backend requer Ruby no host) |
+| Dev (stack completa) | `docker compose --profile full up -d --build` (antes: `context/GOTCHAS.md`, nome do projeto no `.env`) |
+| Derrubar a stack | `docker compose --profile full down` |
+| Test web (scoped) | `pnpm --dir apps/web test:run <arquivo>` |
+| Test API (scoped) | `docker compose up -d --wait v2-postgres && docker compose --profile app run --rm --no-deps -e RAILS_ENV=test v2-api bash -lc "bundle exec rails db:prepare && bundle exec rails test <arquivo>"` |
+| Test worker (scoped) | `docker compose --profile worker run --rm --no-deps v2-worker bundle exec rspec <arquivo>` |
 
 ## Verification
 Kind: web
@@ -48,34 +46,36 @@ Kind: web
 |------|---------|----------|
 | web-lint | `pnpm --dir apps/web lint` | exit0 |
 | web-types | `pnpm --dir apps/web exec tsc -b` | exit0 |
-| web-test | `cd apps/web && node ./scripts/vitest-safe-runner.mjs run --config vitest.config.ts` | exit0 |
+| web-test | `pnpm --dir apps/web test:run` | exit0 |
 | web-build | `pnpm --dir apps/web build` | exit0 |
-| api-test | `docker compose up -d --wait postgres redis rabbitmq && docker compose --profile app run --rm --no-deps -e RAILS_ENV=test -e PARALLEL_WORKERS=1 api bash -lc "bundle install && bundle exec rails db:prepare && bundle exec rails test"` | exit0 |
-| api-lint | `docker compose --profile app run --rm --no-deps api bash -lc "bundle install && bundle exec rubocop"` | exit0 |
-| api-sec | `docker compose --profile app run --rm --no-deps api bundle exec brakeman -q --no-pager` | exit0 |
-| worker-test | `docker compose --profile worker run --rm --no-deps worker bash -lc "bundle install && bundle exec rspec"` | exit0 |
-| worker-lint | `docker compose --profile worker run --rm --no-deps worker bundle exec rubocop` | exit0 |
+| api-test | `docker compose up -d --wait v2-postgres && docker compose --profile app run --rm --no-deps -e RAILS_ENV=test -e PARALLEL_WORKERS=1 v2-api bash -lc "bundle install && bundle exec rails db:prepare && bundle exec rails zeitwerk:check && bundle exec rails test"` | exit0 |
+| api-lint | `docker compose --profile app run --rm --no-deps v2-api bash -lc "bundle install && bundle exec rubocop"` | exit0 |
+| api-sec | `docker compose --profile app run --rm --no-deps v2-api bash -lc "bundle install && bundle exec brakeman -q --no-pager"` | exit0 |
+| worker-test | `docker compose --profile worker run --rm --no-deps v2-worker bash -lc "bundle install && bundle exec rspec"` | exit0 |
+| worker-lint | `docker compose --profile worker run --rm --no-deps v2-worker bash -lc "bundle install && bundle exec rubocop"` | exit0 |
+| worker-db | `docker compose up -d --wait v2-postgres && docker compose --profile app run --rm --no-deps -e RAILS_ENV=test -e POSTGRES_TEST_DB=streamgate_worker_test v2-api bash -lc "bundle install && bundle exec rails db:create db:schema:load" && docker compose --profile worker run --rm --no-deps -e POSTGRES_DB=streamgate_worker_test -e WORKER_DB_SPECS=required v2-worker bash -lc "bundle install && bundle exec rspec --tag postgres"` | exit0 |
+| contracts | `docker compose --profile worker run --rm --no-deps -v ./:/repo v2-worker ruby /repo/packages/contracts/scripts/validate.rb` | exit0 |
 
 | Surface | Proves it | Command or step |
 |---------|-----------|-----------------|
 | Web | Lint, tipos, testes, build; fluxo no browser | gates `web-*`; `pnpm --dir apps/web test:e2e` com a stack no ar |
-| API | Testes, RuboCop, Brakeman, contrato | gates `api-*` + validador de contratos |
-| Worker | RSpec e RuboCop; smokes para integração | gates `worker-*`; `scripts/smokes/run-smokes.ps1` |
+| API | Autoload, testes, RuboCop, Brakeman, contrato | gates `api-*` e `contracts` |
+| Worker | RSpec, RuboCop e SQL em Postgres real, no banco `streamgate_worker_test` | gates `worker-*` |
 
 Delivered means: gates dos apps tocados verdes e, se a API mudou, contrato atualizado em `packages/contracts`.
 
 ## Conventions
-- Contrato primeiro: mudança de API é descrita em `packages/contracts` (compatibilidade aditiva) no mesmo ciclo.
-- Web: chamadas HTTP só pelos adaptadores de `src/lib/`; telas em `src/features/*`, UI pura em `src/components/ui/`.
-- API: regras em `app/domains/<dominio>/{controllers,models,services,policies,serializers}`; IDs `<prefixo>_<32 hex>`.
+- Contrato primeiro: mudança de API é descrita em `packages/contracts` no mesmo ciclo.
+- Web: HTTP só pelos adaptadores de `src/shared/lib/`; telas em `src/features/*`, UI pura em `src/shared/components/`.
+- API: `app/{controllers/api/v1,models,services,policies,serializers}/<módulo>/`; IDs `<prefixo>_<32 hex>`.
 - Mutações operacionais exigem `Idempotency-Key`, RBAC e registro de auditoria.
-- Regra de negócio alterada atualiza a suíte correspondente (RSpec/Minitest, Vitest/Playwright).
-- Docs do projeto em português.
+- Regra de negócio alterada atualiza a suíte correspondente.
+- Docs do projeto em português e nunca descrevem o que não existe como pronto.
 
 ## Standing instructions
-<!-- Vazio = padrão solo: trabalho com gate verde entra na main local, um commit por tarefa; push pergunta antes. Atenção: a CI roda em push para `dev` e em PR para `dev`/`main`. -->
+<!-- Vazio = padrão solo: trabalho com gate verde entra na main local, um commit por tarefa; push pergunta antes. Atenção: a CI roda em push para qualquer branch e em todo PR. -->
 
 ## Context index
-context/ARCH.md · context/DECISIONS.md · context/GOTCHAS.md · docs/adr/ · docs/guides/
+context/ARCH.md · context/API.md · context/DATA_MODEL.md · context/DESIGN.md · context/DECISIONS.md · context/FOLDER_ARCH.md · context/ENVIRONMENT.md · context/TESTING-POLICY.md · context/GOTCHAS.md · docs/
 
 ## Lessons learned

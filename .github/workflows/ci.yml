@@ -1,0 +1,183 @@
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  api:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: streamgate_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d streamgate_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      RAILS_ENV: test
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: streamgate_test
+      POSTGRES_TEST_DB: streamgate_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      AUTH_SESSION_TTL_HOURS: 24
+      AUTH_PASSWORD_RESET_TTL_MINUTES: 30
+      AUTH_TOKEN_PEPPER: streamgate-ci-pepper
+      AUTH_SESSION_TRANSPORT: bearer
+      AUTH_COOKIE_ENABLED: false
+      AUTH_CSRF_MODE: token
+      API_CORS_ALLOWED_ORIGINS: http://localhost:25173
+      API_CORS_ALLOW_CREDENTIALS: false
+      BROKER_HOST: localhost
+      BROKER_PORT: 5672
+      BROKER_USERNAME: streamgate
+      BROKER_PASSWORD: streamgate123
+      BROKER_MANAGEMENT_URL: http://localhost:15672/api
+      UPLOAD_STORAGE_ENDPOINT: http://localhost:9000
+      UPLOAD_STORAGE_BUCKET: streamgate-uploads
+      UPLOAD_STORAGE_REGION: us-east-1
+      UPLOAD_SIGNED_URL_TTL_SECONDS: 900
+      UPLOAD_SIGNED_URL_MODE: presigned_put
+      UPLOAD_STORAGE_ACCESS_KEY: streamgate
+      UPLOAD_STORAGE_SECRET_KEY: streamgate123
+      UPLOAD_ALLOWED_CONTENT_TYPES: application/json,application/zip,text/csv,application/x-ndjson,application/ndjson,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.apache.parquet
+      UPLOAD_SIGNED_URL_LIMIT_PER_IP: 30
+      UPLOAD_REGISTER_LIMIT_PER_IP: 30
+      UPLOAD_THROTTLE_WINDOW_SECONDS: 60
+      UPLOAD_VERIFY_OBJECT_BEFORE_REGISTER: false
+      SEED_OPERATOR_PASSWORD: StrongPass123!
+      SEED_ADMIN_PASSWORD: StrongPass123!
+      PARALLEL_WORKERS: 1
+      BUNDLE_WITHOUT: production
+
+    defaults:
+      run:
+        working-directory: apps/api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4.4"
+          bundler-cache: true
+          working-directory: apps/api
+      - run: bundle exec rails db:prepare
+      - run: bundle exec rails zeitwerk:check
+      - name: Seeds are idempotent
+        run: |
+          bundle exec rails db:seed
+          bundle exec rails db:seed
+          bundle exec rails runner "%w[operator admin].each { |name| abort(name + ' seed missing') unless User.exists?(email: name + '@streamgate.local') }"
+      - run: bundle exec rails test
+      - run: bundle exec rubocop
+      - run: bundle exec brakeman -q --no-pager
+      - run: bundle exec bundler-audit check --update
+
+  worker:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/worker
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4.4"
+          bundler-cache: true
+          working-directory: apps/worker
+      - run: bundle exec rspec
+      - run: bundle exec rubocop
+
+  worker-db:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: streamgate_worker_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d streamgate_worker_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      RAILS_ENV: test
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: streamgate_worker_test
+      POSTGRES_TEST_DB: streamgate_worker_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      WORKER_DB_SPECS: required
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4.4"
+          bundler-cache: true
+          working-directory: apps/api
+      - run: bundle exec rails db:schema:load
+        working-directory: apps/api
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4.4"
+          bundler-cache: true
+          working-directory: apps/worker
+      - run: bundle exec rspec --tag postgres
+        working-directory: apps/worker
+
+  web:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.33.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: apps/web/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm exec tsc -b
+      - run: pnpm test:run
+      - run: pnpm build
+      - run: pnpm audit --audit-level high
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright test e2e/release-browser-sweep.spec.ts --project=chromium --max-failures=1
+
+  contracts-and-secrets:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4.4"
+      - run: ruby packages/contracts/scripts/validate.rb
+      - uses: gitleaks/gitleaks-action@v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

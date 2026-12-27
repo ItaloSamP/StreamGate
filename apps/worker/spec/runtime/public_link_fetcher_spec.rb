@@ -3,7 +3,7 @@
 require "spec_helper"
 require "stringio"
 
-RSpec.describe Worker::Runtime::PublicLinkFetcher do
+RSpec.describe SgWorker::Runtime::PublicLinkFetcher do
   let(:storage_client) do
     Class.new do
       attr_reader :written
@@ -24,7 +24,7 @@ RSpec.describe Worker::Runtime::PublicLinkFetcher do
   end
 
   it "downloads a public CSV URL to storage by stream and returns checksum metadata" do
-    response = Worker::Runtime::PublicLinkFetcher::HttpResponse.new(
+    response = SgWorker::Runtime::PublicLinkFetcher::HttpResponse.new(
       status: 200,
       headers: { "content-type" => "text/csv", "content-length" => "18" },
       body: StringIO.new("name,cpf\nAlice,123\n"),
@@ -52,7 +52,7 @@ RSpec.describe Worker::Runtime::PublicLinkFetcher do
   end
 
   it "treats text/plain csv links as CSV when the final URL has a csv extension" do
-    response = Worker::Runtime::PublicLinkFetcher::HttpResponse.new(
+    response = SgWorker::Runtime::PublicLinkFetcher::HttpResponse.new(
       status: 200,
       headers: { "content-type" => "text/plain; charset=utf-8", "content-length" => "18" },
       body: StringIO.new("name,cpf\nAlice,123\n"),
@@ -80,11 +80,11 @@ RSpec.describe Worker::Runtime::PublicLinkFetcher do
   it "blocks private destinations before issuing HTTP requests" do
     expect do
       fetcher.call(url: "http://localhost/private.csv", storage_key: "uploads/external/private.csv")
-    end.to raise_error(Worker::TerminalProcessingError, /public_link_url_not_public/)
+    end.to raise_error(SgWorker::TerminalProcessingError, /public_link_url_not_public/)
   end
 
   it "scans the downloaded tempfile before writing it to storage" do
-    response = Worker::Runtime::PublicLinkFetcher::HttpResponse.new(
+    response = SgWorker::Runtime::PublicLinkFetcher::HttpResponse.new(
       status: 200,
       headers: { "content-type" => "text/csv", "content-length" => "18" },
       body: StringIO.new("name,cpf\nAlice,123\n"),
@@ -94,10 +94,10 @@ RSpec.describe Worker::Runtime::PublicLinkFetcher do
       define_method(:head) { |_| response }
       define_method(:get) { |_| response }
     end.new
-    scanner = instance_double(Worker::Runtime::MalwareScanner)
-    allow(scanner).to receive(:scan_io).and_return(Worker::Runtime::MalwareScanner::Result.new(status: "clean", signature: nil))
+    scanner = instance_double(SgWorker::Runtime::MalwareScanner)
+    allow(scanner).to receive(:scan_io).and_return(SgWorker::Runtime::MalwareScanner::Result.new(status: "clean", signature: nil))
 
-    described_class.new(
+    result = described_class.new(
       storage_client: storage_client,
       max_bytes: 10 * 1024,
       resolver: ->(_) { ["93.184.216.34"] },
@@ -106,11 +106,12 @@ RSpec.describe Worker::Runtime::PublicLinkFetcher do
     ).call(url: "https://data.example.com/export.csv", storage_key: "uploads/external/export.csv")
 
     expect(scanner).to have_received(:scan_io)
+    expect(result.scan_status).to eq("clean")
     expect(storage_client.written[:body]).to include("Alice")
   end
 
   it "does not write infected public links to storage" do
-    response = Worker::Runtime::PublicLinkFetcher::HttpResponse.new(
+    response = SgWorker::Runtime::PublicLinkFetcher::HttpResponse.new(
       status: 200,
       headers: { "content-type" => "text/csv", "content-length" => "68" },
       body: StringIO.new('X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-ANTIVIRUS-TEST-FILE!$H+H*'),
@@ -120,8 +121,8 @@ RSpec.describe Worker::Runtime::PublicLinkFetcher do
       define_method(:head) { |_| response }
       define_method(:get) { |_| response }
     end.new
-    scanner = instance_double(Worker::Runtime::MalwareScanner)
-    allow(scanner).to receive(:scan_io).and_return(Worker::Runtime::MalwareScanner::Result.new(status: "infected", signature: "Eicar-Test-Signature"))
+    scanner = instance_double(SgWorker::Runtime::MalwareScanner)
+    allow(scanner).to receive(:scan_io).and_return(SgWorker::Runtime::MalwareScanner::Result.new(status: "infected", signature: "Eicar-Test-Signature"))
 
     expect do
       described_class.new(
@@ -131,7 +132,7 @@ RSpec.describe Worker::Runtime::PublicLinkFetcher do
         http_client: fake_http_client,
         scanner: scanner
       ).call(url: "https://data.example.com/eicar.csv", storage_key: "uploads/external/eicar.csv")
-    end.to raise_error(Worker::TerminalProcessingError, /public_link_malware_detected/)
+    end.to raise_error(SgWorker::MalwareDetectedError, /public_link_malware_detected/)
 
     expect(storage_client.written).to be_nil
   end

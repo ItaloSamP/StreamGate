@@ -2,13 +2,13 @@ import { useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { AuthShell } from '@/features/auth/components/auth-shell'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+import { Button } from '@/shared/components/ui/button'
+import { Input } from '@/shared/components/ui/input'
+import { Label } from '@/shared/components/ui/label'
 import { useAuth } from '@/features/auth/auth-context'
-import { ApiClientError } from '@/lib/api-client'
-import { showSingletonToast } from '@/lib/toast'
-import { validateLoginInput } from '@/lib/validation'
+import { ApiClientError } from '@/shared/lib/api-client'
+import { showSingletonToast } from '@/shared/lib/toast'
+import { validateLoginInput } from '@/shared/lib/validation'
 
 type LoginErrors = Partial<Record<'email' | 'password', string>>
 

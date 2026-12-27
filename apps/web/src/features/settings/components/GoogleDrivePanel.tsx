@@ -1,9 +1,9 @@
 import { useState } from 'react'
 
-import { Button } from '@/components/ui/button'
-import { humanizeOperationalError } from '@/lib/operational-utils'
-import { streamgateApi, type GoogleDriveAuthorizeResponse, type GoogleDriveItem } from '@/lib/streamgate-api'
-import { showSingletonToast } from '@/lib/toast'
+import { Button } from '@/shared/components/ui/button'
+import { humanizeOperationalError } from '@/shared/lib/operational-utils'
+import { streamgateApi, type GoogleDriveAuthorizeResponse, type GoogleDriveItem } from '@/shared/lib/streamgate-api'
+import { showSingletonToast } from '@/shared/lib/toast'
 
 export function GoogleDrivePanel() {
   const [auth, setAuth] = useState<GoogleDriveAuthorizeResponse | null>(null)

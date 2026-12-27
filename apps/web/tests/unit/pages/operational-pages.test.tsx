@@ -2,9 +2,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import App from '@/App'
+import App from '@/app/App'
 import { AuthProvider } from '@/features/auth/auth-context'
-import { createStoredAuthSession, storeAuthSession } from '@/lib/auth'
+import { createStoredAuthSession, storeAuthSession } from '@/shared/lib/auth'
 import { AnalyticsPage } from '@/features/analytics/pages/AnalyticsPage'
 import { QuarantinePage } from '@/features/operations/pages/QuarantinePage'
 

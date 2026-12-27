@@ -26,8 +26,8 @@ class FakeWorkerExchange
   end
 end
 
-RSpec.describe Worker::Runtime::Consumer do
-  let(:config) { Worker::Config.new(env: { "WORKER_MAX_RETRIES" => "3" }) }
+RSpec.describe SgWorker::Runtime::Consumer do
+  let(:config) { SgWorker::Config.new(env: { "WORKER_MAX_RETRIES" => "3" }) }
   let(:logger) { instance_double(Logger, info: nil, warn: nil, error: nil) }
   let(:consumer) { described_class.new(config: config, logger: logger) }
   let(:channel) { FakeWorkerChannel.new }
@@ -41,10 +41,10 @@ RSpec.describe Worker::Runtime::Consumer do
     allow(consumer).to receive(:sleep)
   end
 
-  let(:processor) { instance_double(Worker::Runtime::UploadReceivedProcessor, process: :processed) }
-  let(:public_link_processor) { instance_double(Worker::Runtime::PublicLinkRequestedProcessor, process: public_link_result) }
+  let(:processor) { instance_double(SgWorker::Runtime::UploadReceivedProcessor, process: :processed) }
+  let(:public_link_processor) { instance_double(SgWorker::Runtime::PublicLinkRequestedProcessor, process: public_link_result) }
   let(:public_link_result) { :processed }
-  let(:db_client) { instance_double(Worker::Runtime::DbClient, record_processing_metric: nil) }
+  let(:db_client) { instance_double(SgWorker::Runtime::DbClient, record_processing_metric: nil) }
 
   it "acks valid messages and records processing metrics" do
     payload = event_payload.to_json
@@ -83,7 +83,7 @@ RSpec.describe Worker::Runtime::Consumer do
   end
 
   it "moves public link poison messages to the dedicated DLQ after max retries" do
-    allow(public_link_processor).to receive(:process).and_raise(Worker::TransientProcessingError, "remote timeout")
+    allow(public_link_processor).to receive(:process).and_raise(SgWorker::TransientProcessingError, "remote timeout")
 
     consumer.send(:handle_message, channel, exchange, delivery_info, properties("x-retry-count" => 3), public_link_payload.to_json)
 
@@ -106,7 +106,7 @@ RSpec.describe Worker::Runtime::Consumer do
   end
 
   it "retries transient errors with bounded backoff before acking" do
-    allow(processor).to receive(:process).and_raise(Worker::TransientProcessingError, "storage timeout")
+    allow(processor).to receive(:process).and_raise(SgWorker::TransientProcessingError, "storage timeout")
 
     consumer.send(:handle_message, channel, exchange, delivery_info, properties("x-retry-count" => 1), event_payload.to_json)
 
@@ -120,7 +120,7 @@ RSpec.describe Worker::Runtime::Consumer do
   end
 
   it "moves transient poison messages to DLQ after max retries" do
-    allow(processor).to receive(:process).and_raise(Worker::TransientProcessingError, "storage timeout")
+    allow(processor).to receive(:process).and_raise(SgWorker::TransientProcessingError, "storage timeout")
 
     consumer.send(:handle_message, channel, exchange, delivery_info, properties("x-retry-count" => 3), event_payload.to_json)
 
@@ -134,7 +134,7 @@ RSpec.describe Worker::Runtime::Consumer do
   end
 
   it "acks terminal errors without retry or DLQ requeue" do
-    allow(processor).to receive(:process).and_raise(Worker::TerminalProcessingError, "invalid_event_name")
+    allow(processor).to receive(:process).and_raise(SgWorker::TerminalProcessingError, "invalid_event_name")
 
     consumer.send(:handle_message, channel, exchange, delivery_info, properties, event_payload.to_json)
 

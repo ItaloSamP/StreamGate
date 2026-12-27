@@ -1,6 +1,12 @@
 require_relative "boot"
 
-require "rails/all"
+require "rails"
+require "active_model/railtie"
+require "active_record/railtie"
+require "action_controller/railtie"
+require "action_view/railtie"
+require "action_cable/engine"
+require "rails/test_unit/railtie"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -29,11 +35,13 @@ module Api
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
-# Load all domain subdirectories (e.g. app/domains/auth/models)
-Dir[Rails.root.join("app", "domains", "*", "*")].each do |path|
-  config.autoload_paths << path
-end
-
+    # Pastas por modulo (app/<camada>/<modulo>/) sao colapsadas: o modulo organiza
+    # arquivos, mas ainda nao faz parte do nome da constante.
+    modules = %w[identity sso organizations intake assets review artifacts connectors webhooks
+                 notifications alerts analytics audit ops]
+    %w[controllers/api/v1 models services policies serializers].each do |layer|
+      modules.each { |name| Rails.autoloaders.main.collapse(Rails.root.join("app", layer, name).to_s) }
+    end
 
     config.middleware.use Rack::Attack
   end

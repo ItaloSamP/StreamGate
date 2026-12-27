@@ -1,4 +1,4 @@
-def ensure_seed_user(email:, full_name:, role:, password:, organization_id:)
+def ensure_seed_user(email:, full_name:, role:, password:, organization_id:, grant_owner: false)
   user = User.find_or_initialize_by(email: email)
   user.full_name = full_name
   user.role = role
@@ -7,6 +7,7 @@ def ensure_seed_user(email:, full_name:, role:, password:, organization_id:)
   user.password = password
   user.password_confirmation = password
   user.save!
+  user.ensure_default_organization_membership!(grant_owner: grant_owner)
   user
 end
 
@@ -26,7 +27,8 @@ admin = ensure_seed_user(
   full_name: "StreamGate Admin",
   role: :admin,
   password: default_admin_password,
-  organization_id: "org_streamgate"
+  organization_id: "org_streamgate",
+  grant_owner: true
 )
 
 seed_trace_id = "trace_seed_bootstrap"

@@ -1,16 +1,17 @@
 # frozen_string_literal: true
 
+require "digest"
 require "set"
 require "spec_helper"
 
-RSpec.describe Worker::Runtime::UploadReceivedProcessor do
-  let(:config) { Worker::Config.new(env: {}) }
+RSpec.describe SgWorker::Runtime::UploadReceivedProcessor do
+  let(:config) { SgWorker::Config.new(env: {}) }
   let(:logger) { instance_double(Logger, info: nil, warn: nil, error: nil) }
-  let(:storage_client) { instance_double(Worker::Runtime::StorageClient) }
-  let(:parser) { instance_double(Worker::Processing::CsvZipParser) }
-  let(:artifact_writer) { instance_double(Worker::Runtime::ArtifactWriter) }
-  let(:notifier) { instance_double(Worker::Runtime::OperationalNotifier) }
-  let(:warehouse_loader) { instance_double(Worker::Runtime::ClickhouseWarehouseLoader, call: true) }
+  let(:storage_client) { instance_double(SgWorker::Runtime::StorageClient) }
+  let(:parser) { instance_double(SgWorker::Processing::CsvZipParser) }
+  let(:artifact_writer) { instance_double(SgWorker::Runtime::ArtifactWriter) }
+  let(:notifier) { instance_double(SgWorker::Runtime::OperationalNotifier) }
+  let(:warehouse_loader) { instance_double(SgWorker::Runtime::ClickhouseWarehouseLoader, call: true) }
   let(:db_client) { FakeProcessorDbClient.new }
   let(:processor) do
     described_class.new(
@@ -40,7 +41,7 @@ RSpec.describe Worker::Runtime::UploadReceivedProcessor do
     }
   end
   let(:parse_result) do
-    Worker::Processing::CsvZipParser::ParseResult.new(
+    SgWorker::Processing::CsvZipParser::ParseResult.new(
       input_rows: 2,
       valid_rows: 2,
       invalid_rows: 0,
@@ -108,7 +109,7 @@ RSpec.describe Worker::Runtime::UploadReceivedProcessor do
     allow(parser).to receive(:parse).and_return(parse_result)
     allow(artifact_writer).to receive(:call).and_return([])
     allow(notifier).to receive(:emit_job_transition)
-    allow(warehouse_loader).to receive(:call).and_raise(Worker::Runtime::ClickhouseWarehouseLoader::Error, "clickhouse down")
+    allow(warehouse_loader).to receive(:call).and_raise(SgWorker::Runtime::ClickhouseWarehouseLoader::Error, "clickhouse down")
 
     result = processor.process(event, retry_count: 0)
 
@@ -117,6 +118,121 @@ RSpec.describe Worker::Runtime::UploadReceivedProcessor do
     expect(db_client.connection.operational_warnings).to include(
       include(code: "clickhouse_load_failed", status: "open", job_id: "job_fixture", upload_id: "upload_fixture")
     )
+  end
+
+  describe "clean verdict guard" do
+    before do
+      allow(storage_client).to receive(:read_object).and_return("order_id,amount\n1001,42\n1002,84\n")
+      allow(parser).to receive(:parse).and_return(parse_result)
+      allow(artifact_writer).to receive(:call).and_return([])
+      allow(notifier).to receive(:emit_job_transition)
+    end
+
+    def expect_refusal(error_code)
+      expect { processor.process(event, retry_count: 0) }.to raise_error(SgWorker::TerminalProcessingError, error_code)
+
+      expect(storage_client).not_to have_received(:read_object)
+      expect(parser).not_to have_received(:parse)
+      expect(warehouse_loader).not_to have_received(:call)
+      expect(db_client.connection.job_status("job_fixture")).to eq("failed")
+      expect(db_client.connection.job_error_code("job_fixture")).to eq(error_code)
+    end
+
+    it "refuses an infected upload and keeps the malware reason on the job" do
+      db_client.connection.scans = [{ job_id: "job_fixture", status: "infected" }]
+
+      expect_refusal("malware_detected")
+    end
+
+    it "refuses an upload that was never scanned" do
+      db_client.connection.scans = []
+
+      expect_refusal("clean_scan_required")
+    end
+
+    %w[pending scanning error].each do |status|
+      it "refuses an upload whose scan is #{status}" do
+        db_client.connection.scans = [{ job_id: "job_fixture", status: status }]
+
+        expect_refusal("clean_scan_required")
+      end
+    end
+
+    it "refuses a clean verdict that belongs to another job" do
+      db_client.connection.scans = [{ job_id: "job_other", status: "clean" }]
+
+      expect_refusal("clean_scan_required")
+    end
+
+    it "refuses an event that points to a file other than the scanned one" do
+      event["payload"]["storage_key"] = "uploads/someone-else.csv"
+
+      expect_refusal("storage_key_mismatch")
+    end
+
+    { "infected" => "malware_detected", "scanning" => "clean_scan_required" }.each do |status, error_code|
+      it "does not complete the job when the verdict becomes #{status} during processing" do
+        allow(parser).to receive(:parse) do
+          db_client.connection.scans = [{ job_id: "job_fixture", status: status }]
+          parse_result
+        end
+
+        expect { processor.process(event, retry_count: 0) }.to raise_error(SgWorker::TerminalProcessingError, error_code)
+
+        expect(artifact_writer).not_to have_received(:call)
+        expect(warehouse_loader).not_to have_received(:call)
+        expect(db_client.connection.job_status("job_fixture")).to eq("failed")
+        expect(db_client.connection.job_error_code("job_fixture")).to eq(error_code)
+        expect(db_client.connection.attempt_statuses).to eq(["failed"])
+      end
+    end
+
+    it "refuses content other than the registered one before parsing it" do
+      allow(storage_client).to receive(:read_object).and_return("order_id,amount\n9,9\n")
+
+      expect { processor.process(event, retry_count: 0) }.to raise_error(SgWorker::TerminalProcessingError, "checksum_mismatch")
+
+      expect(parser).not_to have_received(:parse)
+      expect(db_client.connection.job_status("job_fixture")).to eq("failed")
+      expect(db_client.connection.job_error_code("job_fixture")).to eq("checksum_mismatch")
+      expect(db_client.connection.attempt_statuses).to eq(["failed"])
+    end
+
+    it "fails the job with storage_object_not_found when the storage object is missing after the scan" do
+      allow(storage_client).to receive(:read_object).and_raise(Aws::S3::Errors::NoSuchKey.new(nil, "missing"))
+
+      expect { processor.process(event, retry_count: 0) }.to raise_error(SgWorker::FileNotClearedError, "storage_object_not_found")
+
+      expect(parser).not_to have_received(:parse)
+      expect(warehouse_loader).not_to have_received(:call)
+      expect(db_client.connection.job_status("job_fixture")).to eq("failed")
+      expect(db_client.connection.job_error_code("job_fixture")).to eq("storage_object_not_found")
+      expect(db_client.connection.attempt_statuses).to eq(["failed"])
+    end
+
+    it "parses with the registered content type, not the one in the event" do
+      event["payload"]["content_type"] = "application/zip"
+
+      processor.process(event, retry_count: 0)
+
+      expect(parser).to have_received(:parse).with(hash_including(content_type: "text/csv"))
+    end
+
+    it "adds a batch and expires the previous artifacts when a job is processed again" do
+      processor.process(event, retry_count: 0)
+      processor.process(event.merge("event_id" => "event_again"), retry_count: 0)
+
+      expect(db_client.connection.batch_numbers).to eq([1, 2])
+      expect(db_client.connection.expired_artifacts_of).to eq(%w[job_fixture job_fixture])
+      expect(db_client.connection.job_status("job_fixture")).to eq("completed")
+    end
+
+    it "processes a clean upload again after an earlier failure" do
+      db_client.connection.fail_job!("job_fixture")
+
+      expect(processor.process(event, retry_count: 0)).to eq(:processed)
+      expect(db_client.connection.job_status("job_fixture")).to eq("completed")
+    end
   end
 end
 
@@ -133,7 +249,8 @@ class FakeProcessorDbClient
 end
 
 class FakeProcessorConnection
-  attr_reader :audit_events, :metrics, :operational_warnings
+  attr_reader :audit_events, :metrics, :operational_warnings, :batch_numbers, :expired_artifacts_of
+  attr_writer :scans
 
   def initialize
     @consumed_event_ids = Set.new
@@ -145,9 +262,12 @@ class FakeProcessorConnection
         "status" => "pending"
       }
     }
+    @scans = [{ job_id: "job_fixture", status: "clean" }]
     @audit_events = []
     @metrics = []
     @operational_warnings = []
+    @batch_numbers = []
+    @expired_artifacts_of = []
   end
 
   def mark_duplicate!(event_id)
@@ -156,6 +276,18 @@ class FakeProcessorConnection
 
   def job_status(job_id)
     @jobs.fetch(job_id).fetch("status")
+  end
+
+  def job_error_code(job_id)
+    @jobs.fetch(job_id)["error_code"]
+  end
+
+  def attempt_statuses
+    @attempts.map { |attempt| attempt.fetch(:status) }
+  end
+
+  def fail_job!(job_id)
+    @jobs.fetch(job_id)["status"] = "failed"
   end
 
   def exec(_sql)
@@ -177,15 +309,20 @@ class FakeProcessorConnection
   def sql_handlers
     [
       [/SELECT id FROM jobs .* FOR UPDATE/m, :select_job_for_update],
+      [/FROM uploads/, :select_clearance],
+      [/UPDATE jobs SET status = 'failed'/, :update_job_failed],
       [/INSERT INTO worker_consumed_events/, :insert_consumed_event],
       [/DELETE FROM worker_consumed_events/, :delete_consumed_event],
       [/UPDATE jobs SET status = 'processing'/, :update_job_processing],
       [/SELECT COALESCE\(MAX\(attempt_number\), 0\) AS max_attempt FROM processing_attempts/, :select_max_attempt],
       [/INSERT INTO processing_attempts/, :insert_processing_attempt],
-      [/INSERT INTO job_batches/, :return_empty_result],
-      [/INSERT INTO quarantine_records/, :return_empty_result],
+      [/SELECT COALESCE\(MAX\(batch_number\), 0\) AS max_batch FROM job_batches/, :select_max_batch],
+      [/INSERT INTO job_batches/, :insert_batch],
+      [/UPDATE job_artifacts SET status = 'expired'/, :expire_artifacts],
+      [/(INSERT INTO|UPDATE) quarantine_records/, :return_empty_result],
       [/UPDATE jobs SET status = \$1, quarantined_records_count = \$2, updated_at = NOW\(\) WHERE id = \$3/, :update_job_status],
       [/UPDATE processing_attempts SET status = 'succeeded'/, :mark_attempt_succeeded],
+      [/UPDATE processing_attempts\s+SET status = 'failed'/, :mark_attempt_failed],
       [/INSERT INTO analytics_job_snapshots/, :return_empty_result],
       [/INSERT INTO operational_warnings/, :insert_operational_warning],
       [/INSERT INTO audit_events/, :insert_audit_event],
@@ -198,6 +335,26 @@ class FakeProcessorConnection
     return result_rows([]) if job.nil? || job.fetch("upload_id") != params[1]
 
     result_rows([{ "id" => params[0] }])
+  end
+
+  def select_clearance(params)
+    statuses = @scans.select { |scan| scan[:job_id] == params[1] }.map { |scan| scan[:status] }
+    result_rows(
+      [
+        {
+          "storage_key" => "uploads/orders.csv",
+          "content_type" => "text/csv",
+          "checksum_sha256" => Digest::SHA256.hexdigest("order_id,amount\n1001,42\n1002,84\n"),
+          "infected" => @scans.any? { |scan| scan[:status] == "infected" } ? "t" : "f",
+          "clean" => statuses.any? && statuses.all?("clean") ? "t" : "f"
+        }
+      ]
+    )
+  end
+
+  def update_job_failed(params)
+    @jobs.fetch(params[2]).merge!("status" => "failed", "error_code" => params[0])
+    result_rows([])
   end
 
   def insert_consumed_event(params)
@@ -221,6 +378,20 @@ class FakeProcessorConnection
     result_rows([{ "max_attempt" => @attempts.size.to_s }])
   end
 
+  def select_max_batch(_params)
+    result_rows([{ "max_batch" => @batch_numbers.max.to_i.to_s }])
+  end
+
+  def insert_batch(params)
+    @batch_numbers << params[2]
+    result_rows([])
+  end
+
+  def expire_artifacts(params)
+    @expired_artifacts_of << params[0]
+    result_rows([])
+  end
+
   def return_empty_result(_params)
     result_rows([])
   end
@@ -238,6 +409,11 @@ class FakeProcessorConnection
   def mark_attempt_succeeded(params)
     attempt = @attempts.find { |entry| entry[:id] == params[0] }
     attempt[:status] = "succeeded" if attempt
+    result_rows([])
+  end
+
+  def mark_attempt_failed(params)
+    @attempts.find { |entry| entry[:id] == params[3] }[:status] = "failed"
     result_rows([])
   end
 

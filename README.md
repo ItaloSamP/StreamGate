@@ -1,83 +1,76 @@
-<div align="center">
-  <img src="https://via.placeholder.com/150" alt="StreamGate Logo" width="150"/>
-  <h1>🌊 StreamGate</h1>
-  <p><strong>Plataforma Definitiva de Ingestão e Segurança de Ativos em Larga Escala</strong></p>
-</div>
+# StreamGate
 
----
+Plataforma de ingestão segura de arquivos em larga escala: o portão de entrada do que vem de fora de uma organização. Todo arquivo entra em quarentena, é varrido contra malware, passa por regras de conformidade e só então é liberado. A quarentena não tem atalho. A segurança e a operação decidem no Command Center, com análise em tempo real e trilha de auditoria; quem consome o dado recebe um arquivo verificado, sabendo o que há nele e de onde veio.
 
-O **StreamGate** é uma plataforma robusta projetada para ingestão massiva, segurança em tempo real, e análise de dados em ambientes operacionais distribuídos. Com foco na resiliência e entrega segura (zero-trust), ele atua como o principal portão de entrada para uploads institucionais garantindo que todo arquivo passe por varreduras de malware e fluxos granulares de conformidade.
+- **Canais:** envio web, link público anônimo, Amazon S3 e Google Drive.
+- **Plataforma:** analytics em ClickHouse, RBAC, auditoria, idempotência, DLQ, webhooks, SSO e MFA.
+- **Para quem:** cientistas e engenheiros de dados, que consomem os arquivos, e as equipes de segurança e operação, que controlam o que passa.
 
-> 🌟 **[Acesse o Novo Hub de Documentação (Visual)](docs/index.html)** - Explore a nossa documentação através de uma página interativa com design limpo e navegação facilitada.
+Os parágrafos acima descrevem o produto. O que o código já faz está abaixo.
 
-## 🌟 O Valor de Negócio (Visão do Produto)
+## Estado do repositório
 
-Na era digital, aceitar arquivos do mundo exterior é um risco constante. O **StreamGate** elimina esta fricção oferecendo:
-1. **Ambiente Isolado (Quarentena)**: Uploads suspeitos ficam retidos. Zero chance de infecção para a rede da corporação.
-2. **Ingestão Multi-Canal**: Via Web (drag-and-drop), links públicos anônimos, ou conectores nativos para Google Drive e S3.
-3. **Analytics em Tempo Real**: Visão imediata do comportamento de tráfego (Volume, Ameaças mitigadas) extraído em relatórios ricos de inteligência (OLAP ClickHouse).
+Branch `v2/rebuild`: a v2 está sendo reconstruída. **O código em `apps/` ainda é o da v1**, reorganizado nas pastas da v2. Nenhum recurso novo da v2 foi implementado.
 
-## 🧩 Arquitetura Tecnológica
+| Existe no código hoje (v1) | Planejado para a v2 (não existe) |
+|---|---|
+| Login, cadastro, redefinição de senha, TOTP, OIDC Google | Sessão em cookie `HttpOnly`, contas de serviço com escopos |
+| Envio web com URL assinada (ZIP, CSV, JSON, NDJSON, XLSX, Parquet conforme configuração) | Qualquer tipo conforme política; limite de inspeção |
+| Importação por URL ("link público" da v1; será **removida**) | Link público anônimo para terceiros **enviarem** |
+| Conectores S3, Google Drive e HTTP (o HTTP será **removido**) | Destino S3 por conjunto, webhooks de "disponível" |
+| Varredura com ClamAV, quarentena de registros, DLQ, auditoria | Máquina de estados única do arquivo, com falha fechada imposta no banco |
+| Telas do Command Center e analytics em ClickHouse | Prévia, perfil, esquema, contrato, `dados_reais`, pseudonimização, SDK Python e CLI `sg` |
 
-Construído sob os preceitos do **Domain-Driven Design (DDD)** e arquitetura de microsserviços, com separação brutal de responsabilidades e Segurança desde o Código (Security-by-Design):
+**Não exponha este código à internet** (ver [docs/security.md](docs/security.md)).
 
-- 🎨 **[Command Center (`apps/web`)](apps/web/README.md)**: Aplicação frontend imersiva usando React, Vite, Tailwind CSS e TypeScript (Feature-Sliced Design). Focada em painéis de telemetria, exploração analítica e controle de acesso seguro.
-- ⚙️ **[API Server (`apps/api`)](apps/api/README.md)**: O cérebro transacional. Feito em Ruby on Rails em modo estrito de API. Gerencia Autenticação, Operações baseadas em RBAC, Conectores OIDC e garante idempotência (`Idempotency-Key`).
-- 👷 **[Data Worker (`apps/worker`)](apps/worker/README.md)**: Motor escalável (Ruby puro) que consome massas de eventos do RabbitMQ e as integra com o ecossistema externo (ClamAV para antivírus) gravando resultados agressivamente em bancos OLAP (ClickHouse) ou S3.
-- 📜 **[Contracts (`packages/contracts`)](packages/contracts/README.md)**: A fonte da verdade para comunicação HTTP. Esqueça ambiguidades: o OpenAPI v3 rege todas as interações do ecossistema.
-- 🚀 **[Infraestrutura GitOps/Helm (`infra`)](infra/README.md)**: Configurações do ArgoCD, Helm, Kubernetes e esteiras de CI/CD contínuas.
+### Marcos da v2
 
-## 📚 Guias e Referências Oficiais do Projeto
+| Marco | Entrega |
+|---|---|
+| M0 | Esqueleto ponta a ponta |
+| M1 | Ingestão segura: identidade e papéis, regras de entrada, upload e link público, varredura, revisão, auditoria, Command Center |
+| M2a | O que o engenheiro e o cientista de dados usam: inspeção, prévia, perfil, esquema, contrato, SDK e CLI, webhooks, entrega a S3 |
+| M2b | Conectores S3 e Google Drive, analytics, avisos, cadência e volume |
+| M3 | SSO, demo, implantação na AWS, exportação de lineage, carga e documentação final |
 
-Este `README.md` atua como o **Hub de Documentação Principal** (Main README). Acesse os guias fundamentais da plataforma abaixo:
+## Rodar localmente
 
-- 📖 **[Manual do Usuário Final](docs/guides/user-manual.md)** (Fluxos e Operações do Command Center)
-- 🏗️ **[Arquitetura do Sistema](docs/guides/architecture.md)** (Topologia em Nuvem, Microsserviços e Mensageria)
-- 🛠️ **[DevOps Runbook](docs/guides/devops-runbook.md)** (Troubleshooting, ArgoCD, Helm e Mitigação de Falhas)
+Requer Docker. O passo a passo, os testes e a solução de problemas estão em [docs/development.md](docs/development.md).
 
-### Estrutura de Domínios (Bounded Contexts)
-O StreamGate organiza suas funcionalidades em domínios coesos (em toda a stack):
-- **Auth**: Autenticação, registro, SSO e MFA.
-- **Uploads**: Gestão de arquivos, links públicos e conectores de armazenamento.
-- **Analytics**: Dashboards, integração ClickHouse e auditoria.
-- **Operations**: Quarentena, DLQ, webhooks e RBAC.
-- **Core**: Filtros, policies e lógicas transacionais transversais.
-
-## 🚀 Como Iniciar o Desenvolvimento
-
-A inicialização foi desenhada para oferecer uma réplica 100% fidedigna da produção através de contêineres e automações avançadas.
-
-### 1. Requisitos
-- Docker Engine & Docker Compose
-- Windows PowerShell (ou Bash no macOS/Linux)
-
-### 2. Inicialização Completa (App Stack)
-
-Suba o cluster de infra (Postgres, RabbitMQ, Redis, ClickHouse, Minio) e os serviços das aplicações de forma assistida:
-
-No Windows (PowerShell):
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\dev\dev-up.ps1 -Mode full
-```
-
-No Linux/Mac (Bash):
 ```bash
-bash scripts/dev/dev-up.sh full
+cp .env.example .env
+docker compose --profile full up -d --build
+# espere http://localhost:23000/up responder
+docker compose exec v2-api bundle exec rails db:seed
 ```
 
-### 3. Validação e CI Local (Integração Contínua)
+| Serviço | Endereço |
+|---|---|
+| Web | `http://localhost:25173` |
+| API | `http://localhost:23000` (`/up`, `/health`, `/api-docs`) |
 
-O repositório é guardado por fluxos restritos. É obrigatório testar os pacotes antes de submeter PRs. Acesse o **[Guia de Scripts](scripts/README.md)** para mais detalhes.
+Login criado pelo seed: `admin@streamgate.local` ou `operator@streamgate.local`, senha de desenvolvimento em [Usuários semeados](docs/development.md#usuários-semeados).
 
-```powershell
-# Execução unitária das ferramentas
-powershell -ExecutionPolicy Bypass -File .\scripts\ci\ci-local.ps1 frontend
-powershell -ExecutionPolicy Bypass -File .\scripts\ci\ci-local.ps1 backend
+## Estrutura
 
-# Para fechamento completo (Testes ponta a ponta e auditoria)
-powershell -ExecutionPolicy Bypass -File .\scripts\reports\run-all-reports.ps1 -Profile full-closeout
-```
+| Pasta | Conteúdo |
+|---|---|
+| `apps/api` | Rails 8.1 API-only, organizado por módulo |
+| `apps/worker` | Ruby puro, organizado por etapa (scan, inspect, connectors, projector) |
+| `apps/web` | React 19, Vite, Tailwind (`src/app`, `src/shared`, `src/features`) |
+| `packages/contracts` | OpenAPI e JSON Schema |
+| `compose.yaml` | Stack local |
 
-## 🔐 Compromisso com a Segurança
+## Documentação
 
-Toda e qualquer rota operacional mutável na API requer controle de acesso `Role-Based (RBAC)` e gera trilhas de auditoria criptograficamente isoladas. Nenhuma exceção é permitida para bypassar o fluxo de quarentena. Para mais informações, acesse o painel de **Security & SaaS** na inicialização do sistema.
+| Para | Leia |
+|---|---|
+| Rodar, testar, operar e mudar o código | [docs/development.md](docs/development.md) |
+| Entender o fluxo e os componentes | [context/ARCH.md](context/ARCH.md) |
+| Chamar a API | [context/API.md](context/API.md) |
+| Tabelas e relações | [context/DATA_MODEL.md](context/DATA_MODEL.md) |
+| Variáveis de ambiente | [context/ENVIRONMENT.md](context/ENVIRONMENT.md) |
+| Armadilhas | [context/GOTCHAS.md](context/GOTCHAS.md) |
+| Papéis e segurança | [docs/security.md](docs/security.md) |
+| Decisões de arquitetura | [context/DECISIONS.md](context/DECISIONS.md) |
+| O que mudou da v1 para a v2 | [docs/migration-v2.md](docs/migration-v2.md) |

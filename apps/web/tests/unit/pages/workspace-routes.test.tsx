@@ -2,8 +2,8 @@
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import App from '@/App'
-import { createStoredAuthSession, storeAuthSession } from '@/lib/auth'
+import App from '@/app/App'
+import { createStoredAuthSession, storeAuthSession } from '@/shared/lib/auth'
 import { AuthProvider } from '@/features/auth/auth-context'
 
 const originalFetch = global.fetch

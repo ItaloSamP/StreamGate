@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AuthProvider } from '@/features/auth/auth-context'
-import { createStoredAuthSession, storeAuthSession } from '@/lib/auth'
+import { createStoredAuthSession, storeAuthSession } from '@/shared/lib/auth'
 import { UploadPage } from '@/features/uploads/pages/UploadPage'
 
 const originalFetch = global.fetch

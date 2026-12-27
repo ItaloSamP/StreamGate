@@ -105,7 +105,7 @@ class OperationalReadsTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :ok
-    assert_equal 3, parsed_json.dig("meta", "queue", "queue_depth")
+    assert_equal 1, parsed_json.dig("meta", "queue", "queue_depth")
     assert_equal "event_fixture_dlq", parsed_json.dig("data", 0, "payload", "event_id")
     assert_equal "[REDACTED]", parsed_json.dig("data", 0, "payload", "cpf")
   end

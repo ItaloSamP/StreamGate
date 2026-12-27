@@ -1,26 +1,21 @@
 ---
 name: Task
-about: Registrar tarefa tecnica curta que nao se encaixa nas categorias acima
+about: Tarefa técnica, de operação (CI, compose) ou de documentação
 title: "[Task]: "
 labels: ["task"]
 assignees: ["ItaloSamP"]
 ---
 
-## Descricao
+## Descrição
 
-Explique a tarefa.
-
-## Entregaveis
+## Entregáveis
 
 - [ ]
-- [ ]
 
-## Dependencias
+## Dependências
 
-- Bloqueia:
-- Depende de:
+## Risco e rollback
 
-## Validacao
+## Evidências
 
-- Comandos:
-- Evidencias:
+- [ ] Gates da seção *Verification* do `CLAUDE.md`

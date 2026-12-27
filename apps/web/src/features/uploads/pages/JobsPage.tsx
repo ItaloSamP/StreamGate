@@ -2,11 +2,11 @@
 import { useSearchParams } from 'react-router-dom'
 
 import { OperationalToolbar } from '@/features/operations/components/operational-readout'
-import { Button } from '@/components/ui/button'
+import { Button } from '@/shared/components/ui/button'
 import { WorkspacePageFrame } from '@/features/dashboard/components/workspace-page-frame'
-import { ApiClientError } from '@/lib/api-client'
-import { buildCsv, downloadCsv } from '@/lib/operational-utils'
-import { streamgateApi, type JobSummary } from '@/lib/streamgate-api'
+import { ApiClientError } from '@/shared/lib/api-client'
+import { buildCsv, downloadCsv } from '@/shared/lib/operational-utils'
+import { streamgateApi, type JobSummary } from '@/shared/lib/streamgate-api'
 
 const DEFAULT_PER_PAGE = 20
 

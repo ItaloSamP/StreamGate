@@ -176,7 +176,7 @@ class AuthFlowTest < ActionDispatch::IntegrationTest
   end
 
   def create_auth_user(email:, password:)
-    User.create!(
+    user = User.create!(
       full_name: "Integration User",
       email: email,
       organization_id: "org_auth_test",
@@ -185,6 +185,8 @@ class AuthFlowTest < ActionDispatch::IntegrationTest
       password: password,
       password_confirmation: password
     )
+    user.ensure_default_organization_membership!
+    user
   end
 
   def login_as(email, password)

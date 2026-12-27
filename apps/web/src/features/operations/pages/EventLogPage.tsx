@@ -8,9 +8,9 @@ import {
   PaginationSummary,
 } from '@/features/operations/components/operational-readout'
 import { WorkspacePageFrame } from '@/features/dashboard/components/workspace-page-frame'
-import { ApiClientError } from '@/lib/api-client'
-import { buildCsv, downloadCsv, formatDateTime, humanizeOperationalError } from '@/lib/operational-utils'
-import { streamgateApi, type RealtimeEvent } from '@/lib/streamgate-api'
+import { ApiClientError } from '@/shared/lib/api-client'
+import { buildCsv, downloadCsv, formatDateTime, humanizeOperationalError } from '@/shared/lib/operational-utils'
+import { streamgateApi, type RealtimeEvent } from '@/shared/lib/streamgate-api'
 
 type EventLogViewState = {
   status: 'loading' | 'success' | 'empty' | 'error' | 'denied'

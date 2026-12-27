@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { DashboardSurface } from '@/features/dashboard/components/dashboard-surface'
 import type { WorkspaceRoute } from '@/features/dashboard/components/workspace-config'
 import { useAuth } from '@/features/auth/auth-context'
-import { showSingletonToast } from '@/lib/toast'
+import { showSingletonToast } from '@/shared/lib/toast'
 
 export function WorkspacePageFrame({
   pathname,

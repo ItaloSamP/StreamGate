@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { SectionLabel, ShellPanel, StreamGateMark } from '@/components/app/brand'
+import { SectionLabel, ShellPanel, StreamGateMark } from '@/shared/components/app/brand'
 
 export function AuthShell({
   eyebrow,

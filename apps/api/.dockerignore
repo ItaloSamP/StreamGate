@@ -3,14 +3,11 @@
 .bundle
 .env
 .env.*
-.kamal
-.devcontainer
 .DS_Store
 Thumbs.db
 
 config/master.key
 config/credentials/*.key
-config/deploy*.yml
 
 log/*
 !log/.keep

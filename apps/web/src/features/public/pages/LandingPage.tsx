@@ -9,8 +9,8 @@ import {
 import { Link } from 'react-router-dom'
 
 import { DashboardSurface } from '@/features/dashboard/components/dashboard-surface'
-import { SectionLabel, ShellPanel, StreamGateMark } from '@/components/app/brand'
-import { Button } from '@/components/ui/button'
+import { SectionLabel, ShellPanel, StreamGateMark } from '@/shared/components/app/brand'
+import { Button } from '@/shared/components/ui/button'
 
 const valueBlocks = [
   {

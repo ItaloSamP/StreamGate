@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "bundler/gem_tasks"
 require "rspec/core/rake_task"
 
 RSpec::Core::RakeTask.new(:spec)
@@ -12,12 +11,12 @@ RuboCop::RakeTask.new
 namespace :clickhouse do
   desc "Backfill existing analytics snapshots and batches into ClickHouse"
   task :backfill do
-    require "worker"
+    require_relative "lib/sg_worker"
 
-    config = Worker::Config.new
-    count = Worker::Runtime::ClickhouseBackfill.new(
+    config = SgWorker::Config.new
+    count = SgWorker::Runtime::ClickhouseBackfill.new(
       config: config,
-      db_client: Worker::Runtime::DbClient.new(config: config)
+      db_client: SgWorker::Runtime::DbClient.new(config: config)
     ).call
 
     puts "Backfilled #{count} ClickHouse batch snapshots."

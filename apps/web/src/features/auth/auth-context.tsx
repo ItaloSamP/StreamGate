@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from 'react'
 
-import { configureApiClientAuth } from '@/lib/api-client'
+import { configureApiClientAuth } from '@/shared/lib/api-client'
 import {
   clearStoredAuthSession,
   createStoredAuthSession,
@@ -19,8 +19,8 @@ import {
   readStoredAuthSession,
   storeAuthSession,
   type StoredAuthSession,
-} from '@/lib/auth'
-import { streamgateApi } from '@/lib/streamgate-api'
+} from '@/shared/lib/auth'
+import { streamgateApi } from '@/shared/lib/streamgate-api'
 
 type LoginOptions = {
   email: string
