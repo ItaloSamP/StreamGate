@@ -61,61 +61,50 @@ services:
       streamgate_v2:
         aliases: [rabbitmq]
 
-  v2-minio:
-    image: minio/minio:RELEASE.2025-02-18T16-25-55Z
+  v2-s3:
+    image: chrislusf/seaweedfs:4.52
     restart: unless-stopped
-    command: server /data --console-address ":9001"
+    command: server -dir=/data -s3 -s3.port=9000
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      AWS_ACCESS_KEY_ID: ${UPLOAD_STORAGE_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${UPLOAD_STORAGE_SECRET_KEY}
     ports:
       - "${SG2_MINIO_API_PORT:-29000}:9000"
-      - "${SG2_MINIO_CONSOLE_PORT:-29001}:9001"
     volumes:
-      - minio_data:/data
+      - s3_data:/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 20s
-      timeout: 10s
-      retries: 5
+      test: ["CMD", "curl", "-f", "http://localhost:9000/healthz"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
     networks:
       streamgate_v2:
-        aliases: [minio]
+        # `minio` is the host name the apps and existing env files still point to.
+        aliases: [s3, minio]
 
-  v2-minio-init:
-    image: minio/mc:RELEASE.2025-03-12T17-29-24Z
+  v2-s3-init:
+    image: amazon/aws-cli:2.31.9
     depends_on:
-      v2-minio:
+      v2-s3:
         condition: service_healthy
     environment:
       UPLOAD_STORAGE_BUCKET: ${UPLOAD_STORAGE_BUCKET:-streamgate-uploads}
-      MINIO_CORS_ALLOWED_ORIGIN: http://localhost:${SG2_WEB_PORT:-25173}
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD}
+      AWS_ACCESS_KEY_ID: ${UPLOAD_STORAGE_ACCESS_KEY}
+      AWS_SECRET_ACCESS_KEY: ${UPLOAD_STORAGE_SECRET_KEY}
+      AWS_DEFAULT_REGION: ${UPLOAD_STORAGE_REGION:-us-east-1}
+      AWS_ENDPOINT_URL_S3: http://s3:9000
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+    networks:
+      - streamgate_v2
     entrypoint:
       - /bin/sh
       - -eu
       - -c
       - |
-        bucket="${UPLOAD_STORAGE_BUCKET}"
-        mc alias set local http://minio:9000 "${MINIO_ROOT_USER}" "${MINIO_ROOT_PASSWORD}"
-        mc mb --ignore-existing "local/$${bucket}"
-        mc anonymous set private "local/$${bucket}"
-        cat >/tmp/minio-cors.xml <<EOF
-        <CORSConfiguration>
-          <CORSRule>
-            <AllowedOrigin>http://localhost:${SG2_WEB_PORT:-25173}</AllowedOrigin>
-            <AllowedMethod>PUT</AllowedMethod>
-            <AllowedMethod>GET</AllowedMethod>
-            <AllowedMethod>HEAD</AllowedMethod>
-            <AllowedHeader>*</AllowedHeader>            <MaxAgeSeconds>300</MaxAgeSeconds>
-          </CORSRule>
-        </CORSConfiguration>
-        EOF
-        mc cors set "local/$${bucket}" /tmp/minio-cors.xml || echo "[minio-init] warning: cors set not supported by current MinIO build; continuing"
-    networks:
-      streamgate_v2:
-        aliases: [minio-init]
+        bucket="$${UPLOAD_STORAGE_BUCKET}"
+        aws s3api head-bucket --bucket "$${bucket}" 2>/dev/null || aws s3api create-bucket --bucket "$${bucket}"
+        # A bucket without a CORS rule answers any origin, so a failure here must stop the stack.
+        aws s3api put-bucket-cors --bucket "$${bucket}" --cors-configuration '{"CORSRules":[{"AllowedOrigins":["http://localhost:${SG2_WEB_PORT:-25173}"],"AllowedMethods":["PUT","GET","HEAD"],"AllowedHeaders":["*"],"MaxAgeSeconds":300}]}'
 
   v2-clickhouse:
     image: clickhouse/clickhouse-server:25.3
@@ -234,9 +223,9 @@ services:
         condition: service_healthy
       v2-rabbitmq:
         condition: service_healthy
-      v2-minio:
+      v2-s3:
         condition: service_healthy
-      v2-minio-init:
+      v2-s3-init:
         condition: service_completed_successfully
       v2-clickhouse:
         condition: service_healthy
@@ -349,7 +338,7 @@ services:
         condition: service_healthy
       v2-rabbitmq:
         condition: service_healthy
-      v2-minio-init:
+      v2-s3-init:
         condition: service_completed_successfully
       v2-clickhouse:
         condition: service_healthy
@@ -371,8 +360,8 @@ volumes:
     name: streamgate-v2-redis-data
   rabbitmq_data:
     name: streamgate-v2-rabbitmq-data
-  minio_data:
-    name: streamgate-v2-minio-data
+  s3_data:
+    name: streamgate-v2-s3-data
   clickhouse_data:
     name: streamgate-v2-clickhouse-data
   clamav_data:

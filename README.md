@@ -51,8 +51,6 @@ docker compose exec v2-api bundle exec rails db:seed
 
 Login criado pelo seed: `admin@streamgate.local` ou `operator@streamgate.local`, senha de desenvolvimento em [Usuários semeados](docs/development.md#usuários-semeados).
 
-Limitação conhecida: as imagens do MinIO fixadas não baixam mais do Docker Hub, então a stack pode não subir em máquina limpa. A troca por SeaweedFS está planejada.
-
 ## Estrutura
 
 | Pasta | Conteúdo |

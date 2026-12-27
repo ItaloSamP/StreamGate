@@ -111,7 +111,7 @@ Entrega pelo menos uma vez; consumidores precisam ser idempotentes.
 
 ## ADR 0006: S3 na AWS, SeaweedFS local
 
-- Status: Aceita, não implementada (o compose ainda usa MinIO)
+- Status: Aceita e implementada
 - Data: 2026-12-24
 
 #### Contexto

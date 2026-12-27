@@ -8,7 +8,7 @@ A primeira parte descreve o que o código faz hoje. A segunda é o alvo da v2 e 
 flowchart LR
   B[navegador] --> W[web: Vite]
   B --> A[api: Rails]
-  B -- PUT assinado --> S[(MinIO)]
+  B -- PUT assinado --> S[(S3: SeaweedFS)]
   A --> P[(Postgres)]
   A --> S
   A -- outbox --> Q[(RabbitMQ)]
@@ -28,7 +28,7 @@ O worker grava **direto no Postgres**. O Redis está no compose, mas em desenvol
 sequenceDiagram
   participant B as navegador
   participant A as api
-  participant S as MinIO
+  participant S as SeaweedFS
   participant Q as RabbitMQ
   participant K as worker
   participant P as Postgres
@@ -46,7 +46,7 @@ sequenceDiagram
     K->>Q: upload.received.v1
     Q->>K: parse
     K->>P: lote, registros em quarentena, job concluído
-    K->>K: artefatos no MinIO e carga no ClickHouse
+    K->>K: artefatos no SeaweedFS e carga no ClickHouse
   end
 ```
 

@@ -4,7 +4,7 @@
 - O host Windows não tem Ruby. Use os gates `api-*` e `worker-*` (Docker).
 - No Git Bash, argumentos como `/repo/...` viram caminhos do Windows. Prefixe `MSYS_NO_PATHCONV=1` ou use PowerShell.
 - O serviço `v2-api` roda com `RAILS_ENV=development`. Para testes, passe `-e RAILS_ENV=test`, senão o banco de desenvolvimento é usado.
-- As imagens `minio/*` fixadas podem não baixar mais (erro "denied"), e a stack completa falha. Testes de API rodam só com Postgres (`--no-deps`).
+- O host `minio` continua como apelido do serviço `v2-s3` para os arquivos de ambiente antigos. Um bucket sem regra de CORS responde a qualquer origem: o `v2-s3-init` precisa terminar com sucesso.
 - O Compose não repassa todo o `.env` aos contêineres; ver [ENVIRONMENT](ENVIRONMENT.md).
 - Retry de job e replay de DLQ só gravam na outbox: rode `rails streamgate:outbox:dispatch`.
 - Entregas de webhook e e-mail são gravadas em `webhook_deliveries`, mas nada as envia na v1.

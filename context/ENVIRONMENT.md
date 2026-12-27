@@ -24,7 +24,6 @@ Modelo em `.env.example` (copie para `.env`; nunca versione o `.env`). Ele traz 
 | `BROKER_UPLOAD_RECEIVED_{ROUTING_KEY,QUEUE,DLQ,DLQ_ROUTING_KEY}` | nomes de fila | ver [ARCH](ARCH.md#filas) | não | sim (`DLQ_ROUTING_KEY`: só worker) |
 | `BROKER_UPLOAD_SCAN_REQUESTED_{ROUTING_KEY,QUEUE,DLQ,DLQ_ROUTING_KEY}` | idem | ver ARCH | não | worker |
 | `BROKER_PUBLIC_LINK_REQUESTED_*`, `BROKER_CONNECTOR_REQUESTED_*` | idem | ver ARCH | não | não |
-| `MINIO_ROOT_USER`, `MINIO_ROOT_PASSWORD` | MinIO (sai com ele) | - | sim | sim |
 | `UPLOAD_STORAGE_ACCESS_KEY`, `UPLOAD_STORAGE_SECRET_KEY` | credencial de API e worker no armazenamento | - | sim | sim |
 | `UPLOAD_STORAGE_ENDPOINT` | endereço, também o host do URL assinado | `http://minio:9000` | não | sim |
 | `UPLOAD_STORAGE_BUCKET`, `UPLOAD_STORAGE_REGION` | bucket e região | `streamgate-uploads`, `us-east-1` | não | sim |
