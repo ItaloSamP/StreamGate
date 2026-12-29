@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Regras comuns de tela</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.scen,.proto{position:fixed!important;left:6px!important;right:auto!important;bottom:8px!important;top:auto!important;z-index:45;display:flex;flex-direction:column;align-items:flex-start!important;gap:8px}
+.statesbtn,.scen-btn{position:static!important;width:80px!important;min-height:44px;border-radius:10px!important;border:2px dashed #FFC266!important;background:#1A1405!important;color:#FFE3B5!important;padding:2px 4px!important;font:600 14px/1.15 'IBM Plex Sans',system-ui,sans-serif!important;cursor:pointer}
+.statesbox{position:fixed!important;left:92px!important;right:auto!important;bottom:8px!important;border:2px dashed #FFC266!important}
+.scen-pop{position:fixed;left:92px;bottom:8px;border:2px dashed #FFC266!important;max-height:70vh}
+/* O seletor de estados é ferramenta do protótipo, não do produto: só aparece com ?estados ou Alt+Shift+E */
+html:not(.sg-estados) .proto,html:not(.sg-estados) .scen{display:none!important}
+/* Pular para o conteúdo: primeira parada do Tab */
+.pular{position:fixed;left:12px;top:12px;z-index:99;padding:12px 20px;border-radius:99px;background:#C8F560;color:#041316;font:600 16px 'IBM Plex Sans',system-ui,sans-serif;text-decoration:none;transform:translateY(-80px)}
+.pular:focus{transform:none;outline:3px solid #041316;outline-offset:-6px}
+/* tela estreita: o link fica embaixo, acima da barra, para não cobrir o "?" */
+@media (max-width:640px){.pular{top:auto;bottom:88px;transform:translateY(calc(100% + 96px))}}
+main h1:focus{outline:none}
+main h1:focus-visible{outline:2px solid #C8F560;outline-offset:8px;border-radius:6px}
+/* Seletor nativo: legível fechado, aberto, com foco e escolhido */
+select{color:#0C1F22!important;background-color:#fff!important;color-scheme:light;font:16px 'IBM Plex Sans',system-ui,sans-serif;min-height:44px;border:1px solid #6F8A85;border-radius:12px;padding:0 12px;max-width:100%}
+select:focus-visible{outline:2px solid #0B5563!important;outline-offset:2px}
+select option,select optgroup{color:#0C1F22;background-color:#fff}
+select option:checked{color:#041316;background-color:#CFE8A0}
+select option:disabled{color:#4A6366}
+/* Ligação para tela que o papel não abre */
+a[data-negado]{display:none!important}
+/* Controle fora da demonstração */
+[data-fora]{cursor:not-allowed!important;background:#E2EAE7!important;color:#3D5B5F!important;border:1px dashed #6F8A85!important;box-shadow:none!important;height:auto!important;min-height:44px;opacity:1!important}
+[data-fora]::after{content:" · Fora desta demonstração";font-weight:400}
+@media (max-width:640px){
+/* Painel aberto cobre a barra de baixo: a ação principal nunca fica atrás dela */
+body:has([aria-modal="true"]:not(.rl *,.sheet *)) .rl{visibility:hidden}
+.app,.sg{flex-direction:column!important}
+.scen,.proto{position:static!important;margin:0 12px 96px;align-items:stretch!important}
+.statesbtn,.scen-btn{width:100%!important}
+.statesbox,.scen-pop{position:static!important;width:auto!important;max-height:none!important}
+}
+@media (prefers-reduced-motion:no-preference){.pular{transition:transform .15s}}
+</style>
+</helmet>
+<sc-if value="{{interna}}" hint-placeholder-val="{{false}}"><a class="pular" href="#conteudo" onClick="{{pular}}">Pular para o conteúdo</a></sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":10,"height":10}}'>
+class Component extends DCLogic {
+titulo(){const h=Array.from(document.querySelectorAll('main h1')).find(x=>x.getClientRects().length)||document.querySelector('main');if(!h)return false;h.setAttribute('tabindex','-1');h.focus({preventScroll:false});return true;}
+componentDidMount(){
+if(typeof document==='undefined'||window.__sgGuard)return;
+window.__sgGuard=true;
+let estados=false;try{estados=/[?&]estados/.test(window.location.search)||window.sessionStorage.getItem('sg.estados')==='1';}catch(e){}
+const mostra=()=>document.documentElement.classList.toggle('sg-estados',estados);mostra();
+document.addEventListener('keydown',(e)=>{if(!(e.altKey&&e.shiftKey&&e.code==='KeyE'))return;e.preventDefault();estados=!estados;try{window.sessionStorage.setItem('sg.estados',estados?'1':'0');}catch(x){}mostra();});
+if(!window.sg)(window.sgEspera=window.sgEspera||[]).push(this);
+const SEL='a[href],button:not([disabled]),input:not([disabled]),select,textarea,[tabindex="0"]';
+const list=()=>Array.from(document.querySelectorAll('[aria-modal="true"]'));
+const items=(d)=>Array.from(d.querySelectorAll(SEL)).filter(e=>e.offsetParent!==null||e===document.activeElement);
+let back=null,last=0;
+this.key=(e)=>{if(e.key!=='Tab')return;const d=list().pop();if(!d)return;const f=items(d);if(!f.length)return;
+const i=f.indexOf(document.activeElement);
+if(i<0){e.preventDefault();f[0].focus();}
+else if(e.shiftKey&&i===0){e.preventDefault();f[f.length-1].focus();}
+else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}};
+this.outside=(e)=>{if(!list().length&&e.target&&e.target!==document.body)back=e.target;};
+// Controle marcado com data-fora não age, nem por clique nem por teclado
+const marcar=()=>document.querySelectorAll('[data-fora]:not([aria-disabled="true"])').forEach(b=>b.setAttribute('aria-disabled','true'));
+// Ligação para tela que o papel não abre some; volta se a pessoa trocar
+this.negar=()=>{const sg=window.sg;if(!sg)return;document.querySelectorAll('a[href*=".dc.html"]').forEach(a=>{const m=/(\w+)\.dc\.html(?:\?([^#]*))?/.exec(a.getAttribute('href'));if(!m)return;const no=!sg.pode(m[1],Object.fromEntries(new URLSearchParams(m[2]||'')));if(no!==a.hasAttribute('data-negado'))a.toggleAttribute('data-negado',no);});};
+this.barra=(e)=>{const b=e.target&&e.target.closest&&e.target.closest('[data-fora]');if(b){e.preventDefault();e.stopImmediatePropagation();}};
+// Depois de navegar dentro do produto, o foco vai ao título. Ao abrir direto, o primeiro Tab é "Pular para o conteúdo".
+let focou=false;
+const focar=()=>{if(focou||!window.sg)return;if(!window.sg.veio){focou=true;return;}if(document.activeElement&&document.activeElement!==document.body){focou=true;return;}if(list().length)return;const h=Array.from(document.querySelectorAll('main h1')).find(x=>x.getClientRects().length);if(h)focou=this.titulo();};
+// Voltar (do navegador ou do Android) fecha a gaveta ou o diálogo aberto, em vez de sair da tela
+let empurrado=false,urlDeVolta='';const dentro=(()=>{try{return window.self!==window.top;}catch(e){return true;}})();
+const historico=(aberto)=>{if(dentro)return;try{if(aberto&&!empurrado){window.history.pushState({sg:'painel'},'');empurrado=true;}else if(!aberto&&empurrado){empurrado=false;urlDeVolta=window.location.href;window.history.back();}}catch(e){}};
+this.volta=()=>{if(urlDeVolta){const u=urlDeVolta;urlDeVolta='';window.history.replaceState(null,'',u);return;}if(!empurrado)return;empurrado=false;document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));setTimeout(()=>this.sync(),120);};
+window.addEventListener('popstate',this.volta);
+this.sync=()=>{const all=list(),d=all[all.length-1];marcar();this.negar();historico(!!d);
+if(d){if(!d.contains(document.activeElement)){const f=items(d);const first=d.querySelector('input:not([type=hidden]),textarea,select')||f[0];if(first)first.focus();}}
+else if(last&&back&&back.isConnected){back.focus();}
+last=all.length;focar();};
+document.addEventListener('keydown',this.key,true);
+document.addEventListener('focusin',this.outside,true);
+document.addEventListener('click',this.barra,true);
+this.obs=new MutationObserver(()=>{clearTimeout(this.t);this.t=setTimeout(this.sync,30);});
+this.obs.observe(document.body,{childList:true,subtree:true});
+}
+renderVals(){
+const sg=window.sg;if(sg)sg.usar(this);
+const T=sg&&sg.TELAS[sg.tela];
+return {interna:!!(T&&!T.publica),pular:(e)=>{e.preventDefault();this.titulo();}};
+}
+}
+</script>
+</body>
+</html>

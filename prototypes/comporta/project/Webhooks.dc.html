@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamGate, webhooks</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+button{font:inherit;cursor:pointer;color:inherit}input,textarea,select{font:inherit}
+a{color:#C8F560}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:2px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.sg{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.railw{flex:none}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{flex:1;display:flex;flex-direction:column;gap:18px;padding:16px clamp(12px,3vw,40px) 96px;background:radial-gradient(1000px 560px at 78% 0%,#0F3A40 0%,#08232A 40%,#041316 80%)}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;animation:rise .45s both}
+.head h1{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(23px,2.2vw,31px);line-height:1.15;letter-spacing:-.025em;min-width:0}
+.h1row{display:flex;gap:10px;align-items:center}
+.why{flex:none;width:32px;height:32px;border-radius:99px;border:1px solid rgba(143,179,174,.4);background:transparent;color:#CFE3DE;font-weight:600}
+.head .whybox{margin-top:8px;padding:10px 14px;border-radius:12px;background:#0E282E;border:1px solid rgba(143,179,174,.28);color:#CFE3DE;font-size:14px}
+.head p{margin:0;color:#9FC0BB;font-size:16px;max-width:760px}
+h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;letter-spacing:-.015em;line-height:1.15}
+h3{margin:0;font-size:15px}
+.disp{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px;overflow-wrap:anywhere}
+.muted{color:#9FC0BB}
+.paper,.drawer,.modal{color:#0C1F22}
+.paper{background:#F6F9F7;border-radius:18px;padding:18px;box-shadow:0 24px 50px rgba(0,0,0,.35);min-width:0}
+.paper .muted,.drawer .muted,.modal .muted{color:#4A6366}
+.paper a,.drawer a,.modal a{color:#0B5563;font-weight:600}
+.stage{position:relative;min-width:0;border-radius:22px;padding:20px;background:linear-gradient(180deg,#0C2C32,#061A1E);border:1px solid rgba(143,179,174,.18);box-shadow:inset 0 1px 0 rgba(230,242,238,.07),0 30px 60px rgba(0,0,0,.35)}
+.gate{background:#C8F560;border-radius:9px;box-shadow:0 0 30px 7px rgba(200,245,96,.32),0 0 100px 30px rgba(200,245,96,.1);animation:breathe 4s ease-in-out infinite}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;padding:0 18px;border:1px solid rgba(143,179,174,.35);background:transparent;font-weight:600;text-decoration:none;box-sizing:border-box;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+a.btn{color:inherit}
+.btn.lime{background:#C8F560;border-color:#C8F560;color:#041316}
+.btn.ink{background:#041316;border-color:#041316;color:#fff}
+.btn.danger{background:#8A1F12;border-color:#8A1F12;color:#fff}
+.btn.off{background:transparent;color:#7A9094;border-style:dashed;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.paper .btn:not(.lime):not(.ink):not(.danger),.drawer .btn:not(.lime):not(.ink):not(.danger),.modal .btn:not(.lime):not(.ink):not(.danger){border-color:#B7C8C3}
+.link{background:none;border:0;padding:6px 0;font-weight:600;color:#C8F560;text-decoration:underline;text-underline-offset:3px}
+.paper .link,.drawer .link,.modal .link{color:#0B5563}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.ok{background:#DDF4E6;color:#0E5B37}.chip.warn{background:#FFEBCB;color:#6B4200}.chip.bad{background:#FFE1DC;color:#8A1F12}.chip.info{background:#E3ECFF;color:#173B8C}.chip.dim{background:#E2EAE7;color:#2F4C4F}
+.seg{min-height:36px;border-radius:99px;padding:0 14px;border:1px solid rgba(143,179,174,.3);background:transparent;white-space:nowrap}
+.seg.on{background:#C8F560;border-color:#C8F560;color:#041316;font-weight:600}
+.paper .seg,.drawer .seg,.modal .seg{border-color:#CBD8D4}
+.paper .seg.on,.drawer .seg.on,.modal .seg.on{background:#041316;border-color:#041316;color:#fff}
+.tw{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E2EAE7;vertical-align:middle}
+th{font-size:14px;font-weight:600;color:#4A6366;white-space:nowrap}
+tbody tr:hover{background:#EDF3F0}
+.cell{background:none;border:0;padding:6px 0;text-align:left;font-weight:600;color:#0B5563;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.cell:hover{text-decoration:underline}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:600;min-width:0}
+.field input,.field select,.field textarea,.inp{min-height:44px;border:1px solid #B7C8C3;border-radius:10px;padding:0 12px;background:#fff;color:#0C1F22;font-weight:400;box-sizing:border-box;min-width:0}
+.field textarea{padding:12px;line-height:1.6}
+.sinp{min-height:40px;border:1px solid rgba(143,179,174,.3);background:rgba(230,242,238,.07);color:#E6F2EE;border-radius:99px;padding:0 16px;min-width:0;box-sizing:border-box}
+.sinp::placeholder{color:#8FB3AE}
+.code{margin:0;background:#071A1E;color:#DCEBE7;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;word-break:break-word}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7}
+.note.warn{background:#FFEBCB;color:#6B4200}.note.bad{background:#FFE1DC;color:#8A1F12}.note.info{background:#E3ECFF;color:#173B8C}.note.ok{background:#DDF4E6;color:#0E5B37}
+.ck{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:12px}
+.ck i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #5C777A;box-sizing:border-box;margin-top:1px}
+.ck[aria-checked=true]{border-color:#041316}
+.ck[aria-checked=true] i{background:#041316;border-color:#041316;box-shadow:inset 0 0 0 3px #C8F560}
+.kv{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 14px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;min-width:0;word-break:break-word}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(2,10,12,.66);display:flex}
+.scrim.end{justify-content:flex-end}
+.scrim.mid{align-items:center;justify-content:center;padding:16px}
+.scrim.top{z-index:24}
+.drawer{width:min(580px,100%);height:100%;overflow:auto;background:#F6F9F7;padding:22px clamp(16px,3vw,28px) 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;box-shadow:-30px 0 60px rgba(0,0,0,.4);animation:slide .24s both}
+.modal{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#F6F9F7;border-radius:24px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;box-shadow:0 40px 90px rgba(0,0,0,.6);animation:rise .2s both}
+.drawer>*,.modal>*{flex-shrink:0}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;font-size:18px;line-height:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.statesbox{width:250px;overflow:auto;background:#0E282E;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:2px;z-index:46}
+.statesbox button{text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px}
+.statesbox button[aria-pressed=true]{background:rgba(200,245,96,.14);color:#C8F560;font-weight:600}
+.blank{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:56px 20px}
+.blank p{margin:0;max-width:520px;color:#9FC0BB;font-size:16px}
+.sk{height:18px;border-radius:9px;background:linear-gradient(90deg,#0E282E 0%,#1B4249 50%,#0E282E 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes drift{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.toast{bottom:80px}
+
+.sg{flex-direction:column}
+.hide-s{display:none!important}
+.paper{padding:14px}.stage{padding:14px}
+}
+
+.btn{min-height:44px;padding:6px 18px;text-align:center}.btn.sm{min-height:44px;padding:4px 16px}.seg{min-height:44px}.link{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}.x{width:44px;height:44px}
+.btn.off{color:#3D5B5F}.stage .btn.off{color:#A9C9C4}
+.paper .btn:not(.lime):not(.ink):not(.danger),.drawer .btn:not(.lime):not(.ink):not(.danger),.modal .btn:not(.lime):not(.ink):not(.danger){border-color:#6F8A85}
+.head .sub{margin-top:4px;color:#9FC0BB;font-size:15px;max-width:76ch}
+.field textarea{min-height:104px;resize:vertical;font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif}.field input,.inp{font-size:16px}
+.erro{color:#8A1F12;font-weight:600}
+.toast{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:center}.toast a{color:#041316;font-weight:600}
+.tent{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tent li{display:grid;grid-template-columns:44px 96px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:40px;border-top:1px solid #DCE6E2}
+.tent li:first-child{border-top:0}
+.motivo{display:flex;flex-direction:column;gap:12px}
+.motivo b{font-size:16px}
+.cita{margin:0;padding:0;font-size:16px;line-height:1.5}
+.num2{font-weight:500;opacity:.75;margin-left:6px}
+.nota-ab{display:flex;flex-direction:column;gap:10px}
+@media (max-width:640px){
+.proto{display:flex}
+.cards,.cards tbody{display:block}.cards thead{position:absolute;left:-9999px}
+.cards tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid #DCE6E2}
+.cards td{padding:0;border:0;min-width:0}
+.cards .larga{grid-column:1/-1}.cards .some{display:none}
+.tent li{grid-template-columns:26px auto minmax(0,1fr) auto;gap:4px 10px;padding:8px 0}
+.sg:has([aria-modal=true]) .proto{display:none!important}
+.modal .row .btn{flex:1 1 auto}
+}
+.drawer .row>a,.drawer article .between a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:1040px){#lista td button{min-height:44px}}
+.out{display:grid;grid-template-columns:minmax(200px,340px) minmax(0,1fr) auto;gap:12px 18px;align-items:center;padding:16px 4px;border-top:1px solid rgba(143,179,174,.2)}
+.out:first-child{border-top:0}
+.pulses{position:relative;display:flex;gap:6px;justify-content:flex-end;align-items:center;height:36px;min-width:0;overflow:hidden;list-style:none;margin:0;padding:0}
+.pulses::before{content:"";position:absolute;left:0;right:0;top:17px;height:2px;background:rgba(127,200,188,.35)}
+.pl{position:relative;flex:none;width:18px;height:26px;border-radius:7px;box-sizing:border-box;background:#4E9A90}
+.pl.novo{background:#C8F560}.pl.mau{background:#3A1512;border:2px solid #FF9C8F}
+.ep{background:none;border:0;padding:0;min-height:44px;text-align:left;font:700 18px 'Bricolage Grotesque',sans-serif;min-width:0;overflow-wrap:anywhere}
+.ep:hover{text-decoration:underline;text-underline-offset:4px}
+.evento{border:1px solid #CBD8D4;border-radius:14px;padding:12px 14px;background:#fff;display:flex;flex-direction:column;gap:6px}
+.seg.mono{font-family:'IBM Plex Mono',monospace}
+@media (max-width:900px){.out{grid-template-columns:minmax(0,1fr)}.pulses{justify-content:flex-start}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Webhooks" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="sg">
+  <div class="railw"><dc-import name="Rail" active="integracoes" hint-size="92px,100%"></dc-import></div>
+  <div class="col">
+    <dc-import name="Topo" hint-size="100%,74px"></dc-import>
+    <main class="main">
+      <dc-import name="Abas" sec="integrar:webhooks" hint-size="100%,44px"></dc-import>
+      <header class="head">
+        <div style="flex:1 1 440px;min-width:0"><h1>{{headline}}</h1><sc-if value="{{temSub}}" hint-placeholder-val="{{true}}"><p class="sub">{{sub}}</p></sc-if></div>
+        <div class="row"><button class="btn lime" onClick="{{novo}}">Novo webhook</button><button class="btn" onClick="{{openApi}}" aria-label="Como fazer isto pela API">{ } Pela API</button></div>
+      </header>
+
+      <sc-if value="{{isLive}}" hint-placeholder-val="{{true}}">
+<section class="stage" aria-label="Destinos">
+    <sc-for list="{{eps}}" as="e" hint-placeholder-count="3">
+      <div class="out">
+        <div style="min-width:0"><button class="ep" onClick="{{e.open}}">{{e.name}}</button><div class="muted mono">{{e.url}}</div></div>
+        <div role="img" aria-label="{{e.aria}}" class="pulses"><sc-for list="{{e.pulses}}" as="p" hint-placeholder-count="6"><span class="{{p.c}}" title="{{p.t}}"></span></sc-for></div>
+        <div class="row"><span class="{{e.c}}">{{e.st}}</span><sc-if value="{{e.pend}}" hint-placeholder-val="{{false}}"><button class="btn lime" onClick="{{e.reenvia}}">{{e.reTxt}}</button></sc-if><button class="btn" onClick="{{e.open}}" aria-label="{{e.abAria}}">Abrir</button></div>
+      </div>
+    </sc-for>
+</section>
+<section class="paper stack" aria-label="O que sai no evento">
+    <h2>O que sai no evento</h2>
+    <div class="row"><sc-for list="{{samples}}" as="t" hint-placeholder-count="3"><button class="{{t.c}} mono" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+    <pre class="code">{{payload}}</pre>
+    <div class="row" style="gap:4px 20px"><button class="link" onClick="{{copyPayload}}">Copiar exemplo</button><a class="link" href="Desenvolvedor.dc.html">Esperar o evento no orquestrador</a></div>
+</section>
+      </sc-if>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+        <section class="stage stack" aria-busy="true" aria-label="Carregando">
+          <div class="sk" style="width:36%"></div><div class="sk" style="width:92%;height:54px"></div><div class="sk" style="width:80%;height:54px"></div><div class="sk" style="width:88%;height:54px"></div>
+          <span role="status" class="muted">{{loadingText}}</span>
+        </section>
+      </sc-if>
+      <sc-if value="{{isBlank}}" hint-placeholder-val="{{false}}">
+        <section class="stage blank">
+          <svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h40M76 32h40" stroke="#5E8A85" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/><rect x="55" y="4" width="10" height="56" rx="5" fill="{{blank.color}}"/><path d="M48 6h24M48 58h24" stroke="#E6F2EE" stroke-width="6" stroke-linecap="round"/></svg>
+          <h2>{{blank.title}}</h2>
+          <p>{{blank.text}}</p>
+          <button class="btn lime" onClick="{{blank.on}}">{{blank.label}}</button>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+
+<sc-if value="{{hasEp}}" hint-placeholder-val="{{false}}">
+  <div class="scrim end">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="Webhook" style="width:min(660px,100%)">
+      <div class="between" style="flex-wrap:nowrap;align-items:flex-start"><div style="min-width:0"><h2>{{ep.name}}</h2><span class="mono muted">{{ep.url}}</span></div><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+      <div class="{{ep.boxC}}" role="status"><div><b>{{ep.st}}</b><br>{{ep.d}}</div>
+        <div class="row"><sc-if value="{{ep.pend}}" hint-placeholder-val="{{false}}"><button class="btn ink" onClick="{{ep.reenvia}}">{{ep.reTxt}}</button></sc-if><sc-if value="{{ep.ativo}}" hint-placeholder-val="{{true}}"><button class="btn" onClick="{{ep.testa}}">Enviar um teste</button></sc-if><sc-if value="{{ep.parado}}" hint-placeholder-val="{{false}}"><button class="btn ink" onClick="{{ep.liga}}">Ativar</button></sc-if></div>
+      </div>
+      <sc-if value="{{ep.temTeste}}" hint-placeholder-val="{{false}}"><div class="note">{{ep.teste}}</div></sc-if>
+      <h3>Entregas</h3>
+      <sc-if value="{{ep.semEnt}}" hint-placeholder-val="{{false}}"><div class="note">Nada foi enviado ainda. O primeiro evento marcado abaixo aparece aqui.</div></sc-if>
+      <sc-for list="{{deliv}}" as="d" hint-placeholder-count="3"><article class="evento">
+        <div class="between"><div style="min-width:0"><b class="mono">{{d.tipo}}</b><br><sc-if value="{{d.temHref}}" hint-placeholder-val="{{false}}"><a href="{{d.href}}">{{d.sobre}}</a></sc-if><sc-if value="{{d.semHref}}" hint-placeholder-val="{{true}}"><span>{{d.sobre}}</span></sc-if></div><span class="{{d.c}}">{{d.st}}</span></div>
+        <ol class="tent" reversed><sc-for list="{{d.tents}}" as="t" hint-placeholder-count="2"><li><b>{{t.n}}</b><span class="mono">{{t.h}}</span><span>{{t.e}}</span><span class="{{t.c}}">{{t.s}}</span></li></sc-for></ol>
+        <div class="row" style="gap:4px 20px"><button class="link" onClick="{{d.copia}}"><span>Copiar o ID {{d.id}}</span></button><sc-if value="{{d.pode}}" hint-placeholder-val="{{true}}"><button class="link" onClick="{{d.reenvia}}">{{d.reTxt}}</button></sc-if></div>
+      </article></sc-for>
+      <span class="muted">Entregue é só resposta 2xx. Não guardamos o corpo da resposta: use o ID do evento para achar a chamada no log do destino.</span>
+      <h3>Eventos que este destino recebe</h3>
+      <sc-for list="{{events}}" as="o" hint-placeholder-count="5"><button class="ck" role="checkbox" aria-checked="{{o.on}}" onClick="{{o.pick}}"><i></i><span><b class="mono">{{o.label}}</b><br><span class="muted">{{o.hint}}</span></span></button></sc-for>
+      <sc-if value="{{ep.mudouEv}}" hint-placeholder-val="{{false}}"><div class="row"><button class="btn ink" onClick="{{ep.salvaEv}}">Salvar eventos</button><button class="btn" onClick="{{ep.desfazEv}}">Desfazer</button></div></sc-if>
+      <sc-if value="{{ep.temErroEv}}" hint-placeholder-val="{{false}}"><span role="alert" class="erro">{{ep.erroEv}}</span></sc-if>
+      <h3>Segredo de assinatura</h3>
+      <div class="between"><span class="muted" style="flex:1 1 260px">{{ep.segredo}}</span><button class="btn" onClick="{{ep.gira}}">Trocar o segredo</button></div>
+      <sc-if value="{{ep.ativo}}" hint-placeholder-val="{{true}}"><button class="btn" style="align-self:flex-start" onClick="{{ep.desliga}}">Desativar o destino</button></sc-if>
+    </aside>
+  </div>
+</sc-if>
+<sc-if value="{{isNew}}" hint-placeholder-val="{{false}}">
+  <div class="scrim mid">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Novo webhook">
+      <div class="between"><h2>Novo webhook</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+      <label class="field">Nome<input value="{{nName}}" onInput="{{setName}}" onChange="{{setName}}" maxlength="60" placeholder="Ex.: orquestrador noturno"></label>
+      <label class="field">Endereço (https)<input class="mono" type="url" value="{{nUrl}}" onInput="{{setUrl}}" onChange="{{setUrl}}" placeholder="https://"></label>
+      <span style="font-weight:600">Eventos</span>
+      <sc-for list="{{nEvs}}" as="o" hint-placeholder-count="5"><button class="ck" role="checkbox" aria-checked="{{o.on}}" onClick="{{o.pick}}"><i></i><span><b class="mono">{{o.label}}</b><br><span class="muted">{{o.hint}}</span></span></button></sc-for>
+      <sc-if value="{{temUrlErr}}" hint-placeholder-val="{{false}}"><span role="alert" class="erro">{{urlErr}}</span></sc-if>
+      <button class="btn ink" onClick="{{create}}">Criar e mostrar o segredo</button>
+    </div>
+  </div>
+</sc-if>
+<sc-if value="{{hasSecret}}" hint-placeholder-val="{{false}}">
+  <div class="scrim mid top">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Segredo do webhook">
+      <h2>Copie o segredo agora</h2>
+      <pre class="code">{{segredo}}</pre>
+      <p style="margin:0">{{segTxt}}</p>
+      <div class="row" style="justify-content:flex-end"><button class="btn" onClick="{{copySecret}}">Copiar</button><button class="btn ink" onClick="{{ackSecret}}">Já guardei</button></div>
+    </div>
+  </div>
+</sc-if>
+
+  <sc-if value="{{hasApi}}" hint-placeholder-val="{{false}}">
+    <div class="scrim end">
+      <aside class="drawer" role="dialog" aria-modal="true" aria-label="Como fazer pela API">
+        <div class="between"><h2>Como fazer isto por código</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+        <div class="row"><sc-for list="{{apiTabs}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+        <pre class="code">{{apiCode}}</pre>
+        <div class="row"><button class="btn ink" onClick="{{copyApi}}">Copiar trecho</button><a href="Desenvolvedor.dc.html">Abrir a área do desenvolvedor</a></div>
+        <p class="muted" style="margin:0">A chave vem de <span class="mono">$STREAMGATE_TOKEN</span>. O token nunca entra no código nem no log. Exemplos com dados fictícios.</p>
+      </aside>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{hasConfirm}}" hint-placeholder-val="{{false}}">
+    <div class="scrim mid top">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-label="{{cf.title}}">
+        <h2>{{cf.title}}</h2>
+        <p style="margin:0;line-height:1.55">{{cf.body}}</p>
+        <sc-if value="{{cf.temPara}}" hint-placeholder-val="{{false}}"><p style="margin:0"><b>Recebe:</b> {{cf.paraTxt}}</p></sc-if>
+        <sc-if value="{{cf.campo}}" hint-placeholder-val="{{false}}"><label class="field">{{cf.campo}}<textarea maxlength="400" value="{{texto}}" onInput="{{setTexto}}" onChange="{{setTexto}}"></textarea></label></sc-if>
+        <sc-if value="{{cf.mfa}}" hint-placeholder-val="{{false}}"><label class="field">Código do segundo fator (6 dígitos)<input inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{code}}" onInput="{{setCode}}" onChange="{{setCode}}"></label></sc-if>
+        <sc-if value="{{temErro}}" hint-placeholder-val="{{false}}"><span role="alert" class="erro">{{erro}}</span></sc-if>
+        <div class="row" style="justify-content:flex-end"><button class="btn" onClick="{{cancel}}">Voltar</button><button class="{{cfClass}}" onClick="{{doConfirm}}">{{cf.ok}}</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <div class="proto"><button class="statesbtn" onClick="{{toggleModes}}" aria-expanded="{{hasModes}}">Protótipo: estados</button>
+  <sc-if value="{{hasModes}}" hint-placeholder-val="{{false}}">
+    <div class="statesbox" role="group" aria-label="Simular estado">
+      <sc-for list="{{modeBtns}}" as="m" hint-placeholder-count="6"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}">{{m.label}}</button></sc-for>
+    </div>
+  </sc-if></div>
+
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status"><span>{{toast}}</span><sc-if value="{{temReg}}" hint-placeholder-val="{{false}}"><a href="{{regHref}}">Ver na auditoria</a></sc-if></div></sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+nome='Webhooks';
+meta = {"empty":["Nenhum webhook ainda.","Avise seu orquestrador quando um arquivo ficar disponível, for retido ou um esquema mudar. O corpo leva IDs, versão e contagens, nunca conteúdo.","Criar o primeiro webhook"],"error":["Os webhooks não carregaram.","As entregas continuam saindo. Só a leitura falhou.","req_b7853def"],"titulos":["Buscando os destinos…","Nenhum destino ainda.","Sem resposta agora."],"loading":"Carregando destinos e as últimas tentativas…","api":{"CLI":"sg wait fil_2f8a91 --timeout 900   # alternativa sem webhook","Python":"import hmac, hashlib, time\n\ndef valid(body: bytes, headers, secret: str) -> bool:\n    ts = headers[\"X-StreamGate-Timestamp\"]\n    if abs(time.time() - int(ts)) > 300: return False\n    mac = hmac.new(secret.encode(), ts.encode() + b\".\" + body, hashlib.sha256)\n    return hmac.compare_digest(\"v1=\" + mac.hexdigest(), headers[\"X-StreamGate-Signature\"])","HTTP":"POST <sua URL>\nX-StreamGate-Event: file.available\nX-StreamGate-Timestamp: 1798131000\nX-StreamGate-Signature: v1=…"}};
+state = Object.assign({mode:'ok',toast:'',reg:null,confirm:null,texto:'',code:'',erro:'',api:false,apiLang:'CLI',modes:false}, this.init());
+say(t,r,extra){clearTimeout(this.tt);this.setState(Object.assign({toast:t,reg:(r&&r.registro)||null},extra||{}));this.tt=setTimeout(()=>this.setState({toast:'',reg:null}),r&&r.registro?7000:3400);}
+copy(text,what){const nao=()=>this.say('O navegador não deixou copiar. Selecione o texto e copie.');try{navigator.clipboard.writeText(text).then(()=>this.say((what||'Texto')+' na área de transferência'),nao);}catch(e){nao();}}
+// pergunta antes de agir: done devolve a resposta da base; se ela negar, o motivo aparece aqui mesmo
+ask(c){this.setState({confirm:Object.assign({ok:'Confirmar',body:'',temPara:!!c.para,paraTxt:(c.para||[]).map(window.sg.nome).join(', ').replace(/, ([^,]+)$/,' e $1')},c),texto:c.texto||'',code:'',erro:''});}
+shut(extra){this.setState(Object.assign({confirm:null,api:false,modes:false,erro:''},this.closed(),extra||{}));}
+set(o){return ()=>this.setState(o);}
+field(k){return (e)=>this.setState({[k]:e.target.value,erro:''});}
+fecha(){if(this.state.confirm){this.setState({confirm:null,erro:''});return;}this.shut();if(this.aoFechar)this.aoFechar();}
+segs(key,list,ao){const cur=this.state[key];return list.map(x=>({label:x[1],n:x[2]===undefined?'':String(x[2]),on:cur===x[0],c:'seg'+(cur===x[0]?' on':''),pick:()=>{this.setState({[key]:x[0]});if(ao)ao(x[0]);}}));}
+// em tela estreita, filtrar leva o olho até a lista
+mostra(){if(window.innerWidth>1040)return;setTimeout(()=>{const l=document.getElementById('lista');if(l)l.scrollIntoView({block:'start'});},80);}
+componentDidMount(){
+if(typeof document==='undefined')return;
+this.onKey=(e)=>{if(e.key==='Escape'){this.fecha();return;}
+const t=e.target&&e.target.tagName;if(['INPUT','TEXTAREA','SELECT'].includes(t)||e.ctrlKey||e.metaKey||e.altKey)return;
+if(this.key)this.key(e.key);};
+document.addEventListener('keydown',this.onKey);}
+componentWillUnmount(){if(this.onKey)document.removeEventListener('keydown',this.onKey);clearTimeout(this.tt);clearTimeout(this.tw);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,this.nome)?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const m=this.meta,s=this.state,v=this.view(s,sg),c=s.confirm||{};
+const blanks={
+vazio:{color:'#C8F560',title:m.empty[0],text:m.empty[1],label:m.empty[2],on:()=>{if(m.empty[3])sg.ir(m.empty[3]);else this.novo();}},
+erro:{color:'#FF9C8F',title:m.error[0],text:m.error[1]+' ID da requisição: '+m.error[2]+'.',label:'Tentar de novo',on:()=>{this.shut({mode:'carregando'});this.tw=setTimeout(()=>this.setState({mode:'ok'}),900);}}};
+const modo=s.mode==='ok'&&v.semNada?'vazio':s.mode,list=[['ok','Normal'],['carregando','Carregando'],['vazio','Vazio'],['erro','Erro']].concat(m.modes||[]);
+return Object.assign({
+isLive:!blanks[modo]&&modo!=='carregando',isLoading:modo==='carregando',isBlank:!!blanks[modo],blank:blanks[modo]||blanks.vazio,loadingText:m.loading,
+actions:[],hasApi:s.api,openApi:()=>this.shut({api:true}),closeAll:()=>this.fecha(),
+apiTabs:this.segs('apiLang',Object.keys(m.api).map(k=>[k,k])),apiCode:m.api[s.apiLang],copyApi:()=>this.copy(m.api[s.apiLang],'Trecho'),
+hasConfirm:!!s.confirm,cf:c,texto:s.texto,code:s.code,setTexto:this.field('texto'),setCode:this.field('code'),erro:s.erro,temErro:!!s.erro,
+cfClass:'btn '+(c.danger?'danger':'ink'),cancel:()=>this.setState({confirm:null,erro:''}),
+doConfirm:()=>{if(c.mfa&&s.code!==sg.MFA){this.setState({erro:'Código incorreto. Nesta demonstração, use '+sg.MFA+'.'});return;}const r=c.done(s.texto.trim());if(r&&r.ok===false)this.setState({erro:r.erro});else this.setState({confirm:null,erro:''});},
+hasModes:s.modes,toggleModes:()=>this.setState({modes:!s.modes}),
+modeBtns:list.map(x=>({label:x[1],on:s.mode===x[0],pick:()=>this.shut({mode:x[0]})})),
+hasToast:!!s.toast,toast:s.toast,temReg:!!s.reg&&sg.pode('Auditoria'),regHref:sg.url('Auditoria',{reg:s.reg})
+},v,modo==='ok'||(m.modes||[]).some(x=>x[0]===modo)?{}:{headline:{carregando:m.titulos[0],vazio:m.titulos[1],erro:m.titulos[2]}[modo],temSub:false});}
+init(){return {ep:null,nw:false,name:'',url:'',nev:['file.available'],urlErr:'',secret:'',segNovo:false,ev:null,evErr:'',sample:'file.available'};}
+closed(){return {ep:null,nw:false,secret:'',ev:null,evErr:''};}
+aoFechar(){window.sg.endereco({id:null});}
+novo(){this.shut({nw:true,name:'',url:'',nev:['file.available'],urlErr:''});}
+abrir(sg){return sg.q('novo')?{nw:true}:sg.q('id')?{ep:sg.q('id')}:null;}
+EV=[['file.available','Arquivo liberado, com IDs, esquema e contagens'],['file.held','Arquivo retido à espera de uma pessoa'],['file.infected','Ameaça barrada'],['dataset.schema_changed','O esquema mudou em uma entrega'],['dataset.late','Uma entrega esperada não chegou'],['job.failed','Um processamento ou uma importação automática falhou']];
+urlBad(u){if(!/^https:\/\//.test(u))return 'Use um endereço https.';if(/^https:\/\/(localhost|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|0\.|\[)/.test(u))return 'Endereço interno recusado. O destino precisa ser público.';if(!/^https:\/\/[a-z0-9.-]+\.[a-z]{2,}(\/|$|:)/i.test(u))return 'Informe um domínio completo.';return '';}
+gera(){const h=()=>Math.random().toString(16).slice(2,8);return 'whsec_DEMO_'+h()+'-ficticio-'+h();}
+marca(l,k){return l.includes(k)?l.filter(x=>x!==k):l.concat(k);}
+reenvia(d,ids){const sg=window.sg,n=ids.length,pend=sg.pendentesDe(d).map(e=>e.id),todos=n>1;
+this.ask({title:todos?'Reenviar os '+n+' pendentes?':'Reenviar este evento?',body:(todos?d.entregas.filter(e=>ids.includes(e.id)).map(e=>e.sobre).join(' e ')+'. ':'')+'Vai o mesmo ID de evento, para '+d.nome+' não processar duas vezes. As tentativas anteriores ficam na lista.',ok:'Reenviar',done:()=>{const r=sg.reenviar(d.id,ids);if(r.ok){const f=pend.length-ids.filter(i=>pend.includes(i)).length;this.say(d.nome+' respondeu 200'+(f?'. Ainda '+(f===1?'falta 1':'faltam '+f):''),r);}return r;}});}
+muda(id,fn,oque,mudou,acao){const sg=window.sg;return sg.mudar((E)=>{sg.exige(3,'Mudar webhook');const d=E.destinos.find(x=>x.id===id);if(!d)sg.nao('Destino não encontrado.');fn(d,E);},{acao:acao||'setting.change',alvo:(sg.destinos().find(x=>x.id===id)||{}).nome+', '+oque,mudou,ref:id});}
+detalhe(d,s,sg){
+const S=sg.situacaoDoDestino(d),pend=sg.pendentesDe(d),ult=pend.map(e=>e.tent[e.tent.length-1]).sort((a,b)=>b[0].localeCompare(a[0]))[0],on=d.sit==='ativo',ev=s.ev||d.eventos,mud=ev.slice().sort().join()!==d.eventos.slice().sort().join(),T=d.teste,G=d.segredo;
+const err=(t)=>t[1]===200?'200 em '+t[2].toLocaleString('pt-BR')+' ms':t[1]+', '+t[3].toLowerCase()+', em '+t[2].toLocaleString('pt-BR')+' ms';
+return {ep:{name:d.nome,url:d.url,st:S.t+'.',ativo:on,parado:!on,pend:pend.length>0,boxC:'note motivo '+(!on?'':S.ok?'ok':'bad'),
+d:!on?'Nenhum evento sai para cá. O que acontecer enquanto isso não é enviado depois.':ult?'Última resposta às '+sg.hora(ult[0])+': '+err(ult)+'. '+(sg.reexecutar().ok?'':sg.TEXTOS.umaPessoa+' '+sg.TEXTOS.saidaEntrega):d.entregas.length?'Todos os eventos foram aceitos.':'Envie um teste para conferir o endereço e a assinatura.',
+reTxt:pend.length===1?'Reenviar o pendente':'Reenviar os '+pend.length+' pendentes',reenvia:()=>this.reenvia(d,pend.map(e=>e.id)),
+testa:()=>{const r=this.muda(d.id,(x)=>{x.teste={hora:sg.AGORA,quem:sg.eu.id,ms:172};},'teste','+ ping: 200','webhook.test');if(r.ok)this.say('Teste aceito',r);else this.say(r.erro);},
+temTeste:!!T,teste:T?'Teste de '+sg.nome(T.quem)+' às '+sg.hora(T.hora)+': 200 em '+T.ms+' ms.'+(pend.length?' O destino voltou a responder; os pendentes ainda precisam ser reenviados.':''):'',
+liga:()=>{const r=this.muda(d.id,(x)=>{x.sit='ativo';},'destino','- situação: desativado\n+ situação: ativo');this.say(r.ok?d.nome+' ativado':r.erro,r);},
+desliga:()=>this.ask({title:'Desativar '+d.nome+'?',body:'Eventos novos deixam de sair para este destino.'+(pend.length?' Os '+pend.length+' pendentes continuam guardados e voltam a aparecer se você ativar de novo.':''),danger:true,ok:'Desativar',done:()=>{const r=this.muda(d.id,(x)=>{x.sit='inativo';},'destino','- situação: ativo\n+ situação: desativado');if(r.ok)this.say(d.nome+' desativado',r);return r;}}),
+semEnt:!d.entregas.length,mudouEv:mud,temErroEv:!!s.evErr,erroEv:s.evErr,desfazEv:()=>this.setState({ev:null,evErr:''}),
+salvaEv:()=>{if(!ev.length){this.setState({evErr:'Marque pelo menos um evento, ou desative o destino.'});return;}const r=this.muda(d.id,(x)=>{x.eventos=ev;},'eventos','- eventos: '+d.eventos.join(', ')+'\n+ eventos: '+ev.join(', '));if(r.ok)this.say('Eventos salvos',r,{ev:null,evErr:''});else this.setState({evErr:r.erro});},
+segredo:G?'Trocado por '+sg.nome(G.quem)+' às '+sg.hora(G.em)+'. O anterior vale até 25/12, 14:06.':'Assina o corpo junto com o horário. É mostrado uma vez, ao criar ou trocar.',
+gira:()=>this.ask({title:'Trocar o segredo?',body:'O novo é mostrado uma vez. O atual continua válido por 24 h, para você trocar sem perder eventos.',mfa:true,ok:'Trocar',done:()=>{const r=this.muda(d.id,(x)=>{x.segredo={em:sg.AGORA,quem:sg.eu.id};},'segredo de assinatura','- segredo anterior: vale até 25/12 14:06\n+ segredo novo');if(r.ok)setTimeout(()=>this.setState({secret:this.gera(),segNovo:false}),0);return r;}})},
+events:this.EV.map(v=>({label:v[0],hint:v[1],on:ev.includes(v[0]),pick:()=>this.setState({ev:this.marca(ev,v[0]),evErr:''})})),
+deliv:d.entregas.slice().sort((a,b)=>b.tent[b.tent.length-1][0].localeCompare(a.tent[a.tent.length-1][0])).map(e=>{const n=e.tent.length,ok=e.tent[n-1][1]===200,m=/^(\S+) v(\d+)$/.exec(e.sobre),v=m&&sg.versao(m[1],m[2]),arq=!m&&sg.arquivos().find(a=>a.nome===e.sobre),href=v?sg.url('Dataset',{c:m[1],v:m[2]}):arq?sg.url('Arquivo',{id:arq.id}):'';
+return {id:e.id,tipo:e.tipo,sobre:e.sobre,href,temHref:!!href,semHref:!href,st:ok?'Entregue':'Pendente',c:'chip '+(ok?'ok':'bad'),copia:()=>this.copy(e.id,'ID do evento'),pode:on,reTxt:ok?'Enviar de novo':'Reenviar',reenvia:()=>this.reenvia(d,[e.id]),
+tents:e.tent.map((t,i)=>({n:(i+1)+'ª',h:sg.hora(t[0]),e:err(t),s:t[1]===200?'Aceito':'Falhou',c:'chip '+(t[1]===200?'ok':'bad')})).reverse()};})};}
+view(s,sg){
+const D=sg.destinos(),ruins=D.filter(d=>!sg.situacaoDoDestino(d).ok),E=D.find(d=>d.id===s.ep),n=ruins.reduce((a,d)=>a+sg.pendentesDe(d).length,0),ativos=D.filter(d=>d.sit==='ativo');
+const P={'file.available':{event:'file.available',id:'evt_01JD8',file_id:'fil_2f8a91',dataset:'vendas_filiais',version:48,schema_version:'s4',rows_valid:214574,rows_quarantined:312,inspection_status:'inspected'},'file.held':{event:'file.held',id:'evt_01JB4',file_id:'fil_25c07d',dataset:'clientes_crm',reason_code:'contract.hold'},'job.failed':{event:'job.failed',id:'evt_01JG2',job_id:'job_7726',file_id:'fil_28b46f',stage:'contract_check',reason_code:'job.out_of_memory',attempts:3},'dataset.schema_changed':{event:'dataset.schema_changed',id:'evt_01JD5',dataset:'vendas_filiais',from:'s3',to:'s4',compatible:false}};
+const pay=JSON.stringify(P[s.sample],null,2);
+return Object.assign({semNada:!D.length,novo:()=>this.novo(),
+headline:ruins.length===1?ruins[0].nome+' não está aceitando.':ruins.length?ruins.length+' destinos não estão aceitando.':ativos.length?'Nenhuma entrega pendente.':'Nenhum destino ativo.',
+temSub:true,sub:ruins.length?(n===1?'1 evento pendente.':n+' eventos pendentes.')+' Nada se perde: reenvie quando o destino voltar.':ativos.length+(ativos.length===1?' destino ativo':' destinos ativos')+' de '+D.length+'.',
+eps:D.map(d=>{const S=sg.situacaoDoDestino(d),pend=sg.pendentesDe(d),t=[];d.entregas.forEach(e=>e.tent.forEach(x=>t.push([x,e])));t.sort((a,b)=>a[0][0].localeCompare(b[0][0]));const l=t.slice(-14),f=l.filter(x=>x[0][1]!==200).length;
+return {name:d.nome,url:d.url,st:S.t,c:'chip '+(d.sit!=='ativo'||!d.entregas.length?'dim':S.ok?'ok':'bad'),pend:pend.length>0,reTxt:pend.length===1?'Reenviar o pendente':'Reenviar os '+pend.length+' pendentes',reenvia:()=>this.reenvia(d,pend.map(e=>e.id)),abAria:'Abrir '+d.nome,aria:l.length?l.length+' tentativas, a mais recente à direita: '+(l.length-f)+' aceitas, '+f+' com falha':'Nenhuma tentativa ainda',
+open:()=>{this.shut({ep:d.id});sg.endereco({id:d.id});},pulses:l.map((x,i)=>({c:'pl'+(x[0][1]!==200?' mau':i===l.length-1?' novo':''),t:sg.hora(x[0][0])+', '+x[1].sobre+': '+x[0][1]}))};}),
+samples:this.segs('sample',Object.keys(P).map(k=>[k,k])),payload:pay,copyPayload:()=>this.copy(pay,'Exemplo'),
+isNew:s.nw,nName:s.name,nUrl:s.url,setName:(e)=>this.setState({name:e.target.value,urlErr:''}),setUrl:(e)=>this.setState({url:e.target.value,urlErr:''}),urlErr:s.urlErr,temUrlErr:!!s.urlErr,
+nEvs:this.EV.map(v=>({label:v[0],hint:v[1],on:s.nev.includes(v[0]),pick:()=>this.setState({nev:this.marca(s.nev,v[0]),urlErr:''})})),
+create:()=>{const u=s.url.trim(),b=!s.name.trim()?'Dê um nome ao webhook.':this.urlBad(u)||(D.some(d=>d.url===u)?'Já existe um webhook com este endereço.':!s.nev.length?'Marque pelo menos um evento.':'');if(b){this.setState({urlErr:b});return;}const r=sg.criarDestino({nome:s.name,url:u,eventos:s.nev});if(!r.ok){this.setState({urlErr:r.erro});return;}this.shut({ep:r.id,secret:this.gera(),segNovo:true});sg.endereco({id:r.id,novo:null});this.say('Webhook criado',r);},
+hasSecret:!!s.secret,segredo:s.secret,segTxt:s.segNovo?'Ele não aparece de novo. Se perder, troque por outro.':'Ele não aparece de novo. O anterior vale por mais 24 h.',copySecret:()=>this.copy(s.secret,'Segredo'),ackSecret:()=>this.setState({secret:''}),
+hasEp:!!E,ep:{},events:[],deliv:[]},E?this.detalhe(E,s,sg):{});}
+}
+</script>
+</body>
+</html>

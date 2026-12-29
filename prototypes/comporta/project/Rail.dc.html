@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Menu principal</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.rl{width:92px;min-height:100vh;height:100%;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 0;background:#03100F;border-right:1px solid rgba(143,179,174,.14);font-family:'IBM Plex Sans',system-ui,sans-serif}
+.ri{width:76px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:9px 0;border:0;border-radius:14px;background:none;text-decoration:none;color:#A9C9C4;font:14px 'IBM Plex Sans',system-ui,sans-serif;cursor:pointer;transition:background .15s}
+.ri:hover{background:rgba(200,245,96,.12);color:#E6F2EE}
+.ri[aria-current=page]{background:rgba(200,245,96,.14);color:#C8F560}
+.ri:focus-visible,.sheet a:focus-visible,.sheet button:focus-visible{outline:2px solid #C8F560;outline-offset:2px}
+.ri{position:relative}
+.ri .n{position:absolute;top:4px;right:12px;min-width:20px;box-sizing:border-box;padding:0 6px;border-radius:99px;background:#FFC266;color:#041316;font:600 13px/20px 'IBM Plex Mono',monospace;text-align:center}
+.rl .more{display:none}
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(2,10,12,.66);display:flex;align-items:flex-end;font-family:'IBM Plex Sans',system-ui,sans-serif}
+.sheet>div{width:100%;background:#0E282E;border-radius:22px 22px 0 0;padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.sheet a,.sheet button{min-height:52px;display:flex;align-items:center;justify-content:center;border-radius:14px;border:1px solid rgba(143,179,174,.28);background:none;color:#E6F2EE;text-decoration:none;font:600 15px 'IBM Plex Sans',system-ui,sans-serif}
+@media (max-width:640px){
+.rl{position:fixed;left:0;right:0;bottom:0;width:100%;height:auto;min-height:0;flex-direction:row;justify-content:space-around;gap:0;padding:6px 2px;border-right:0;border-top:1px solid rgba(143,179,174,.24);z-index:18}
+.rl .logo,.rl .desk{display:none}
+.rl .more{display:flex}
+.ri{width:auto;flex:1;min-width:0}
+.ri .n{right:calc(50% - 26px)}
+}
+</style>
+</helmet>
+<sc-if value="{{semBase}}" hint-placeholder-val="{{false}}"><dc-import name="Base" so="1" hint-size="0px,0px"></dc-import></sc-if>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div style="display:contents">
+  <nav class="rl" aria-label="Principal">
+    <a class="logo" href="Palco.dc.html" aria-label="streamgate, ir ao Início" style="margin-bottom:16px">
+      <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="13" fill="#C8F560"/><path d="M20 9L11 13v18l9 4z" fill="#041316"/><path d="M24 9l9 4v18l-9 4z" fill="#041316"/><path d="M5 22h12" stroke="#041316" stroke-width="3" stroke-linecap="round"/><path d="M27 22h12" stroke="#041316" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 5"/></svg>
+    </a>
+    <sc-for list="{{items}}" as="n" hint-placeholder-count="8">
+      <a class="{{n.cls}}" href="{{n.href}}" aria-current="{{n.cur}}" aria-label="{{n.aria}}">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.d}}"></path></svg>
+        <span>{{n.label}}</span>
+        <sc-if value="{{n.tem}}" hint-placeholder-val="{{false}}"><span class="n" aria-hidden="true">{{n.n}}</span></sc-if>
+      </a>
+    </sc-for>
+    <button class="ri more" onClick="{{toggle}}" aria-expanded="{{open}}" aria-current="{{moreCur}}">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>
+      <span>Mais</span>
+    </button>
+  </nav>
+  <sc-if value="{{open}}" hint-placeholder-val="{{false}}">
+    <div class="sheet">
+      <div role="dialog" aria-modal="true" aria-label="Mais áreas">
+        <sc-for list="{{rest}}" as="n" hint-placeholder-count="4"><a href="{{n.href}}">{{n.label}}</a></sc-for>
+        <button onClick="{{toggle}}" style="grid-column:1/-1">Fechar</button>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"active":{"editor":"enum","options":["palco","retidos","ingestao","datasets","analytics","operacoes","integracoes","acesso"],"default":"palco"},"$preview":{"width":92,"height":900}}'>
+class Component extends DCLogic {
+state={open:false};
+// dentro de outra peça a base já existe: importar de novo escreveria “circular import” na tela de acesso negado
+semBase=typeof window!=='undefined'&&!window.sg;
+componentDidMount(){this.k=(e)=>{if(e.key==='Escape'&&this.state.open)this.setState({open:false});};document.addEventListener('keydown',this.k);}
+componentWillUnmount(){document.removeEventListener('keydown',this.k);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {semBase:this.semBase};}sg.usar(this);return {...this.peca(sg),pronto:true,semBase:this.semBase};}
+peca(sg){
+// Nomes, ordem e permissão vêm de sg.AREAS e sg.TELAS (peça Base).
+const D={inicio:'M3 12h6M15 12h6M9 5v14M15 5v14',retidos:'M12 3l8 4v5c0 5-4 8-8 9-4-1-8-4-8-9V7z',arquivos:'M12 4v11M7 10l5 5 5-5M4 20h16',conjuntos:'M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0zM4 12c0 4 16 4 16 0',analises:'M4 20V10M10 20V4M16 20v-7M21 20H3',operacao:'M4 6h10l6 6-6 6H4',integrar:'M9 7V3M15 7V3M6 7h12v4a6 6 0 01-12 0zM12 17v4',gestao:'M8 11V8a4 4 0 018 0v3M5 11h14v10H5z'};
+const V={palco:'inicio',ingestao:'arquivos',datasets:'conjuntos',analytics:'analises',operacoes:'operacao',integracoes:'integrar',acesso:'gestao'};
+const T=sg.TELAS[sg.tela],a=T?T.area:(V[this.props.active]||this.props.active||'inicio');
+const nr=sg.retidos().length;
+const items=sg.AREAS.map(x=>[x[0],x[1],x[2].find(t=>sg.pode(t))]).filter(x=>x[2]).map((x,i)=>{const n=x[0]==='retidos'?nr:0;return {id:x[0],label:x[1],href:sg.url(x[2]),d:D[x[0]],cur:a===x[0]?'page':'false',cls:'ri'+(i>3?' desk':''),n,tem:n>0,aria:x[1]+(n?', '+n+(n===1?' arquivo parado':' arquivos parados'):'')};});
+return {items,rest:items.slice(4),open:this.state.open,toggle:()=>this.setState({open:!this.state.open}),moreCur:items.slice(4).some(x=>x.id===a)?'page':'false'};
+}
+}
+</script>
+</body>
+</html>

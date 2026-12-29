@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Análises · streamgate</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+button{font:inherit;cursor:pointer;color:inherit}input,textarea,select{font:inherit}
+a{color:#C8F560}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:2px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.sg{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.railw{flex:none}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{flex:1;display:flex;flex-direction:column;gap:18px;padding:16px clamp(12px,3vw,40px) 96px;background:radial-gradient(1000px 560px at 78% 0%,#0F3A40 0%,#08232A 40%,#041316 80%)}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;animation:rise .45s both}
+.head h1{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(23px,2.2vw,31px);line-height:1.15;letter-spacing:-.025em;min-width:0}
+.h1row{display:flex;gap:10px;align-items:center}
+.why{flex:none;width:32px;height:32px;border-radius:99px;border:1px solid rgba(143,179,174,.4);background:transparent;color:#CFE3DE;font-weight:600}
+.head .whybox{margin-top:8px;padding:10px 14px;border-radius:12px;background:#0E282E;border:1px solid rgba(143,179,174,.28);color:#CFE3DE;font-size:14px}
+.head p{margin:0;color:#9FC0BB;font-size:16px;max-width:760px}
+h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;letter-spacing:-.015em;line-height:1.15}
+h3{margin:0;font-size:15px}
+.disp{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px;overflow-wrap:anywhere}
+.muted{color:#9FC0BB}
+.paper,.drawer,.modal{color:#0C1F22}
+.paper{background:#F6F9F7;border-radius:18px;padding:18px;box-shadow:0 24px 50px rgba(0,0,0,.35);min-width:0}
+.paper .muted,.drawer .muted,.modal .muted{color:#4A6366}
+.paper a,.drawer a,.modal a{color:#0B5563;font-weight:600}
+.stage{position:relative;min-width:0;border-radius:22px;padding:20px;background:linear-gradient(180deg,#0C2C32,#061A1E);border:1px solid rgba(143,179,174,.18);box-shadow:inset 0 1px 0 rgba(230,242,238,.07),0 30px 60px rgba(0,0,0,.35)}
+.gate{background:#C8F560;border-radius:9px;box-shadow:0 0 30px 7px rgba(200,245,96,.32),0 0 100px 30px rgba(200,245,96,.1);animation:breathe 4s ease-in-out infinite}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;padding:0 18px;border:1px solid rgba(143,179,174,.35);background:transparent;font-weight:600;text-decoration:none;box-sizing:border-box;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+a.btn{color:inherit}
+.btn.lime{background:#C8F560;border-color:#C8F560;color:#041316}
+.btn.ink{background:#041316;border-color:#041316;color:#fff}
+.btn.danger{background:#8A1F12;border-color:#8A1F12;color:#fff}
+.btn.off{background:transparent;color:#7A9094;border-style:dashed;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.paper .btn:not(.lime):not(.ink):not(.danger),.drawer .btn:not(.lime):not(.ink):not(.danger),.modal .btn:not(.lime):not(.ink):not(.danger){border-color:#B7C8C3}
+.link{background:none;border:0;padding:6px 0;font-weight:600;color:#C8F560;text-decoration:underline;text-underline-offset:3px}
+.paper .link,.drawer .link,.modal .link{color:#0B5563}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.ok{background:#DDF4E6;color:#0E5B37}.chip.warn{background:#FFEBCB;color:#6B4200}.chip.bad{background:#FFE1DC;color:#8A1F12}.chip.info{background:#E3ECFF;color:#173B8C}.chip.dim{background:#E2EAE7;color:#2F4C4F}
+.seg{min-height:36px;border-radius:99px;padding:0 14px;border:1px solid rgba(143,179,174,.3);background:transparent;white-space:nowrap}
+.seg.on{background:#C8F560;border-color:#C8F560;color:#041316;font-weight:600}
+.paper .seg,.drawer .seg,.modal .seg{border-color:#CBD8D4}
+.paper .seg.on,.drawer .seg.on,.modal .seg.on{background:#041316;border-color:#041316;color:#fff}
+.tw{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E2EAE7;vertical-align:middle}
+th{font-size:14px;font-weight:600;color:#4A6366;white-space:nowrap}
+tbody tr:hover{background:#EDF3F0}
+.cell{background:none;border:0;padding:6px 0;text-align:left;font-weight:600;color:#0B5563;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.cell:hover{text-decoration:underline}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:600;min-width:0}
+.field input,.field select,.field textarea,.inp{min-height:44px;border:1px solid #B7C8C3;border-radius:10px;padding:0 12px;background:#fff;color:#0C1F22;font-weight:400;box-sizing:border-box;min-width:0}
+.field textarea{padding:12px;line-height:1.6}
+.sinp{min-height:40px;border:1px solid rgba(143,179,174,.3);background:rgba(230,242,238,.07);color:#E6F2EE;border-radius:99px;padding:0 16px;min-width:0;box-sizing:border-box}
+.sinp::placeholder{color:#8FB3AE}
+.code{margin:0;background:#071A1E;color:#DCEBE7;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;word-break:break-word}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7}
+.note.warn{background:#FFEBCB;color:#6B4200}.note.bad{background:#FFE1DC;color:#8A1F12}.note.info{background:#E3ECFF;color:#173B8C}.note.ok{background:#DDF4E6;color:#0E5B37}
+.ck{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:12px}
+.ck i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #5C777A;box-sizing:border-box;margin-top:1px}
+.ck[aria-checked=true]{border-color:#041316}
+.ck[aria-checked=true] i{background:#041316;border-color:#041316;box-shadow:inset 0 0 0 3px #C8F560}
+.kv{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 14px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;min-width:0;word-break:break-word}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(2,10,12,.66);display:flex}
+.scrim.end{justify-content:flex-end}
+.scrim.mid{align-items:center;justify-content:center;padding:16px}
+.scrim.top{z-index:24}
+.drawer{width:min(580px,100%);height:100%;overflow:auto;background:#F6F9F7;padding:22px clamp(16px,3vw,28px) 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;box-shadow:-30px 0 60px rgba(0,0,0,.4);animation:slide .24s both}
+.modal{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#F6F9F7;border-radius:24px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;box-shadow:0 40px 90px rgba(0,0,0,.6);animation:rise .2s both}
+.drawer>*,.modal>*{flex-shrink:0}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;font-size:18px;line-height:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.statesbox{width:250px;overflow:auto;background:#0E282E;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:2px;z-index:46}
+.statesbox button{text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px}
+.statesbox button[aria-pressed=true]{background:rgba(200,245,96,.14);color:#C8F560;font-weight:600}
+.blank{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:56px 20px}
+.blank p{margin:0;max-width:520px;color:#9FC0BB;font-size:16px}
+.sk{height:18px;border-radius:9px;background:linear-gradient(90deg,#0E282E 0%,#1B4249 50%,#0E282E 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes drift{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.toast{bottom:80px}
+
+.sg{flex-direction:column}
+.hide-s{display:none!important}
+.paper{padding:14px}.stage{padding:14px}
+}
+/* grupo 3: alvos, título e apoio */
+.btn{min-height:44px}.btn.sm{min-height:40px}.seg{min-height:40px}.link{min-height:40px}
+.x{width:44px;height:44px}
+.head .tit{flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.head h1{overflow-wrap:anywhere}
+.fim{justify-content:flex-end}
+.modal p,.drawer p{margin:0;line-height:1.55}
+.ruim{color:#8A1F12;font-weight:600}
+.toast.ruim{background:#FFE1DC;color:#8A1F12}
+.fixo{position:sticky;top:-22px;margin:-22px 0 0;padding:16px 0 10px;background:#F6F9F7;z-index:2}
+.dica{display:inline-flex;align-items:center;gap:8px}
+textarea{resize:vertical}
+.field input,.field textarea,.inp{border-color:#6F8A85}
+@media (max-width:640px){.btn.sm,.seg,.link,.cell{min-height:44px}.head .row .btn{flex:1 1 auto}.modal .fim .btn{flex:1 1 auto}}
+
+/* no celular, a barra do protótipo fica embaixo: o fim da gaveta sobe */
+@media (max-width:640px){.drawer{padding-bottom:120px}.scrim.mid{align-items:flex-start;padding-top:24px}.modal{max-height:calc(100vh - 130px);padding:18px}}
+.fluxo{position:relative;height:290px}
+.sankey{position:absolute;inset:0;width:100%;height:100%;display:block}
+.flabel{position:absolute;text-align:left;background:rgba(4,19,22,.86);border:1px solid rgba(143,179,174,.3);border-radius:12px;padding:5px 12px;line-height:1.2;transform:translateY(-50%);min-width:44px;min-height:44px}
+.flabel:hover{border-color:#C8F560}
+.flabel b{display:block;font:700 20px 'Bricolage Grotesque',sans-serif}
+.dias{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(3px,.8vw,10px);align-items:end;height:262px}
+.dia{background:none;border:0;padding:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:100%;gap:3px;min-width:0;border-radius:8px}
+.dia:hover{background:#E8F0EC}
+.dia .b{border-radius:5px 5px 2px 2px;background:#2F7F79}.dia:hover .b{background:#0B5563}
+.dia .p{height:7px;width:min(100%,26px);align-self:center;border-radius:2px}
+.dia span{font:14px 'IBM Plex Mono',monospace;color:#4A6366;white-space:nowrap;text-align:center;overflow:visible}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;color:#4A6366}.leg span{display:inline-flex;gap:8px;align-items:center}.leg i{width:12px;height:12px;border-radius:3px}
+.hbar{display:grid;grid-template-columns:minmax(120px,230px) minmax(0,1fr) auto;gap:12px;align-items:center;background:none;border:0;padding:4px 6px;margin:0 -6px;text-align:left;width:calc(100% + 12px);min-height:44px;border-radius:8px;box-sizing:border-box}
+button.hbar:hover{background:#E8F0EC}
+.hbar i{display:block;height:12px;border-radius:4px}
+.mots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:0 40px}
+.agora{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.tile{text-align:left;display:flex;align-items:center;gap:14px;background:rgba(230,242,238,.05);border:1px solid rgba(143,179,174,.22);border-radius:14px;padding:12px 16px;min-height:64px;transition:background .15s}
+/* o estado de cada fila é um portão: aberto passa, fechado segura */
+.tile .pt{flex:none;display:flex;flex-direction:column;justify-content:space-between;width:8px;height:40px}.tile .pt i{display:block;height:11px;border-radius:5px;background:var(--c,#C8F560)}
+.tile.fechada .pt i{height:20px}.tile.fechada .pt{filter:drop-shadow(0 0 7px var(--c))}
+.tile:hover{background:rgba(200,245,96,.1)}.tile b{font-size:34px}
+.lat{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px}
+.lat .eixo{display:flex;flex-direction:column;justify-content:space-between;color:#4A6366;font:14px 'IBM Plex Mono',monospace;text-align:right;height:150px}
+.lat .xs{display:flex;justify-content:space-between;color:#4A6366;font:14px 'IBM Plex Mono',monospace}
+.num{font-size:40px}
+@media (max-width:640px){.fluxo{height:360px}.flabel{padding:4px 8px}.flabel b{font-size:16px}.flabel .muted{font-size:13px}.hbar{grid-template-columns:124px minmax(0,1fr) auto}.agora{grid-template-columns:1fr 1fr}.tile{flex-direction:column;align-items:flex-start;gap:4px}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Analytics" hint-size="0px,0px"></dc-import>
+<dc-import name="UsarDado" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="sg">
+  <div class="railw"><dc-import name="Rail" active="analytics" hint-size="92px,100%"></dc-import></div>
+  <div class="col">
+    <dc-import name="Topo" hint-size="100%,74px"></dc-import>
+    <main class="main">
+      
+      <header class="head">
+        <div class="tit"><h1>{{headline}}</h1><p>{{sub}}</p></div>
+        <div class="row">
+          <sc-for list="{{actions}}" as="a" hint-placeholder-count="2"><button class="{{a.c}}" onClick="{{a.on}}">{{a.label}}</button></sc-for>
+          <button class="btn" onClick="{{openApi}}">{ } Pela API</button>
+        </div>
+      </header>
+      <sc-if value="{{isLive}}" hint-placeholder-val="{{true}}">
+<div class="between">
+  <div class="row" role="group" aria-label="Período"><sc-for list="{{periods}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+  <div class="row" role="group" aria-label="Canal"><sc-for list="{{channels}}" as="t" hint-placeholder-count="6"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+</div>
+<sc-if value="{{tarde}}" hint-placeholder-val="{{false}}"><div class="note warn" role="status"><b>Análise 14 min atrasada.</b> O que chegou depois das 13:52 ainda não entrou na conta.</div></sc-if>
+<section class="stage" aria-label="Do canal ao veredito">
+  <div class="fluxo">
+    <svg class="sankey" viewBox="0 0 1000 380" preserveAspectRatio="none" role="img" aria-label="{{sankeyAria}}">
+      <sc-for list="{{ribbons}}" as="r" hint-placeholder-count="9"><path d="{{r.d}}" fill="none" stroke="{{r.col}}" stroke-width="{{r.w}}" opacity="{{r.o}}"></path></sc-for>
+      <rect x="494" y="6" width="12" height="368" rx="6" fill="#C8F560"></rect>
+    </svg>
+    <sc-for list="{{inLabels}}" as="l" hint-placeholder-count="5"><button class="flabel" style="{{l.s}}" onClick="{{l.open}}" aria-pressed="{{l.on}}"><b>{{l.n}}</b><span class="muted">{{l.t}}</span></button></sc-for>
+    <sc-for list="{{outLabels}}" as="l" hint-placeholder-count="4"><button class="flabel" style="{{l.s}}" onClick="{{l.open}}"><b>{{l.n}}</b><span class="muted">{{l.t}}</span></button></sc-for>
+  </div>
+</section>
+
+<div class="two">
+  <section class="paper stack" aria-label="{{volT}}">
+    <div class="between"><h2>{{volT}}</h2><button class="link" onClick="{{toggleTable}}" aria-pressed="{{asTable}}">{{tableLabel}}</button></div>
+    <sc-if value="{{chartOn}}" hint-placeholder-val="{{true}}">
+      <div class="dias"><sc-for list="{{days}}" as="d" hint-placeholder-count="7"><button class="dia" onClick="{{d.open}}" aria-label="{{d.aria}}" title="{{d.aria}}"><sc-for list="{{d.marcas}}" as="m" hint-placeholder-count="1"><i class="p" style="{{m}}"></i></sc-for><i class="b" style="{{d.s}}"></i><span>{{d.l}}</span></button></sc-for></div>
+      <div class="leg"><span><i style="background:#2F7F79"></i>volume</span><span><i style="background:#D9902A"></i>um retido</span><span><i style="background:#8A1F12"></i>um infectado</span><span><i style="background:#5C777A"></i>um sem conferência</span></div>
+    </sc-if>
+    <sc-if value="{{asTable}}" hint-placeholder-val="{{false}}">
+      <div class="tw" style="max-height:330px;overflow:auto"><table><thead><tr><th>{{colT}}</th><th>Entraram</th><th>Passaram</th><th>Retidos</th><th>Infectados</th><th>Sem conferência</th></tr></thead><tbody><sc-for list="{{days}}" as="d" hint-placeholder-count="7"><tr><td class="mono">{{d.ll}}</td><td class="mono">{{d.t}}</td><td class="mono">{{d.ok}}</td><td class="mono">{{d.h}}</td><td class="mono">{{d.i}}</td><td class="mono">{{d.f}}</td></tr></sc-for></tbody></table></div>
+    </sc-if>
+  </section>
+  <section class="paper stack" aria-label="Tempo até o veredito">
+    <h2>Tempo até o veredito</h2>
+    <div class="row" style="gap:28px"><div><span class="disp num" style="color:#0B5563">{{p50}}</span><div class="muted">metade sai em até</div></div><div><span class="disp num" style="color:#8A5A00">{{p95}}</span><div class="muted">95 em cada 100 saem em até</div></div></div>
+    <div class="lat"><div class="eixo"><span>60 s</span><span>30 s</span><span>0</span></div>
+      <svg width="100%" height="150" viewBox="0 0 400 150" preserveAspectRatio="none" role="img" aria-label="{{latAria}}"><path d="M0 1H400M0 75H400M0 149H400" stroke="#D5E0DC" vector-effect="non-scaling-stroke"></path><path d="{{lat95}}" fill="none" stroke="#B7791F" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path><path d="{{lat50}}" fill="none" stroke="#2F7F79" stroke-width="3" vector-effect="non-scaling-stroke" stroke-linejoin="round"></path></svg>
+      <span></span><div class="xs"><span>{{lat0}}</span><span>{{lat1}}</span></div></div>
+    <span class="muted">{{latNota}}</span>
+  </section>
+</div>
+<section class="stage stack" aria-label="Agora">
+  <h2>Agora, em todos os canais</h2>
+  <div class="agora"><sc-for list="{{queue}}" as="t" hint-placeholder-count="4"><button class="{{t.c}}" onClick="{{t.open}}" style="{{t.s}}"><span class="pt" aria-hidden="true"><i></i><i></i></span><b class="disp">{{t.n}}</b><span>{{t.name}}</span></button></sc-for></div>
+</section>
+<section class="paper stack" aria-label="Por que pararam">
+  <h2>Por que pararam</h2>
+  <div class="mots"><sc-for list="{{motivos}}" as="t" hint-placeholder-count="4"><button class="hbar" onClick="{{t.open}}"><span>{{t.name}}</span><span><i style="{{t.s}}"></i></span><b class="mono">{{t.n}}</b></button></sc-for></div>
+  <sc-if value="{{semMotivos}}" hint-placeholder-val="{{false}}"><p class="muted" style="margin:0">Nada parou neste recorte.</p></sc-if>
+</section>
+      </sc-if>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+        <section class="stage stack" aria-busy="true" aria-label="Carregando">
+          <div class="sk" style="width:36%"></div><div class="sk" style="width:92%;height:54px"></div><div class="sk" style="width:80%;height:54px"></div><div class="sk" style="width:88%;height:54px"></div>
+          <span role="status" class="muted">{{loadingText}}</span>
+        </section>
+      </sc-if>
+      <sc-if value="{{isBlank}}" hint-placeholder-val="{{false}}">
+        <section class="stage blank">
+          <svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h40M76 32h40" stroke="#5E8A85" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/><rect x="55" y="4" width="10" height="56" rx="5" fill="{{blank.color}}"/><path d="M48 6h24M48 58h24" stroke="#E6F2EE" stroke-width="6" stroke-linecap="round"/></svg>
+          <h2>{{blank.title}}</h2>
+          <p>{{blank.text}}</p>
+          <button class="btn lime" onClick="{{blank.on}}">{{blank.label}}</button>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+<sc-if value="{{hasList}}" hint-placeholder-val="{{false}}">
+  <div class="scrim end">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="{{list.title}}">
+      <div class="between fixo"><h2>{{list.title}}</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+      <span class="muted">{{list.scope}}</span>
+      <sc-if value="{{list.tem}}" hint-placeholder-val="{{true}}"><div class="tw"><table><thead><tr><th>Arquivo</th><th>Situação</th><th>Quando</th></tr></thead><tbody><sc-for list="{{list.rows}}" as="r" hint-placeholder-count="5"><tr><td><a class="mono" href="{{r.href}}">{{r.f}}</a><div class="muted">{{r.c}}</div></td><td>{{r.sit}}</td><td class="mono" style="white-space:nowrap">{{r.t}}</td></tr></sc-for></tbody></table></div></sc-if>
+      <div class="note">{{list.more}}</div>
+      <div class="row"><button class="btn ink" onClick="{{list.ir}}">{{list.irL}}</button></div>
+    </aside>
+  </div>
+</sc-if>
+<sc-if value="{{hasExp}}" hint-placeholder-val="{{false}}">
+  <div class="scrim mid">
+    <div class="modal" role="dialog" aria-modal="true" aria-label="Exportar">
+      <div class="between"><h2>Exportar os números</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+      <p>{{expScope}}</p>
+      <div class="row" role="group" aria-label="Formato"><sc-for list="{{fmts}}" as="t" hint-placeholder-count="2"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+      <pre class="code" style="max-height:170px;overflow:auto">{{expAmostra}}</pre>
+      <span class="muted">Sem nome de arquivo nem de pessoa. A exportação fica na trilha.</span>
+      <div class="row fim"><button class="btn" onClick="{{closeAll}}">Voltar</button><button class="btn ink" onClick="{{doExport}}">{{expLabel}}</button></div>
+    </div>
+  </div>
+</sc-if>
+  <sc-if value="{{hasApi}}" hint-placeholder-val="{{false}}">
+    <div class="scrim end">
+      <aside class="drawer" role="dialog" aria-modal="true" aria-label="Por código">
+        <div class="between fixo"><h2>Por código</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+        <div class="row"><sc-for list="{{apiTabs}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+        <pre class="code">{{apiCode}}</pre>
+        <div class="row"><button class="btn ink" onClick="{{copyApi}}">Copiar trecho</button><a href="Desenvolvedor.dc.html">Instalar e entrar</a></div>
+      </aside>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasConfirm}}" hint-placeholder-val="{{false}}">
+    <div class="scrim mid top">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-label="{{cf.title}}">
+        <h2>{{cf.title}}</h2>
+        <p>{{cf.body}}</p>
+        <sc-if value="{{temCod}}" hint-placeholder-val="{{false}}"><pre class="code">{{cf.code}}</pre></sc-if>
+        <sc-if value="{{cfPara}}" hint-placeholder-val="{{false}}"><div class="field" role="group" aria-label="Quem recebe"><span>Quem recebe</span><div class="row"><sc-for list="{{cfQuem}}" as="q" hint-placeholder-count="2"><button class="{{q.c}}" onClick="{{q.pick}}" aria-pressed="{{q.on}}">{{q.label}}</button></sc-for></div></div></sc-if>
+        <sc-if value="{{cf.reason}}" hint-placeholder-val="{{false}}"><label class="field"><span>{{cf.label}}</span><textarea rows="3" value="{{reason}}" onInput="{{setReason}}" onChange="{{setReason}}"></textarea></label></sc-if>
+        <sc-if value="{{cf.mfa}}" hint-placeholder-val="{{false}}"><label class="field">Código do segundo fator<input inputmode="numeric" maxlength="6" value="{{code}}" onInput="{{setCode}}" onChange="{{setCode}}"></label></sc-if>
+        <span role="status" class="{{cfHintC}}">{{cfHint}}</span>
+        <div class="row fim"><button class="btn" onClick="{{cancel}}">Voltar</button><button class="{{cfClass}}" onClick="{{doConfirm}}" aria-disabled="{{cfBlocked}}">{{cf.ok}}</button></div>
+      </div>
+    </div>
+  </sc-if>
+  <div class="proto"><button class="statesbtn" onClick="{{toggleModes}}" aria-expanded="{{hasModes}}">Protótipo: estados</button></div>
+  <sc-if value="{{hasModes}}" hint-placeholder-val="{{false}}">
+    <div class="statesbox" role="group" aria-label="Simular estado">
+      <sc-for list="{{modeBtns}}" as="m" hint-placeholder-count="6"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}">{{m.label}}</button></sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div class="{{toastC}}" role="status">{{toast}}</div></sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+state=Object.assign({mode:'ok',toast:'',toastRuim:false,confirm:null,reason:'',code:'',cfErr:'',quem:[],api:false,apiLang:'Python',modes:false},this.init());
+init(){return {p:'7d',ch:'all',table:false,list:null,exp:false,fmt:'CSV'};}
+closed(){return {list:null,exp:false};}
+CH=[['web','Envio web',3010,'Envio web'],['link','Link de envio',2140,'Link de envio'],['s3','Amazon S3',1620,'Amazon S3'],['drive','Google Drive',930,'Google Drive'],['api','API e CLI',712,'API']];
+// entradas por dia de 1 a 23/12. Hoje sai da visita: 1.249 que passaram (o número do Início) mais o que está na lista
+DIA=[1310,1342,1365,1398,812,770,1335,1352,1371,1340,1402,835,783,1326,1344,1367,1316,1378,861,794,1342,1296,1478];
+HORA=[12,10,9,8,14,22,61,84,118,142,161,188,170,196,54];
+P50=[6,6,5,6,5,5,6,6,6,6,6,5,5,6,6,6,6,6,5,5,6,6,6,6];P95=[40,42,41,43,33,31,40,41,44,42,43,34,32,41,42,43,41,40,34,32,41,42,43,47];
+// o que parou de 1 a 22/12: [dia, canal, tipo, motivo]
+PAROU=[[1,'link','h','Tipo fora das regras'],[1,'drive','h','Tem macro'],[2,'s3','f','Processamento falhou'],[2,'api','h','Fora do contrato'],[3,'link','i','Macro maliciosa'],[4,'link','h','Tem macro'],[4,'web','f','ZIP com senha'],[7,'api','h','Fora do contrato'],[7,'link','h','Tipo fora das regras'],[8,'link','i','Programa disfarçado'],[9,'drive','h','Tem macro'],[9,'s3','h','Tipo fora das regras'],[10,'api','h','Grande demais para conferir'],[11,'web','f','ZIP com senha'],[14,'link','h','Tipo fora das regras'],[14,'s3','f','Processamento falhou'],[15,'link','i','Macro maliciosa'],[16,'api','h','Fora do contrato'],[17,'drive','h','Tem macro'],[18,'link','h','Tipo fora das regras'],[18,'api','h','Fora do contrato'],[18,'link','i','Phishing em PDF'],[19,'web','f','ZIP com senha'],[21,'drive','h','Tem macro'],[21,'link','i','Macro maliciosa'],[21,'s3','h','Tipo fora das regras'],[22,'api','h','Fora do contrato'],[22,'link','h','Tem macro'],[22,'s3','f','Processamento falhou']];
+abrir(sg){const o={};if(['hoje','7d','mes'].includes(sg.q('periodo')))o.p=sg.q('periodo');if(this.CH.some(c=>c[0]===sg.q('canal')))o.ch=sg.q('canal');return o;}
+guarda(o){const s=Object.assign({},this.state,o);this.setState(o);window.sg.endereco({periodo:s.p==='7d'?null:s.p,canal:s.ch==='all'?null:s.ch});}
+canal(a){const c=a.canal==='CLI'?this.CH[4]:this.CH.find(x=>x[3]===a.canal);return c?c[0]:'web';}
+// como o arquivo entra na conta: parou conta como parou depois de recusado ou apagado; liberado conta como passou (regra de Arquivos)
+tipo(a){if(a.sit==='infectado')return 'i';if(a.sit==='naover'||a.sit==='falhou')return 'f';if(a.sit==='retido'||(a.decisao&&!(a.decisao.tipo==='liberado'&&a.sit==='disponivel')))return 'h';if(a.sit==='verificando'||a.sit==='conferindo')return 'e';return 'o';}
+motivo(a){const t=this.tipo(a),n=a.nome.toLowerCase();if(t==='i')return /\.(exe|js|bat)$/.test(n)?'Programa disfarçado':/\.pdf$/.test(n)?'Phishing em PDF':'Macro maliciosa';if(t==='f')return a.sit==='naover'?(/\.zip$/.test(n)?'ZIP com senha':'Não foi possível verificar'):'Processamento falhou';return {tipo:'Tipo fora das regras',macro:'Tem macro',contrato:'Fora do contrato',grande:'Grande demais para conferir'}[a.caso]||(/\.(xlsm|docm)$/.test(n)?'Tem macro':/\.(zip|dwg)$/.test(n)?'Tipo fora das regras':'Outro motivo');}
+// divide um total entre partes sem perder nenhuma unidade
+divide(n,pesos){const T=pesos.reduce((a,b)=>a+b,0)||1;let ac=0,ja=0;return pesos.map(p=>{ac+=p;const v=Math.round(n*ac/T)-ja;ja+=v;return v;});}
+// cubo dia x canal; os 7 dias fecham exatamente com o total de cada canal
+cubo(sg){
+const arqs=sg.arquivos(),HJ=sg.AGORA.slice(0,10),hoje=arqs.filter(a=>a.hora.startsWith(HJ)),ontem=arqs.filter(a=>a.hora.startsWith('2026-12-23')),w=this.CH.map(c=>c[2]);
+const fora=hoje.filter(a=>this.tipo(a)!=='o'&&!a.visita).length,base=1263;
+const novos=hoje.filter(a=>a.visita),dias=this.DIA.concat([base]),cel=[];
+const lado=(lista)=>{const ac=w.map(()=>0),ja=w.map(()=>0);let tot=0;lista.forEach(([d,n],i)=>{tot+=n;let soma=0;const linha=w.map((p,c)=>{const alvo=Math.round(p*tot/8412),v=alvo-ja[c];return v;});soma=linha.reduce((a,b)=>a+b,0);linha[0]+=n-soma;linha.forEach((v,c)=>{ja[c]+=v;});cel[d]=linha;});};
+lado(dias.map((n,i)=>[i+1,n]).slice(0,17));lado(dias.map((n,i)=>[i+1,n]).slice(17));
+novos.forEach(a=>{const c=this.CH.findIndex(x=>x[0]===this.canal(a));cel[24][c]++;});
+const par=this.PAROU.map(p=>({dia:p[0],c:p[1],t:p[2],m:p[3]})).concat(ontem.concat(hoje).filter(a=>this.tipo(a)!=='o').map(a=>({dia:+a.hora.slice(8,10),h:+a.hora.slice(11,13),c:this.canal(a),t:this.tipo(a),m:this.motivo(a),a})));
+return {cel,par,arqs};}
+meta(){return {vazio:['Nada entrou neste período.','Sem entrada não há volume nem tempo até o veredito.','Ver os últimos 7 dias',()=>{this.shut({mode:'ok'});this.guarda({p:'7d',ch:'all'});}],
+erro:['As análises estão fora do ar.','A conferência e a lista de arquivos continuam funcionando. Nenhum número aparece aqui para não parecer zero.'],carregando:'Somando as entradas do período…',modes:[['atrasado','Análise atrasada']],
+api:{CLI:'sg ls --status held --since 24h --json',Python:'import streamgate as sg\n\nheld = sg.files(status="held", since="2026-12-23T14:06:00-03:00")',HTTP:'curl -s -H "Authorization: Bearer $STREAMGATE_TOKEN" \\\n  "$STREAMGATE_URL/api/v1/files?status=held&since=2026-12-23T14:06:00-03:00"'}};}
+view(s,sg){
+const num=window.sgCat.num,{cel,par,arqs}=this.cubo(sg),CH=this.CH,W=['dom','seg','ter','qua','qui','sex','sáb'],sem=(d)=>W[(d+1)%7];
+const ds=s.p==='hoje'?[24]:s.p==='7d'?[18,19,20,21,22,23,24]:Array.from({length:24},(_,i)=>i+1);
+const ci=CH.map((c,i)=>i).filter(i=>s.ch==='all'||CH[i][0]===s.ch),noC=(c)=>s.ch==='all'||c===s.ch;
+const doCanal=CH.map((c,i)=>ds.reduce((a,d)=>a+cel[d][i],0)),total=ci.reduce((a,i)=>a+doCanal[i],0);
+const P=par.filter(x=>ds.includes(x.dia)&&noC(x.c)),n=(t,l)=>(l||P).filter(x=>x.t===t).length;
+const h=n('h'),inf=n('i'),f=n('f'),e=n('e'),ok=total-h-inf-f-e,parou=h+inf+f;
+const PL={hoje:'hoje, até 14:06',['7d']:'últimos 7 dias',mes:'dezembro, até hoje'}[s.p],chL=s.ch==='all'?'todos os canais':CH.find(c=>c[0]===s.ch)[1];
+const lista=(title,fil,qtd,ir)=>()=>this.shut({list:{title,fil,qtd,ir}});
+// fluxo
+const max=Math.max(...doCanal,1),ribbons=[],ys=CH.map((c,i)=>38+i*76);
+const inLabels=CH.map((c,i)=>{const on=ci.includes(i);ribbons.push({d:'M0 '+ys[i]+'C250 '+ys[i]+' 300 '+(150+i*20)+' 500 '+(150+i*20),col:'#5FB3A6',w:Math.max(4,doCanal[i]/max*46),o:on?.55:.08});return {n:num(doCanal[i]),t:c[1],on:s.ch===c[0],s:'left:0;top:'+(ys[i]/380*100)+'%;'+(on?'':'opacity:.6;')+(s.ch===c[0]?'border-color:#C8F560':''),open:()=>this.guarda({ch:s.ch===c[0]?'all':c[0]})};});
+const saidas=[['Passaram',ok,'#C8F560','o',46],['Foram retidos',h,'#FFC266','h'],['Infectados',inf,'#FF9C8F','i'],['Sem conferência',f,'#9FB4C7','f']].concat(e?[['Em conferência',e,'#8FC7FF','e']]:[]);
+const outLabels=saidas.map((o,i)=>{const y=saidas.length===5?38+i*76:52+i*92;ribbons.push({d:'M500 '+(150+i*20)+'C700 '+(150+i*20)+' 750 '+y+' 1000 '+y,col:o[2],w:o[1]?(o[4]||Math.min(20,5+o[1]*.6)):2,o:o[1]?.7:.15});return {n:num(o[1]),t:o[0],s:'right:0;top:'+(y/380*100)+'%;border-color:'+o[2],open:lista(num(o[1])+' · '+o[0],(a)=>this.tipo(a)===o[3],o[1],o[3])};});
+// colunas: por hora hoje, por dia nos outros
+let cols;const COR={h:'#D9902A',i:'#8A1F12',f:'#5C777A'};
+if(s.p==='hoje'){const pes=this.HORA,part=this.divide(total-arqs.filter(a=>a.visita&&noC(this.canal(a))).length,pes);cols=pes.map((_,k)=>{const extra=arqs.filter(a=>a.visita&&noC(this.canal(a))&&+a.hora.slice(11,13)===k).length;return {l:String(k).padStart(2,'0'),ll:String(k).padStart(2,'0')+'h',t:part[k]+extra,p:P.filter(x=>x.h===k),fil:(a)=>+a.hora.slice(11,13)===k,nome:'entre '+k+'h e '+(k+1)+'h'};});}
+else cols=ds.map(d=>({l:s.p==='mes'?(d%4===0?String(d):''):d===24?'hoje':String(d),ll:String(d).padStart(2,'0')+'/12, '+sem(d),t:ci.reduce((a,i)=>a+cel[d][i],0),p:P.filter(x=>x.dia===d),fil:(a)=>+a.hora.slice(8,10)===d,nome:d===24?'hoje':'em '+String(d).padStart(2,'0')+'/12'}));
+const mt=Math.max(...cols.map(c=>c.t),1),alto=140;
+const days=cols.map(c=>{const H=n('h',c.p),I=n('i',c.p),F=n('f',c.p),E=n('e',c.p),O=Math.max(0,c.t-H-I-F-E);return {l:c.l||'\u00a0',ll:c.ll,t:num(c.t),ok:num(O),h:H,i:I,f:F,_:[c.ll,c.t,O,H,I,F,E],marcas:c.p.filter(x=>COR[x.t]).map(x=>'background:'+COR[x.t]),s:'height:'+Math.max(2,Math.round(c.t/mt*alto))+'px',aria:c.ll+': '+num(c.t)+(c.t===1?' entrou':' entraram')+(H+I+F?', '+(H+I+F)+(H+I+F===1?' parou':' pararam'):', nada parou'),open:lista(num(c.t)+(c.t===1?' arquivo ':' arquivos ')+c.nome,c.fil,c.t,'')};});
+// motivos
+const mm={};P.filter(x=>x.t!=='e').forEach(x=>{const k=x.m;mm[k]=mm[k]||{n:0,t:x.t};mm[k].n++;});const ml=Object.keys(mm).sort((a,b)=>mm[b].n-mm[a].n||a.localeCompare(b)),mx=ml.length?mm[ml[0]].n:1;
+const motivos=ml.map(k=>({name:k,n:mm[k].n,s:'width:'+Math.max(4,mm[k].n/mx*100)+'%;background:'+COR[mm[k].t],open:lista(k,(a)=>!['o','e'].includes(this.tipo(a))&&this.motivo(a)===k,mm[k].n,mm[k].t)}));
+// agora
+const proc=sg.processos().filter(p=>p.sit==='falhou'&&p.tent[p.tent.length-1].hora.startsWith(sg.AGORA.slice(0,10))).length,q=[['Verificando vírus',arqs.filter(a=>a.sit==='verificando').length,()=>sg.ir('Operacoes')],['Conferindo regras',arqs.filter(a=>a.sit==='conferindo').length,()=>sg.ir('Operacoes')],['Retidos à espera de uma pessoa',sg.retidos().length,()=>sg.ir('Retidos')],['Processamentos que falharam hoje',proc,()=>sg.ir('Operacoes')]];
+const queue=q.map((x,i)=>({name:x[0],n:x[1],c:'tile'+(i>1&&+x[1]?' fechada':''),s:'--c:'+['#7FC8BC','#7FC8BC','#FFC266','#FF9C8F'][i],open:x[2]}));
+// tempo
+const li=s.p==='hoje'?ds.concat():ds,serie=s.p==='hoje'?null:li,A50=this.P50,A95=this.P95,pt=(v,i,t)=>(t>1?i/(t-1)*400:200).toFixed(1)+' '+(149-v/60*148).toFixed(1);
+const h50=[5,5,5,5,5,5,6,6,6,6,6,7,6,6,6],h95=[31,30,30,31,32,33,38,40,42,44,46,58,49,47,45],v50=serie?serie.map(d=>A50[d-1]):h50,v95=serie?serie.map(d=>A95[d-1]):h95;
+const path=(v)=>'M'+v.map((x,i)=>pt(x,i,v.length)).join('L');
+// comparação com os 7 dias anteriores
+const ant=s.p==='7d'?[11,12,13,14,15,16,17].reduce((a,d)=>a+ci.reduce((b,i)=>b+cel[d][i],0),0):0,dif=total-ant;
+const L=s.list;let list={title:'',rows:[],scope:'',more:'',tem:false,ir:()=>{},irL:''};
+if(L){const r=arqs.filter(a=>ds.includes(+a.hora.slice(8,10))&&noC(this.canal(a))&&L.fil(a));const ret=L.ir==='h'||L.ir==='i';
+list={title:L.title,scope:PL.charAt(0).toUpperCase()+PL.slice(1)+' · '+chL,tem:!!r.length,rows:r.map(a=>({f:a.nome,c:a.canal+(a.conj?' · '+a.conj:''),sit:sg.sit(a)[0],t:sg.hora(a.hora),href:sg.destinoDe(a.id)})),
+more:!L.qtd?'Nenhum arquivo neste recorte.':r.length>=L.qtd?'São todos os arquivos deste recorte.':!r.length?'Esta demonstração não guarda os arquivos deste recorte.':'Esta demonstração guarda '+r.length+' dos '+num(L.qtd)+'.',ir:()=>sg.ir(ret?'Retidos':'Ingestao'),irL:ret?'Abrir Retidos':'Abrir Arquivos'};}
+const cab=['periodo','canal','entraram','passaram','retidos','infectados','sem_conferencia','em_conferencia'],dado=days.map(d=>[d._[0],chL].concat(d._.slice(1)));
+const texto=s.fmt==='CSV'?[cab].concat(dado).map(l=>l.map(x=>/[",;\n]/.test(String(x))?'"'+x+'"':x).join(',')).join('\n')+'\n':JSON.stringify(dado.map(l=>Object.fromEntries(cab.map((k,i)=>[k,l[i]]))),null,1);
+return Object.assign(s.mode==='atrasado'?{}:{},{
+headline:num(ok)+' passaram, '+(parou?num(parou)+(parou===1?' parou.':' pararam.'):'nenhum parou.'),
+sub:num(total)+' arquivos, '+PL+', '+chL+'.'+(ant?' '+(dif===0?'Igual aos':num(Math.abs(dif))+(dif>0?' a mais que nos':' a menos que nos'))+' 7 dias anteriores.':''),
+actions:[{label:'Exportar números',c:'btn',on:this.open({exp:true})}],tarde:s.mode==='atrasado',
+periods:[['hoje','Hoje'],['7d','7 dias'],['mes','Dezembro']].map(x=>({label:x[1],on:s.p===x[0],c:'seg'+(s.p===x[0]?' on':''),pick:()=>this.guarda({p:x[0]})})),
+channels:[['all','Todos os canais']].concat(CH).map(x=>({label:x[1],on:s.ch===x[0],c:'seg'+(s.ch===x[0]?' on':''),pick:()=>this.guarda({ch:x[0]})})),
+ribbons,inLabels,outLabels,sankeyAria:num(total)+' arquivos entraram: '+saidas.map(o=>num(o[1])+' '+o[0].toLowerCase()).join(', '),
+volT:s.p==='hoje'?'Volume por hora':'Volume por dia',colT:s.p==='hoje'?'Hora':'Dia',asTable:s.table,chartOn:!s.table,tableLabel:s.table?'Ver como gráfico':'Ver como tabela',toggleTable:this.set({table:!s.table}),days,
+p50:'6 s',p95:s.p==='hoje'?'47 s':'41 s',lat50:path(v50),lat95:path(v95),lat0:s.p==='hoje'?'00h':String(ds[0]).padStart(2,'0')+'/12',lat1:s.p==='hoje'?'14h':'hoje',latAria:'Metade sai em 5 a 7 segundos; 95 em cada 100 saem em '+Math.min(...v95)+' a '+Math.max(...v95)+' segundos',latNota:s.p==='hoje'?'O pior momento foi às 11h, com 58 s.':'Todos os canais. Hoje está em 47 s, acima do período.',
+motivos,semMotivos:!ml.length,queue,hasList:!!L,list,
+hasExp:s.exp,expScope:PL.charAt(0).toUpperCase()+PL.slice(1)+', '+chL+', uma linha por '+(s.p==='hoje'?'hora':'dia')+'.',fmts:this.segs('fmt',['CSV','JSON']),expAmostra:texto.split('\n').slice(0,s.fmt==='CSV'?5:12).join('\n')+(s.fmt==='CSV'?'\n…':'\n …'),expLabel:'Baixar '+s.fmt,
+doExport:()=>{const r=sg.exportar('análises, '+PL,days.length);if(!r.ok){this.fim(r);return;}const nome='analises_'+s.p+(s.ch==='all'?'':'_'+s.ch)+'.'+s.fmt.toLowerCase();if(this.salvar(nome,texto,s.fmt==='CSV'?'text/csv':'application/json'))this.shut();}
+});}
+who(){return window.sg.eu.id;}
+say(t,extra,ruim){clearTimeout(this.tt);this.setState(Object.assign({toast:t,toastRuim:!!ruim},extra||{}));this.tt=setTimeout(()=>this.setState({toast:''}),ruim?6000:3800);}
+// resultado de uma ação da base: só diz que deu certo quando o estado mudou
+fim(r,texto,extra){if(r.ok)this.say(texto,extra);else this.say(r.erro,null,true);return r;}
+copy(t,q){window.sgCat.copiar(t).then(ok=>this.say(ok?q+' na área de transferência':'O navegador não deixou copiar. Selecione o texto e use Ctrl+C.',null,!ok));}
+salvar(nome,t,mime){const ok=window.sgCat.baixar(nome,t,mime);this.say(ok?nome+' baixado':'O navegador não deixou baixar.',null,!ok);return ok;}
+ask(c){this.setState({confirm:Object.assign({reason:false,mfa:false,danger:false,ok:'Confirmar',code:'',para:null,label:'Motivo'},c),reason:c.texto||'',code:'',cfErr:'',quem:c.quem||[]});}
+overlays(){return Object.assign({confirm:null,api:false,modes:false,cfErr:''},this.closed());}
+shut(extra){this.setState(Object.assign(this.overlays(),extra||{}));}
+open(o){return ()=>this.shut(o);}
+set(o){return ()=>this.setState(o);}
+field(k){return (e)=>this.setState({[k]:e.target.value});}
+segs(key,list,ao){const cur=this.state[key];return list.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return {label:l,on:cur===v,c:'seg'+(cur===v?' on':''),pick:()=>{this.setState({[key]:v});if(ao)ao(v);}};});}
+componentDidMount(){
+if(typeof document==='undefined')return;
+this.onKey=(e)=>{
+if(e.key==='Escape'){if(this.state.confirm)this.setState({confirm:null});else this.shut();return;}
+const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;
+if(this.key)this.key(e.key);};
+document.addEventListener('keydown',this.onKey);}
+componentWillUnmount(){if(this.onKey)document.removeEventListener('keydown',this.onKey);clearTimeout(this.tt);clearTimeout(this.tw);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}if(!window.sgCat){(window.sgEsperaCat=window.sgEsperaCat||[]).push(this);return {};}return sg.porta(this,'Analytics')?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const s=this.state,m=this.meta(sg),v=this.view(s,sg),c=s.confirm||{};
+const falta=c.para&&!s.quem.length?'Escolha quem recebe.':c.reason&&!s.reason.trim()?(c.para?'Escreva o pedido.':'Escreva o motivo para continuar.'):c.mfa&&!/^\d{6}$/.test(s.code)?'Digite os 6 dígitos. Nesta demonstração, '+sg.MFA+'.':'';
+const B={vazio:{color:'#C8F560',title:m.vazio[0],text:m.vazio[1],label:m.vazio[2],on:m.vazio[3]},
+erro:{color:'#FF9C8F',title:m.erro[0],text:m.erro[1],label:'Tentar de novo',on:()=>{this.shut({mode:'carregando'});this.tw=setTimeout(()=>this.setState({mode:'ok'}),900);}}};
+const b=v.blank||B[s.mode],api=m.api,lang=api[s.apiLang]?s.apiLang:Object.keys(api)[0];
+return Object.assign({
+isLoading:s.mode==='carregando',isBlank:!!b,isLive:!b&&s.mode!=='carregando',loadingText:m.carregando,
+hasApi:s.api,openApi:()=>this.shut({api:true}),closeAll:()=>this.shut(),
+apiTabs:Object.keys(api).map(k=>({label:k,on:lang===k,c:'seg'+(lang===k?' on':''),pick:()=>this.setState({apiLang:k})})),apiCode:api[lang],copyApi:()=>this.copy(api[lang],'Trecho'),
+hasConfirm:!!s.confirm,cf:Object.assign({title:'',body:'',code:'',label:'',ok:''},c),temCod:!!c.code,cfPara:!!c.para,
+cfQuem:(c.para||[]).map(id=>({label:sg.nome(id),on:s.quem.includes(id),c:'seg'+(s.quem.includes(id)?' on':''),pick:()=>this.setState({quem:s.quem.includes(id)?s.quem.filter(x=>x!==id):s.quem.concat(id)})})),
+reason:s.reason,code:s.code,setReason:this.field('reason'),setCode:this.field('code'),
+cfBlocked:!!falta,cfClass:'btn '+(falta?'off':c.danger?'danger':'ink'),cfHint:s.cfErr||falta,cfHintC:s.cfErr?'ruim':'muted',cancel:()=>this.setState({confirm:null}),
+doConfirm:()=>{if(falta)return;const r=c.done?c.done(s.reason,s.code,s.quem):{ok:true};if(r&&!r.ok){this.setState({cfErr:r.erro});return;}this.setState({confirm:null});},
+hasModes:s.modes,toggleModes:()=>this.setState({modes:!s.modes}),
+modeBtns:[['ok','Normal'],['carregando','Carregando'],['vazio','Vazio'],['erro','Erro']].concat(m.modes||[]).map(x=>({label:x[1],on:s.mode===x[0],pick:()=>this.shut({mode:x[0]})})),
+hasToast:!!s.toast,toast:s.toast,toastC:'toast'+(s.toastRuim?' ruim':'')
+},v,{blank:b||B.vazio});}
+}
+</script>
+</body>
+</html>

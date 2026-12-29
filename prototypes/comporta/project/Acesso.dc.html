@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Membros · streamgate</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+button{font:inherit;cursor:pointer;color:inherit}input,textarea,select{font:inherit}
+a{color:#C8F560}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:2px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.sg{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.railw{flex:none}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{flex:1;display:flex;flex-direction:column;gap:18px;padding:16px clamp(12px,3vw,40px) 96px;background:radial-gradient(1000px 560px at 78% 0%,#0F3A40 0%,#08232A 40%,#041316 80%)}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;animation:rise .45s both}
+.head h1{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(23px,2.2vw,31px);line-height:1.15;letter-spacing:-.025em;min-width:0}
+.h1row{display:flex;gap:10px;align-items:center}
+.head p{margin:0;color:#9FC0BB;font-size:16px;max-width:760px}
+h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;letter-spacing:-.015em;line-height:1.15}
+h3{margin:0;font-size:15px}
+.disp{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px;overflow-wrap:anywhere}
+.muted{color:#9FC0BB}
+.paper,.drawer,.modal{color:#0C1F22}
+.paper{background:#F6F9F7;border-radius:18px;padding:18px;box-shadow:0 24px 50px rgba(0,0,0,.35);min-width:0}
+.paper .muted,.drawer .muted,.modal .muted{color:#4A6366}
+.paper a,.drawer a,.modal a{color:#0B5563;font-weight:600}
+.stage{position:relative;min-width:0;border-radius:22px;padding:20px;background:linear-gradient(180deg,#0C2C32,#061A1E);border:1px solid rgba(143,179,174,.18);box-shadow:inset 0 1px 0 rgba(230,242,238,.07),0 30px 60px rgba(0,0,0,.35)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;padding:0 18px;border:1px solid rgba(143,179,174,.35);background:transparent;font-weight:600;text-decoration:none;box-sizing:border-box;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+a.btn{color:inherit}
+.btn.lime{background:#C8F560;border-color:#C8F560;color:#041316}
+.btn.ink{background:#041316;border-color:#041316;color:#fff}
+.btn.danger{background:#8A1F12;border-color:#8A1F12;color:#fff}
+.btn.off{background:transparent;color:#7A9094;border-style:dashed;cursor:not-allowed}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+.paper .btn:not(.lime):not(.ink):not(.danger),.drawer .btn:not(.lime):not(.ink):not(.danger),.modal .btn:not(.lime):not(.ink):not(.danger){border-color:#B7C8C3}
+.link{background:none;border:0;padding:6px 0;font-weight:600;color:#C8F560;text-decoration:underline;text-underline-offset:3px}
+.paper .link,.drawer .link,.modal .link{color:#0B5563}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.ok{background:#DDF4E6;color:#0E5B37}.chip.warn{background:#FFEBCB;color:#6B4200}.chip.bad{background:#FFE1DC;color:#8A1F12}.chip.info{background:#E3ECFF;color:#173B8C}.chip.dim{background:#E2EAE7;color:#2F4C4F}
+.seg{min-height:40px;border-radius:99px;padding:0 14px;border:1px solid rgba(143,179,174,.3);background:transparent;white-space:nowrap}
+.seg.on{background:#C8F560;border-color:#C8F560;color:#041316;font-weight:600}
+.paper .seg,.drawer .seg,.modal .seg{border-color:#CBD8D4}
+.paper .seg.on,.drawer .seg.on,.modal .seg.on{background:#041316;border-color:#041316;color:#fff}
+.tw{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E2EAE7;vertical-align:middle}
+th{font-size:14px;font-weight:600;color:#4A6366;white-space:nowrap}
+tbody tr:hover{background:#EDF3F0}
+.cell{background:none;border:0;padding:6px 0;text-align:left;font-weight:600;color:#0B5563;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.cell:hover{text-decoration:underline}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:600;min-width:0}
+.field input,.field select,.field textarea,.inp{min-height:44px;border:1px solid #B7C8C3;border-radius:10px;padding:0 12px;background:#fff;color:#0C1F22;font-weight:400;box-sizing:border-box;min-width:0}
+.field textarea{padding:12px;line-height:1.6}
+.code{margin:0;background:#071A1E;color:#DCEBE7;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;word-break:break-word}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7}
+.note.warn{background:#FFEBCB;color:#6B4200}.note.bad{background:#FFE1DC;color:#8A1F12}.note.info{background:#E3ECFF;color:#173B8C}.note.ok{background:#DDF4E6;color:#0E5B37}
+.ck{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:12px}
+.ck i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #5C777A;box-sizing:border-box;margin-top:1px}
+.ck[aria-checked=true]{border-color:#041316}
+.ck[aria-checked=true] i{background:#041316;border-color:#041316;box-shadow:inset 0 0 0 3px #C8F560}
+.kv{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 14px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;min-width:0;word-break:break-word}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(2,10,12,.66);display:flex}
+.scrim.end{justify-content:flex-end}
+.scrim.mid{align-items:center;justify-content:center;padding:16px}
+.scrim.top{z-index:24}
+.drawer{width:min(580px,100%);height:100%;overflow:auto;background:#F6F9F7;padding:22px clamp(16px,3vw,28px) 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;box-shadow:-30px 0 60px rgba(0,0,0,.4);animation:slide .24s both}
+.modal{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#F6F9F7;border-radius:24px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;box-shadow:0 40px 90px rgba(0,0,0,.6);animation:rise .2s both}
+.drawer>*,.modal>*{flex-shrink:0}
+.x{width:44px;height:44px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;font-size:18px;line-height:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.statesbox{width:250px;overflow:auto;background:#0E282E;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:2px;z-index:46}
+.statesbox button{text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px}
+.statesbox button[aria-pressed=true]{background:rgba(200,245,96,.14);color:#C8F560;font-weight:600}
+.blank{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:56px 20px}
+.blank p{margin:0;max-width:520px;color:#9FC0BB;font-size:16px}
+.sk{height:18px;border-radius:9px;background:linear-gradient(90deg,#0E282E 0%,#1B4249 50%,#0E282E 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.toast{bottom:80px}
+
+.sg{flex-direction:column}
+.hide-s{display:none!important}
+.paper{padding:14px}.stage{padding:14px}
+}
+.fx{padding:0!important;gap:0!important;overflow:hidden!important}
+.fx>.dtop{padding:18px clamp(16px,3vw,28px);border-bottom:1px solid #DCE6E2;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.fx>.dbody{flex:1 1 0;min-height:0;overflow:auto;padding:18px clamp(16px,3vw,28px) 24px;display:flex;flex-direction:column;gap:14px}
+.fx>.dbody>*{flex-shrink:0}
+.fx>.dfoot{padding:14px clamp(16px,3vw,28px);border-top:1px solid #DCE6E2;background:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.dtop h2{overflow-wrap:anywhere}
+.err{margin:0;color:#8A1F12;font-weight:600}
+.err:empty,.quiet:empty{display:none}
+.demo{color:#4A6366;font-weight:400}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:12px;min-height:44px;box-sizing:border-box}
+.opt i{flex:none;width:20px;height:20px;border-radius:99px;border:2px solid #5C777A;box-sizing:border-box;margin-top:1px}
+.opt[aria-checked=true]{border-color:#041316;box-shadow:inset 0 0 0 1px #041316}
+.opt[aria-checked=true] i{background:#041316;border-color:#041316;box-shadow:inset 0 0 0 4px #C8F560}
+.opt[aria-disabled=true]{border-style:dashed;background:#EEF3F1;cursor:not-allowed}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lin{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #DCE6E2}
+.lin>*{min-width:0}
+.modal form,.dbody form{display:flex;flex-direction:column;gap:14px}
+@media (max-width:640px){.btn.sm,.seg{min-height:44px}.modal{padding:18px}}
+
+/* Cada pessoa é um fluxo que para na comporta (pseudonimizado) ou passa por ela (dado real) */
+.stage .seg{border-color:rgba(143,179,174,.3)}
+.crivo{padding:6px 20px 0}
+.crivo table{table-layout:fixed}
+.crivo th{color:#A9C9C4;border-bottom:1px solid rgba(143,179,174,.22)}
+.crivo td{border-bottom:1px solid rgba(143,179,174,.14);height:52px}
+.crivo tbody tr:hover{background:rgba(200,245,96,.05)}
+.crivo .nome{font-weight:600;font-size:16px;color:#E6F2EE}
+.crivo .muted{overflow-wrap:anywhere}
+.crivo .btn{white-space:nowrap}
+.crivo .via{position:relative;padding:0;height:inherit}
+.crivo th.vh{padding:0}.vh span{display:block;float:left;box-sizing:border-box;width:56%;padding:10px 12px 10px 0;text-align:right}.vh span+span{width:44%;padding:10px 0 10px 22px;text-align:left;color:#C8F560}
+.via .fluxo{position:absolute;left:0;top:50%;height:16px;margin-top:-8px;border-radius:99px;width:calc(56% - 10px);background:repeating-linear-gradient(90deg,#2F6F6A 0 12px,#23575A 12px 24px)}
+.via .porta{position:absolute;left:56%;top:-1px;bottom:-1px;width:8px;background:#C8F560;box-shadow:0 0 22px 2px rgba(200,245,96,.22)}
+.via.passa .fluxo{width:96%;background:repeating-linear-gradient(90deg,#C8F560 0 18px,#9CCB3C 18px 36px)}
+.via.passa .porta{background:linear-gradient(#C8F560 0 calc(50% - 16px),transparent 0 calc(50% + 16px),#C8F560 0);box-shadow:none}
+.fora .fluxo{opacity:.35}
+.som{display:none}.tagd::first-letter{text-transform:uppercase}
+.pe{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center;padding:16px 0 18px}
+.pe>div{flex:1 1 380px;min-width:0;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.pe p{margin:0}
+.tagd{display:inline-block;border-radius:99px;padding:3px 10px;font-weight:600;white-space:nowrap}
+.tagd.on{background:rgba(221,244,230,.14);color:#BFEFD3}.tagd.off{background:#FFEBCB;color:#6B4200}.tagd.bad{background:#FFE1DC;color:#8A1F12}
+/* o prazo do dado real: a passagem além do portão encurta com os dias que faltam; vencido, o portão fecha em âmbar */
+.via.passa .fluxo{width:var(--v,96%)}
+.via.perto .fluxo{background:repeating-linear-gradient(90deg,#FFC266 0 18px,#D79A3E 18px 36px)}.via.perto .porta{background:linear-gradient(#FFC266 0 calc(50% - 16px),transparent 0 calc(50% + 16px),#FFC266 0)}
+.via.venceu .porta{background:#FFC266;box-shadow:0 0 22px 2px rgba(255,194,102,.22)}
+.via .prz{position:absolute;left:calc(56% + 22px);bottom:3px;font-size:14px;line-height:16px;color:#CFE3DE;white-space:nowrap}
+.via.perto .prz,.via.venceu .prz{color:#FFC266;font-weight:600}.via.venceu .prz{bottom:calc(50% - 8px)}
+.degraus{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.degrau{display:flex;flex-direction:column;gap:12px;border-radius:18px;padding:16px;background:rgba(230,242,238,.05);border:1px solid rgba(143,179,174,.2);min-width:0}
+.degrau ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;color:#CFE3DE}
+.degrau li{padding-left:18px;position:relative}.degrau li::before{content:"";position:absolute;left:0;top:9px;width:9px;height:4px;border-radius:9px;background:#C8F560}
+@media (max-width:1100px){.degraus{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1100px){
+.som{display:inline}.crivo{padding:4px 14px 0}
+.crivo table,.crivo tbody{display:block}.crivo thead{display:none}
+.crivo tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:14px 0;border-bottom:1px solid rgba(143,179,174,.18)}
+.crivo td{display:block;border:0;padding:0;height:auto}
+.crivo td.c1{grid-column:1;grid-row:1}.crivo td.c5{grid-column:2;grid-row:1}.crivo td.c2{grid-column:1;grid-row:2}.crivo td.c4{grid-column:2;grid-row:2;text-align:right}
+.crivo td.via{grid-column:1/-1;grid-row:3;height:56px;margin-top:4px}
+.via .dizv{width:auto;height:auto;clip:auto;overflow:visible;left:0;bottom:0;font-size:14px;color:#CFE3DE;white-space:nowrap}.via .fluxo{top:16px}.via .porta{top:2px;bottom:26px}.via .prz{display:none}
+.via.passa .dizv{color:#C8F560}.via.perto .dizv,.via.venceu .dizv{color:#FFC266;font-weight:600}.via.passa .porta{background:linear-gradient(#C8F560 0 6px,transparent 0 calc(100% - 6px),#C8F560 0)}.via.perto .porta{background:linear-gradient(#FFC266 0 6px,transparent 0 calc(100% - 6px),#FFC266 0)}
+}
+@media (max-width:640px){.degraus{grid-template-columns:1fr}}
+
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Acesso" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="sg">
+  <div class="railw"><dc-import name="Rail" active="acesso" hint-size="92px,100%"></dc-import></div>
+  <div class="col">
+    <dc-import name="Topo" hint-size="100%,74px"></dc-import>
+    <main class="main">
+      <dc-import name="Abas" sec="acesso:membros" hint-size="100%,44px"></dc-import>
+      <header class="head">
+        <div style="flex:1 1 440px;min-width:0"><h1>{{headline}}</h1><p class="quiet">{{sub}}</p></div>
+        <div class="row"><sc-if value="{{podeConvidar}}" hint-placeholder-val="{{true}}"><button class="btn lime" onClick="{{convidar}}">Convidar pessoa</button></sc-if></div>
+      </header>
+      <sc-if value="{{isLive}}" hint-placeholder-val="{{true}}">
+
+<sc-if value="{{temAbas}}" hint-placeholder-val="{{true}}"><div class="row" role="group" aria-label="Partes de Membros"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="5"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div></sc-if>
+
+<sc-if value="{{isMembros}}" hint-placeholder-val="{{true}}">
+<section class="stage crivo" aria-label="Quem vê o quê">
+  <table>
+    <thead><tr><th style="width:23%">Pessoa</th><th style="width:13%">Papel</th><th class="vh"><span>Vê pseudonimizado</span><span>Vê dado real</span></th><th style="width:15%">Segundo fator</th><th style="width:112px"><span class="sr">Ações</span></th></tr></thead>
+    <tbody><sc-for list="{{rows}}" as="m" hint-placeholder-count="6"><tr class="{{m.tr}}">
+      <td class="c1"><b class="nome">{{m.name}}</b><div class="muted">{{m.mail}}</div></td>
+      <td class="c2">{{m.role}}</td>
+      <td class="{{m.via}}" style="{{m.v}}"><span class="fluxo" aria-hidden="true"></span><span class="porta" aria-hidden="true"></span><span class="dizv sr">{{m.ve}}</span><span class="prz" aria-hidden="true">{{m.prz}}</span></td>
+      <td class="c4"><span class="{{m.fc}}"><span class="som">2º fator </span>{{m.fator}}</span></td>
+      <td class="c5"><button class="btn sm" onClick="{{m.open}}" aria-label="{{m.al}}">{{m.acao}}</button></td>
+    </tr></sc-for></tbody>
+  </table>
+  <div class="pe">
+    <div><p>{{quemDa}}</p>
+      <sc-if value="{{pd.tem}}" hint-placeholder-val="{{false}}"><p role="status" class="muted">{{pd.diz}}</p></sc-if>
+      <sc-if value="{{pd.pode}}" hint-placeholder-val="{{true}}"><button class="btn sm" onClick="{{pd.abre}}">{{pd.bt}}</button></sc-if></div>
+    <div style="justify-content:flex-end"><p class="{{exige.pc}}">{{exige.texto}}</p><button class="btn sm" onClick="{{exige.go}}">{{exige.label}}</button></div>
+  </div>
+</section>
+</sc-if>
+
+<sc-if value="{{isConvites}}" hint-placeholder-val="{{false}}">
+<section class="paper stack" aria-label="Convites">
+  <sc-if value="{{semConvites}}" hint-placeholder-val="{{false}}"><p style="margin:0">Nenhum convite em aberto. Quem aceitou já está em Pessoas.</p></sc-if>
+  <sc-for list="{{invites}}" as="i" hint-placeholder-count="2"><div class="lin"><div style="flex:1 1 260px"><b style="overflow-wrap:anywhere">{{i.mail}}</b><br><span class="muted">{{i.role}}</span> <span class="{{i.c}}">{{i.st}}</span></div><div class="row"><sc-if value="{{i.vale}}" hint-placeholder-val="{{true}}"><a class="btn sm" href="{{i.href}}">Abrir como a pessoa</a></sc-if><button class="btn sm" onClick="{{i.resend}}">{{i.label}}</button><button class="btn sm" onClick="{{i.revoke}}">Remover</button></div></div></sc-for>
+  <span class="muted">O convite vale uma vez, por 72 h. Nesta demonstração nenhum e-mail sai: abra o convite por aqui e aceite para ver a pessoa entrar.</span>
+</section>
+</sc-if>
+
+<sc-if value="{{isPapeis}}" hint-placeholder-val="{{false}}">
+<section class="stage stack" aria-label="O que cada papel faz">
+  <p style="margin:0;color:#CFE3DE">Cada papel faz tudo do anterior e abre um pouco mais. Ver dado real não vem do papel, exceto para o Proprietário.</p>
+  <div class="degraus"><sc-for list="{{degraus}}" as="d" hint-placeholder-count="4"><div class="degrau">
+    <svg width="100%" height="58" viewBox="0 0 200 58" preserveAspectRatio="none" aria-hidden="true"><path d="{{d.agua}}" stroke="#7FC8BC" stroke-width="{{d.w}}" opacity=".55"/><path d="{{d.cima}}" stroke="#C8F560" stroke-width="7" stroke-linecap="round"/><path d="{{d.baixo}}" stroke="#C8F560" stroke-width="7" stroke-linecap="round"/></svg>
+    <h2>{{d.nome}}</h2>
+    <ul><sc-for list="{{d.faz}}" as="f" hint-placeholder-count="3"><li>{{f.t}}</li></sc-for></ul>
+    <span class="muted" style="margin-top:auto">{{d.quem}}</span>
+  </div></sc-for></div>
+</section>
+</sc-if>
+
+<sc-if value="{{isSso}}" hint-placeholder-val="{{false}}">
+<section class="paper stack" aria-label="Entrada pelo Google Workspace" style="max-width:720px">
+  <h2>Entrar com Google Workspace</h2>
+  <p style="margin:0">Quem já é membro ou foi convidado entra com a conta Google da empresa. O Google não cria acesso para mais ninguém.</p>
+  <sc-if value="{{sso.dono}}" hint-placeholder-val="{{false}}">
+    <label class="field">Domínio da empresa<input class="mono" value="{{sso.dominio}}" onInput="{{sso.set}}" onChange="{{sso.set}}" placeholder="empresa.example"></label>
+    <p class="err">{{sso.erro}}</p>
+    <div class="row"><button class="btn" data-fora="1">Salvar e testar com o Google</button></div>
+  </sc-if>
+  <sc-if value="{{sso.naoDono}}" hint-placeholder-val="{{true}}"><div class="note">Só um Proprietário liga ou muda. Fale com {{donos}}.</div></sc-if>
+</section>
+</sc-if>
+
+<sc-if value="{{isMinha}}" hint-placeholder-val="{{false}}">
+<div class="two">
+  <section class="paper stack" aria-label="Segundo fator">
+    <div class="between"><h2>Segundo fator</h2><span class="{{seg.c}}">{{seg.chip}}</span></div>
+    <p style="margin:0">{{seg.pra}}</p>
+    <div class="row"><button class="btn sm ink" onClick="{{seg.aparelho}}">{{seg.aparelhoL}}</button><sc-if value="{{seg.tem}}" hint-placeholder-val="{{true}}"><button class="btn sm" onClick="{{seg.codigos}}">Gerar códigos de recuperação</button></sc-if></div>
+    <span class="muted">{{seg.rec}}</span>
+  </section>
+  <section class="paper stack" aria-label="Seu acesso">
+    <h2>Seu acesso</h2>
+    <dl class="kv"><dt>Papel</dt><dd><b>{{seg.papel}}</b></dd><dt>Dados pessoais</dt><dd>{{seg.reais}}</dd></dl>
+    <sc-if value="{{seg.temPz}}" hint-placeholder-val="{{false}}"><p class="note warn" style="margin:0">{{seg.pz}}</p></sc-if>
+    <sc-if value="{{pd.pode}}" hint-placeholder-val="{{true}}"><p style="margin:0" class="muted">{{quemDa}}</p></sc-if>
+    <sc-if value="{{pd.tem}}" hint-placeholder-val="{{false}}"><p role="status" class="note" style="margin:0">{{pd.diz}}</p></sc-if>
+    <sc-if value="{{pd.pode}}" hint-placeholder-val="{{true}}"><div><button class="btn sm" onClick="{{pd.abre}}">{{pd.bt}}</button></div></sc-if>
+    <h2 style="margin-top:8px">Onde você está conectado</h2>
+    <div class="lin"><span>Este navegador, agora</span><span class="chip ok">Você está aqui</span></div>
+    <sc-if value="{{seg.outra}}" hint-placeholder-val="{{false}}"><div class="lin"><span>Notebook, São Paulo, ontem 18:40</span><button class="btn sm" onClick="{{seg.encerra}}">Encerrar</button></div></sc-if>
+  </section>
+</div>
+</sc-if>
+      </sc-if>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+        <section class="stage stack" aria-busy="true" aria-label="Carregando">
+          <div class="sk" style="width:36%"></div><div class="sk" style="width:92%;height:54px"></div><div class="sk" style="width:80%;height:54px"></div><div class="sk" style="width:88%;height:54px"></div>
+          <span role="status" class="muted">{{loadingText}}</span>
+        </section>
+      </sc-if>
+      <sc-if value="{{isBlank}}" hint-placeholder-val="{{false}}">
+        <section class="stage blank">
+          <svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h40M76 32h40" stroke="#5E8A85" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/><rect x="55" y="4" width="10" height="56" rx="5" fill="{{blank.color}}"/><path d="M48 6h24M48 58h24" stroke="#E6F2EE" stroke-width="6" stroke-linecap="round"/></svg>
+          <h2>{{blank.title}}</h2><p>{{blank.text}}</p>
+          <button class="btn lime" onClick="{{blank.on}}">{{blank.label}}</button>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+
+<sc-if value="{{hasMem}}" hint-placeholder-val="{{false}}">
+  <div class="scrim end"><aside class="drawer fx" role="dialog" aria-modal="true" aria-label="{{mem.name}}">
+    <div class="dtop"><div style="min-width:0"><h2>{{mem.name}}</h2><span class="muted" style="overflow-wrap:anywhere">{{mem.mail}} · {{mem.visto}}</span></div><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+    <div class="dbody">
+      <sc-if value="{{mem.temPed}}" hint-placeholder-val="{{false}}"><div class="note info stack"><b>{{mem.pedT}}</b><span>“{{mem.pedTx}}”</span><div class="row"><button class="btn sm ink" onClick="{{mem.atende}}">{{mem.pedL}}</button><button class="btn sm" onClick="{{mem.nega}}">Recusar o pedido</button></div></div></sc-if>
+      <h3>Papel</h3>
+      <sc-if value="{{mem.podePapel}}" hint-placeholder-val="{{true}}"><div class="stack" role="radiogroup" aria-label="Papel" style="gap:8px"><sc-for list="{{roleOpts}}" as="o" hint-placeholder-count="2"><button class="opt" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}"><i></i><span><b>{{o.label}}</b><br><span class="muted">{{o.hint}}</span></span></button></sc-for></div></sc-if>
+      <span class="quiet">{{mem.papelTx}}</span>
+      <h3>Dados reais</h3>
+      <div class="{{mem.realC}}"><span style="flex:1 1 220px">{{mem.realTx}}</span><span class="row"><sc-if value="{{mem.podeRenovar}}" hint-placeholder-val="{{false}}"><button class="btn sm ink" onClick="{{mem.renova}}">Renovar</button></sc-if><sc-if value="{{mem.podeReal}}" hint-placeholder-val="{{false}}"><button class="btn sm" onClick="{{mem.toggle}}">{{mem.realL}}</button></sc-if></span></div>
+      <h3>O que é responsabilidade de {{mem.primeiro}}</h3>
+      <sc-if value="{{mem.nada}}" hint-placeholder-val="{{false}}"><span class="muted">Nada: nenhuma conta de serviço, link ativo ou proposta aberta.</span></sc-if>
+      <sc-for list="{{mem.coisas}}" as="k" hint-placeholder-count="2"><div class="lin"><a href="{{k.href}}">{{k.n}}</a><span class="muted">{{k.t}}</span></div></sc-for>
+    </div>
+    <div class="dfoot"><sc-if value="{{mem.podeTirar}}" hint-placeholder-val="{{true}}"><button class="btn" onClick="{{mem.suspend}}">{{mem.susL}}</button><button class="btn danger" onClick="{{mem.remove}}">Remover da organização</button></sc-if><sc-if value="{{mem.naoTirar}}" hint-placeholder-val="{{false}}"><span>{{mem.tirarTx}}</span></sc-if></div>
+  </aside></div>
+</sc-if>
+
+<sc-if value="{{hasSai}}" hint-placeholder-val="{{false}}">
+  <div class="scrim end"><aside class="drawer fx" role="dialog" aria-modal="true" aria-label="{{sai.t}}" style="width:min(640px,100%)">
+    <div class="dtop"><h2>{{sai.t}}</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+    <div class="dbody">
+      <sc-if value="{{sai.nada}}" hint-placeholder-val="{{false}}"><div class="note ok"><b>Nada fica para trás.</b> {{sai.p}} não responde por conta de serviço, link ativo nem proposta aberta.</div></sc-if>
+      <sc-if value="{{sai.tem}}" hint-placeholder-val="{{true}}"><p style="margin:0">{{sai.p}} pode ter guardado estas chaves e endereços. Escolha o que fazer com cada um.</p></sc-if>
+      <sc-for list="{{sai.itens}}" as="k" hint-placeholder-count="2"><fieldset style="border:1px solid #CBD8D4;border-radius:16px;padding:14px;margin:0;min-width:0" class="stack"><legend style="padding:0 6px;font-weight:600">{{k.tipo}} <span class="mono">{{k.n}}</span></legend><span class="muted">{{k.uso}}</span>
+        <div class="stack" style="gap:8px" role="radiogroup" aria-label="{{k.al}}"><button class="opt" role="radio" aria-checked="{{k.a}}" aria-disabled="{{k.trava}}" onClick="{{k.assume}}"><i></i><span><b>{{k.at}}</b><br><span class="muted">{{k.ad}}</span></span></button><button class="opt" role="radio" aria-checked="{{k.r}}" onClick="{{k.revoga}}"><i></i><span><b>Revogar</b><br><span class="muted">{{k.rd}}</span></span></button></div></fieldset></sc-for>
+      <sc-for list="{{sai.props}}" as="p" hint-placeholder-count="0"><div class="note"><b>{{p.n}}</b> continua aberta, com o nome de {{sai.p}} como autor.</div></sc-for>
+      <sc-if value="{{sai.pronto}}" hint-placeholder-val="{{false}}"><label class="field">Por que está saindo (vai para a auditoria)<input id="motivo-saida" autocomplete="off" value="{{sai.motivo}}" onInput="{{sai.setM}}" onChange="{{sai.setM}}"></label>
+      <label class="field"><span>Código do segundo fator <span class="demo">(nesta demonstração, 123456)</span></span><input id="codigo-saida" class="mono" inputmode="numeric" maxlength="6" value="{{sai.cod}}" onInput="{{sai.setC}}" onChange="{{sai.setC}}"></label></sc-if>
+    </div>
+    <div class="dfoot"><span role="status" style="{{sai.es}}">{{sai.estado}}</span><button class="btn danger" onClick="{{sai.go}}">{{sai.bt}}</button></div>
+  </aside></div>
+</sc-if>
+
+<sc-if value="{{hasFeito}}" hint-placeholder-val="{{false}}">
+  <div class="scrim mid top"><div class="modal" role="dialog" aria-modal="true" aria-label="{{ft.t}}" style="width:min(620px,100%)">
+    <h2>{{ft.t}}</h2>
+    <p style="margin:0">{{ft.tx}}</p>
+    <sc-for list="{{ft.chaves}}" as="k" hint-placeholder-count="1"><div class="note stack" style="gap:8px"><b>{{k.n}}</b><span class="muted">{{k.d}}</span><code class="code">{{k.v}}</code><div><button class="btn sm" onClick="{{k.copy}}">{{k.cl}}</button></div></div></sc-for>
+    <div class="between"><a href="{{ft.href}}">Ver o registro na auditoria</a><button class="btn ink" onClick="{{ft.fim}}">{{ft.ok}}</button></div>
+  </div></div>
+</sc-if>
+
+<sc-if value="{{inviting}}" hint-placeholder-val="{{false}}">
+  <div class="scrim mid"><div class="modal" role="dialog" aria-modal="true" aria-label="Convidar pessoa">
+    <div class="between" style="flex-wrap:nowrap"><h2>Convidar pessoa</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+    <form onSubmit="{{sendInv}}" novalidate>
+      <label class="field">E-mail<input id="convite" type="email" autocomplete="off" value="{{invMail}}" onInput="{{setInvMail}}" onChange="{{setInvMail}}" placeholder="nome@empresa.example"></label>
+      <div class="stack" role="radiogroup" aria-label="Papel" style="gap:8px"><sc-for list="{{invRoles}}" as="o" hint-placeholder-count="2"><button type="button" class="opt" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}"><i></i><span><b>{{o.label}}</b><br><span class="muted">{{o.hint}}</span></span></button></sc-for></div>
+      <span class="muted">{{invNota}}</span>
+      <p class="err" role="alert">{{invErr}}</p>
+      <div class="row" style="justify-content:flex-end"><button type="submit" class="btn ink">Convidar</button></div>
+    </form>
+  </div></div>
+</sc-if>
+
+<sc-if value="{{hasAp}}" hint-placeholder-val="{{false}}">
+  <div class="scrim mid"><div class="modal" role="dialog" aria-modal="true" aria-label="{{ap.t}}">
+    <div class="between" style="flex-wrap:nowrap"><h2>{{ap.t}}</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+    <form onSubmit="{{ap.go}}" novalidate>
+      <sc-if value="{{ap.troca}}" hint-placeholder-val="{{false}}"><label class="field"><span>Código do aparelho atual <span class="demo">(nesta demonstração, 123456)</span></span><input id="cod-atual" class="mono" inputmode="numeric" maxlength="6" value="{{ap.c1}}" onInput="{{ap.s1}}" onChange="{{ap.s1}}"></label></sc-if>
+      <p style="margin:0">No aplicativo autenticador do novo aparelho, digite esta chave:</p><code class="code">DEMO DEMO DEMO 2026</code>
+      <label class="field"><span>Código que o novo aparelho mostrou <span class="demo">(nesta demonstração, 123456)</span></span><input id="cod-novo" class="mono" inputmode="numeric" maxlength="6" value="{{ap.c2}}" onInput="{{ap.s2}}" onChange="{{ap.s2}}"></label>
+      <p class="err" role="alert">{{ap.erro}}</p>
+      <div class="row" style="justify-content:flex-end"><button type="submit" class="btn ink">{{ap.ok}}</button></div>
+    </form>
+  </div></div>
+</sc-if>
+<sc-if value="{{pd.aberto}}" hint-placeholder-val="{{false}}">
+  <div class="scrim mid top"><div class="modal" role="dialog" aria-modal="true" aria-label="Pedir dados reais">
+    <div class="between" style="flex-wrap:nowrap"><h2>{{pd.bt}}</h2><button class="x" onClick="{{pd.fecha}}" aria-label="Fechar">×</button></div>
+    <p style="margin:0">Vai para {{pd.quem}}. A resposta aparece aqui e em Avisos.</p>
+    <label class="field">Para que você precisa<textarea id="pedido" rows="3" maxlength="300" value="{{pd.texto}}" onInput="{{pd.set}}" onChange="{{pd.set}}"></textarea></label>
+    <p class="err" role="alert">{{pd.erro}}</p>
+    <div class="row" style="justify-content:flex-end"><button class="btn ink" onClick="{{pd.envia}}">Enviar pedido</button></div>
+  </div></div>
+</sc-if>
+  <sc-if value="{{hasCf}}" hint-placeholder-val="{{false}}">
+    <div class="scrim mid top">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-label="{{cf.title}}">
+        <h2>{{cf.title}}</h2>
+        <p style="margin:0;line-height:1.55;white-space:pre-line">{{cf.body}}</p>
+        <form onSubmit="{{cfGo}}" novalidate>
+          <sc-if value="{{cf.prazo}}" hint-placeholder-val="{{false}}"><div class="field"><span id="pzl">Por quanto tempo</span><div class="row" role="group" aria-labelledby="pzl"><sc-for list="{{prazos}}" as="t" hint-placeholder-count="4"><button type="button" class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div><span class="{{prazoC}}" style="font-weight:400" role="status">{{prazoT}}</span></div></sc-if>
+          <sc-if value="{{cf.reason}}" hint-placeholder-val="{{false}}"><label class="field">{{cf.reasonL}}<input id="motivo" autocomplete="off" value="{{reason}}" onInput="{{setReason}}" onChange="{{setReason}}"></label></sc-if>
+          <sc-if value="{{cf.mfa}}" hint-placeholder-val="{{false}}"><label class="field"><span>Código do segundo fator <span class="demo">(nesta demonstração, 123456)</span></span><input id="codigo" class="mono" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{code}}" onInput="{{setCode}}" onChange="{{setCode}}"></label></sc-if>
+          <p class="err" role="alert">{{erro}}</p>
+          <div class="row" style="justify-content:flex-end"><button type="button" class="btn" onClick="{{cfBack}}">Voltar</button><button type="submit" class="{{cfCls}}">{{cf.ok}}</button></div>
+        </form>
+      </div>
+    </div>
+  </sc-if>
+  <div class="proto"><button class="statesbtn" onClick="{{toggleModes}}" aria-expanded="{{hasModes}}">Protótipo: estados</button>
+  <sc-if value="{{hasModes}}" hint-placeholder-val="{{false}}">
+    <div class="statesbox" role="group" aria-label="Simular estado"><sc-for list="{{modeBtns}}" as="m" hint-placeholder-count="4"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}">{{m.label}}</button></sc-for></div>
+  </sc-if></div>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status">{{toast}}</div></sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+state=Object.assign({mode:'ok',pz:30,toast:'',cf:null,reason:'',code:'',erro:'',modes:false,copiou:'',pdAb:false,pdTx:'',pdEr:''},this.init());
+say(t,x){clearTimeout(this.tt);this.setState(Object.assign({toast:t},x||{}));this.tt=setTimeout(()=>this.setState({toast:''}),4200);}
+copia(texto,k){const fim=(v)=>{this.setState({copiou:v});clearTimeout(this.tc);this.tc=setTimeout(()=>this.setState({copiou:''}),2400);};const nao=()=>fim('!'+k);try{navigator.clipboard.writeText(texto).then(()=>fim(k),nao);}catch(e){nao();}}
+rot(k,t){return this.state.copiou===k?'Copiado':this.state.copiou==='!'+k?'Não copiou: selecione o texto':t;}
+// Pergunta antes de agir. go(motivo,codigo) devolve o resultado da ação; se ela recusar, a janela fica e diz por quê.
+ask(c){this.setState({cf:Object.assign({ok:'Confirmar',reasonL:'Motivo (vai para a auditoria)'},c),pz:30,reason:'',code:'',erro:''});}
+shut(x){this.setState(Object.assign({cf:null,modes:false,erro:'',pdAb:false},this.closed(),x||{}));}
+field(k){return (e)=>this.setState({[k]:e.target.value,erro:'',pdEr:''});}
+segs(key,list,ao){const cur=this.state[key];return list.map(([v,l])=>({label:l,on:cur===v,c:'seg'+(cur===v?' on':''),pick:()=>{this.setState({[key]:v});if(ao)ao(v);}}));}
+lista(l){return l.length<2?l.join(''):l.slice(0,-1).join(', ')+' e '+l[l.length-1];}
+// ação própria desta tela: confere o código como a base confere
+fator(c){if(String(c||'')!==window.sg.MFA)window.sg.nao('Código incorreto. Nesta demonstração, use '+window.sg.MFA+'.');}
+// Pedido de dados reais: o mesmo tipo usado em "Usar este dado", para os dois lugares mostrarem a mesma situação
+pedidoReais(sg){
+const s=this.state,eu=sg.prazoReais(sg.dados.pessoas[sg.eu.id]),quem=sg.pessoas().filter(p=>p.reais&&['admin','owner'].includes(p.papel)&&p.id!==sg.eu.id),nomes=this.lista(quem.map(p=>p.nome));
+const p=sg.meusPedidos().find(x=>x.tipo==='dados_reais'||x.tipo==='reais'),ab=p&&p.sit==='enviado';
+return {aberto:s.pdAb,quem:nomes,texto:s.pdTx,erro:s.pdEr,set:this.field('pdTx'),fecha:()=>this.setState({pdAb:false,pdEr:''}),
+pode:(!sg.eu.reais||eu.e==='perto')&&!ab,bt:eu.e==='perto'?'Pedir a renovação':eu.e==='venceu'?'Pedir de novo':'Pedir dados reais',abre:()=>this.setState({pdAb:true,pdTx:'',pdEr:''}),
+tem:!!p&&(ab||!sg.eu.reais),diz:!p?'':ab?'Pedido enviado a '+this.lista(p.para.map(sg.nome))+', '+sg.hora(p.quando)+'. Aguardando resposta.':p.sit==='recusado'?'Pedido recusado por '+sg.nome(p.por)+': '+p.resposta:'Pedido atendido por '+sg.nome(p.por)+', '+sg.hora(p.em)+'.',
+envia:()=>{const r=sg.pedir({tipo:'dados_reais',para:quem.map(x=>x.id),texto:s.pdTx,sobre:'dados_reais'});if(!r.ok){this.setState({pdEr:r.erro==='Escreva o pedido.'?'Diga para que você precisa do dado real.':r.erro});return;}this.say('Pedido enviado a '+nomes,{pdAb:false});}};}
+componentDidMount(){if(typeof document==='undefined')return;
+this.onKey=(e)=>{if(e.key!=='Escape'||document.querySelector('.tp [aria-modal=true]'))return;const s=this.state;if(s.cf)this.setState({cf:null,erro:''});else if(s.pdAb)this.setState({pdAb:false});else if(!this.segura||!this.segura())this.shut();};
+document.addEventListener('keydown',this.onKey);}
+componentWillUnmount(){if(this.onKey)document.removeEventListener('keydown',this.onKey);[this.tt,this.tw,this.tc].forEach(clearTimeout);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,'Acesso')?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const s=this.state,m=this.meta,c=s.cf||{},v=this.view(s,sg);
+const blanks={vazio:m.vazio&&{color:'#C8F560',title:m.vazio[0],text:m.vazio[1],label:m.vazio[2],on:()=>m.vazio[3](this)},
+erro:{color:'#FF9C8F',title:m.erro[0],text:m.erro[1]+' ID da requisição: '+m.erro[2]+'.',label:'Tentar de novo',on:()=>{this.shut({mode:'carregando'});this.tw=setTimeout(()=>this.setState({mode:'ok'}),900);}}};
+const b=blanks[s.mode];
+return Object.assign({
+isLive:!b&&s.mode!=='carregando',isLoading:s.mode==='carregando',isBlank:!!b,blank:b||blanks.erro,loadingText:m.carregando,
+prazos:this.segs('pz',[[7,'7 dias'],[30,'30 dias'],[90,'90 dias'],[0,'Sem prazo']]),prazoC:s.pz?'muted':'note warn',prazoT:s.pz?'Vale até '+sg.diaEm(s.pz).slice(8,10)+'/'+sg.diaEm(s.pz).slice(5,7)+'. Três dias antes, avisamos quem recebe e você.':'Fica aberto até alguém retirar. A lista de membros mostra “sem prazo”.',
+hasCf:!!s.cf,cf:c,reason:s.reason,code:s.code,erro:s.erro,setReason:this.field('reason'),setCode:this.field('code'),cfCls:'btn '+(c.danger?'danger':'ink'),cfBack:()=>this.setState({cf:null,erro:''}),
+cfGo:(e)=>{e.preventDefault();const st=this.state;if(!st.cf)return;const go=st.cf.go,r=go(st.reason,st.code);if(r&&r.ok===false){this.setState({erro:r.erro});return;}if(this.state.cf&&this.state.cf.go===go)this.setState({cf:null,erro:''});},
+closeAll:()=>this.shut(),pd:this.pedidoReais(sg),
+hasModes:s.modes,toggleModes:()=>this.setState({modes:!s.modes}),
+modeBtns:[['ok','Normal'],['carregando','Carregando']].concat(m.vazio?[['vazio','Vazio']]:[],[['erro','Erro']],m.modos||[]).map(x=>({label:x[1],on:s.mode===x[0],pick:()=>this.shut({mode:x[0]})})),
+hasToast:!!s.toast,toast:s.toast},v);}
+
+meta={erro:['Os membros não carregaram.','Os acessos continuam valendo como estavam.','req_c1c07fbb'],carregando:'Carregando pessoas, convites e permissões…'};
+NIV={operator:1,reviewer:2,admin:3,owner:4};
+FAZ={operator:['Envia, importa e acompanha arquivos','Usa o dado pseudonimizado','Cria links e revoga os seus'],reviewer:['Libera ou recusa retidos','Revoga qualquer link','Lê e exporta a auditoria'],admin:['Muda regras, contratos e conexões','Cuida de pessoas e contas de serviço','Apaga conteúdo'],owner:['Dá e tira o papel de Administrador','Liga a entrada pelo Google','Sempre vê dado real']};
+RES={operator:'Envia, acompanha, cria links e usa o dado pseudonimizado.',reviewer:'Tudo do Operador, e libera ou recusa retidos.',admin:'Tudo do Revisor, e muda regras, contratos, conexões e pessoas.',owner:'Tudo do Administrador, e gerencia Administradores.'};
+ABA={membros:'Membros',convites:'Convites',papeis:'Papeis',sso:'SSO',seguranca:'Seguranca'};
+init(){return {tab:'Membros',mem:null,sai:null,esc:{},sMot:'',sCod:'',sErr:'',feito:null,inv:false,invMail:'',invRole:'operator',invErr:'',dom:'',ap:false,c1:'',c2:'',apErr:''};}
+closed(){return {mem:null,sai:null,inv:false,ap:false};}
+segura(){return !!this.state.feito;}
+abrir(sg){const o={},p=sg.q('pessoa');if(this.ABA[sg.q('aba')])o.tab=this.ABA[sg.q('aba')];if(p&&sg.pode('Acesso')&&sg.pessoas().some(x=>x.id===p))o.mem=p;return o;}
+mail(p){return p.mail||p.id+'@empresa.example';}
+view(s,sg){
+const eu=sg.eu,so=!eu.administra,tab=so?'Seguranca':s.tab,NIV=this.NIV,P=sg.pessoas().slice().sort((a,b)=>NIV[b.papel]-NIV[a.papel]),E=sg.dados;
+const org=E.org||{},donos=P.filter(p=>p.papel==='owner'),nomesDonos=this.lista(donos.map(p=>p.nome));
+const pz=(p)=>sg.prazoReais(p),perto=P.filter(p=>pz(p).e==='perto'),nReal=P.filter(p=>p.reais).length,semF=P.filter(p=>!p.mfa),aberto=(p,t)=>P.length&&E.pedidos.find(x=>x.de===p.id&&x.sit==='enviado'&&(x.tipo==='dados_reais'||x.tipo==='reais')&&x.para.includes(eu.id));
+const emDias=(n)=>n<1?'hoje':n===1?'amanhã':'em '+n+' dias';
+const sobre=(p)=>p.id!==eu.id&&(eu.nivel>=4||NIV[p.papel]<3);
+const abre=(id)=>()=>{sg.endereco({pessoa:id});this.shut({mem:id});};
+const rows=P.map(p=>({name:p.nome+(p.id===eu.id?' (você)':''),mail:this.mail(p),role:sg.PAPEL[p.papel]+(p.suspensa?', suspenso':''),tr:p.suspensa?'fora':'',via:'via'+(p.reais?' passa':'')+({perto:' perto',venceu:' venceu'}[pz(p).e]||''),v:pz(p).ate&&p.reais?'--v:'+(56+Math.round(8+32*Math.min(1,pz(p).dias/90)))+'%':'',prz:pz(p).t,ve:p.reais?'Vê dado real, '+pz(p).t:pz(p).e==='venceu'?'Dado real '+pz(p).t:'Vê pseudonimizado',
+fator:p.mfa?'ativo':org.exigeFator?'ativa ao entrar':'desligado',fc:'tagd '+(p.mfa?'on':'off'),acao:aberto(p)?'Responder':sobre(p)?'Gerenciar':'Ver',al:(sobre(p)?'Gerenciar ':'Ver ')+p.nome,open:abre(p.id)}));
+// ---- pessoa aberta
+const M=P.find(p=>p.id===s.mem),cr=M?sg.criadoPor(M.id):null;let mem={},roleOpts=[];
+const conceder=(p,dar,depois)=>this.ask({prazo:dar,title:(!dar?'Retirar dados reais de ':p.reais?'Renovar os dados reais de ':'Conceder dados reais a ')+p.nome+'?',body:dar?p.nome+(p.reais?' continua a ver e baixar':' passa a ver e baixar')+' dado pessoal sem pseudônimo. Cada uso fica na auditoria.':'Vale na próxima ação. Endereços já emitidos param em até 5 minutos.',reason:true,mfa:true,ok:!dar?'Retirar':p.reais?'Renovar':'Conceder',go:(m,c)=>{const r=sg.dadosReais(p.id,dar,m,c,dar?this.state.pz:undefined);if(r.ok){if(depois)depois();this.say(dar?p.nome+' vê dado real '+r.fica:p.nome+' voltou a ver só o pseudonimizado');}return r;}});
+if(M){const ped=aberto(M),ss=sobre(M),quais=['operator','reviewer','admin','owner'].filter(r=>eu.nivel>=4||NIV[r]<3),ult=M.papel==='owner'&&donos.length<2;
+const coisas=cr.contas.map(k=>({n:k.nome,t:'conta de serviço, uso '+k.uso,href:sg.url('Chaves',{conta:k.nome})})).concat(cr.links.map(l=>({n:l.nome,t:'link de envio, '+l.falta,href:sg.url('Links',{id:l.id})})),cr.propostas.map(q=>({n:q.conj+', contrato v'+q.versao,t:'proposta aberta',href:sg.url('Contrato',{c:q.conj})})));
+const podePapel=ss&&!ult;
+mem={name:M.nome,primeiro:M.nome.split(' ')[0],mail:this.mail(M),visto:M.suspensa?'suspenso':M.visto==='agora'?'conectado agora':'último acesso '+M.visto,
+temPed:!!ped,pedT:M.nome+' pede dados reais, '+(ped?sg.hora(ped.quando):''),pedTx:ped?ped.texto:'',atende:()=>conceder(M,true,()=>{if(ped)sg.responder(ped.id,true,'');}),
+nega:()=>this.ask({title:'Recusar o pedido de '+M.nome+'?',body:M.nome+' lê o motivo em Avisos.',reason:true,reasonL:'Motivo',ok:'Recusar o pedido',danger:true,go:(m)=>{const r=sg.responder(ped.id,false,m);if(r.ok)this.say('Pedido recusado. '+M.nome+' vê o motivo.');return r;}}),
+podePapel,papelTx:M.id===eu.id?sg.PAPEL[M.papel]+'. Ninguém muda o próprio papel.':ult?'Proprietário. É o único: promova outra pessoa antes de mudar.':!ss?sg.PAPEL[M.papel]+'. Só um Proprietário muda: '+nomesDonos+'.':eu.nivel<4?'Administrador e Proprietário são papéis que só '+nomesDonos+' dá.':'',
+realTx:M.papel==='owner'?'Vê dado real. Vem com o papel de Proprietário.':M.reais?'Vê e baixa dado pessoal real '+pz(M).t+'.'+(M.reaisPor?' Concedido por '+sg.nome(M.reaisPor)+' em '+M.reaisDe.slice(8,10)+'/'+M.reaisDe.slice(5,7)+'.':'')+(pz(M).e==='perto'?' Vence '+emDias(pz(M).dias)+'.':''):(pz(M).e==='venceu'?'O acesso a dado real '+pz(M).t+'. ':'')+'Vê só dado mascarado e pseudonimizado.'+(eu.concedeReais?'':' '+sg.TEXTOS.dadosReais),podeReal:eu.concedeReais&&M.id!==eu.id&&M.papel!=='owner',realC:'note between'+(['perto','venceu'].includes(pz(M).e)?' warn':''),realL:M.reais?'Retirar':pz(M).e==='venceu'?'Conceder de novo':'Conceder',toggle:()=>conceder(M,!M.reais),podeRenovar:eu.concedeReais&&M.id!==eu.id&&!!M.reais&&M.papel!=='owner'&&!ped,renova:()=>conceder(M,true),pedL:M.reais?'Renovar o acesso':'Conceder dados reais',
+coisas,nada:!coisas.length,podeTirar:ss&&M.papel!=='owner',naoTirar:!(ss&&M.papel!=='owner'),tirarTx:M.id===eu.id?'Para sair, peça a outro Administrador ou Proprietário.':M.papel==='owner'?'Um Proprietário só sai depois de deixar de ser Proprietário.':'Só um Proprietário suspende ou remove Administradores: '+nomesDonos+'.',
+susL:M.suspensa?'Reativar':'Suspender',suspend:()=>{const v=!M.suspensa;this.ask({title:(v?'Suspender ':'Reativar ')+M.nome+'?',body:v?M.nome+' sai agora e não consegue entrar. Contas de serviço e links dele ou dela continuam valendo.':M.nome+' volta a entrar, com o mesmo papel.',reason:v,ok:v?'Suspender':'Reativar',go:(m)=>{const r=sg.mudar((D)=>{sg.exige(3,'Suspender');if(v&&!m.trim())sg.nao('Escreva o motivo.');D.pessoas[M.id].suspensa=v;},{acao:v?'member.suspend':'member.reactivate',alvo:M.nome,motivo:m.trim(),mudou:v?'- acesso: ativo\n+ acesso: suspenso':'- acesso: suspenso\n+ acesso: ativo',ref:M.id});if(r.ok)this.say(v?M.nome+' está sem acesso':M.nome+' pode entrar de novo');return r;}});},
+remove:()=>this.shut({sai:M.id,esc:{},sMot:'',sCod:'',sErr:''})};
+roleOpts=quais.map(r=>({label:sg.PAPEL[r],hint:this.RES[r],on:M.papel===r,pick:()=>{if(M.papel===r)return;this.ask({title:M.nome+' passa a ser '+sg.PAPEL[r]+'?',body:'Hoje: '+sg.PAPEL[M.papel]+'. '+this.RES[M.papel]+'\nDepois: '+sg.PAPEL[r]+'. '+this.RES[r]+''+(M.papel==='owner'?'\n\nDeixa de ver dado real. Para continuar, precisa de uma concessão com prazo.':'')+'\n\nVale na próxima ação de '+M.nome+'.',ok:'Mudar papel',go:()=>{const x=sg.mudarPapel(M.id,r);if(x.ok)this.say(M.nome+' agora é '+sg.PAPEL[r]);return x;}});}}));}
+// ---- saída de uma pessoa
+const S=P.find(p=>p.id===s.sai);let sai={};
+if(S){const d=sg.criadoPor(S.id),set=(k,v)=>()=>this.setState({esc:Object.assign({},s.esc,{[k]:v}),sErr:''});
+const itens=d.contas.map(k=>{const tr=k.escopos.includes('dados:baixar_reais')&&!eu.reais;return {id:k.nome,tipo:'Conta de serviço',n:k.nome,uso:'Último uso: '+k.uso,al:'O que fazer com a conta '+k.nome,trava:tr,at:'Assumir e trocar a chave',ad:tr?'Esta conta baixa dado real. Só quem tem dados reais assume.':'Você vira responsável. A chave de hoje para na hora, e a nova aparece uma vez.',rd:'A conta para de vez. O que depende dela falha.'};})
+.concat(d.links.map(l=>({id:l.id,tipo:'Link de envio',n:l.nome,uso:l.usado+' de '+l.max+' envios usados, '+l.falta,al:'O que fazer com o link '+l.nome,trava:false,at:'Assumir e trocar o endereço',ad:'Você vira responsável. O endereço de hoje para de abrir; envie o novo a quem usa.',rd:'O link para de vez. O que já chegou fica.'})))
+.map(k=>Object.assign(k,{a:s.esc[k.id]==='assumir',r:s.esc[k.id]==='revogar',assume:k.trava?()=>{}:set(k.id,'assumir'),revoga:set(k.id,'revogar')}));
+const falta=itens.filter(k=>!s.esc[k.id]).map(k=>k.n);
+sai={pronto:!falta.length,bt:'Remover '+S.nome.split(' ')[0],t:'Remover '+S.nome,p:S.nome.split(' ')[0],itens,nada:!itens.length&&!d.propostas.length,tem:itens.length>0,props:d.propostas.map(p=>({n:'A proposta de contrato v'+p.versao+' de '+p.conj})),motivo:s.sMot,cod:s.sCod,setM:(e)=>this.setState({sMot:e.target.value,sErr:''}),setC:(e)=>this.setState({sCod:e.target.value,sErr:''}),
+es:s.sErr?'color:#8A1F12;font-weight:600;flex:1 1 200px':'color:#4A6366;flex:1 1 200px',estado:s.sErr||(falta.length?'Falta escolher: '+this.lista(falta)+'.':'Diga o motivo e confirme. O acesso cai na hora.'),
+go:()=>{const r=sg.removerPessoa(S.id,s.esc,s.sMot,s.sCod);if(!r.ok){this.setState({sErr:r.erro});return;}
+const novas=d.contas.filter(k=>s.esc[k.nome]==='assumir').map(k=>({n:'Chave nova de '+k.nome,d:'Aparece só agora. Guarde no cofre de quem usa a conta.',v:r.chaves[k.nome]}));
+const ends=d.links.filter(l=>s.esc[l.id]==='assumir').map(l=>({n:'Endereço novo de '+l.nome,d:'Envie a quem usa o link. Fica também em Links de envio.',v:sg.enderecoDoLink(sg.link(l.id)),link:l.id}));
+const rev=itens.filter(k=>k.r).map(k=>k.n);
+sg.endereco({pessoa:null});this.shut({feito:{nome:S.nome,itens:novas.concat(ends),rev,reg:r.registro,chave:novas.length>0}});}};}
+const F=s.feito;
+// ---- minha segurança
+const eus=E.pessoas[eu.id],ajuste=(o)=>sg.mudar((D)=>{o.faz(D.pessoas[eu.id],D);},{acao:'setting.change',alvo:o.alvo,mudou:o.mudou,ref:eu.id});
+const seg={c:'chip '+(eu.mfa?'ok':'warn'),chip:eu.mfa?'Ativo desde '+(eus.fatorDesde||'02/11'):'Desligado',tem:eu.mfa,
+pra:eu.nivel>=3?'Pedimos o código para liberar, apagar conteúdo, conceder dados reais e mexer em contas de serviço.':eu.nivel===2?'Pedimos o código para entrar e para liberar um retido.':'Pedimos o código para entrar.',
+aparelhoL:eu.mfa?'Trocar de aparelho':'Ativar o segundo fator',aparelho:()=>this.shut({ap:true,c1:'',c2:'',apErr:''}),rec:eus.rec?eus.rec.length+' códigos de recuperação valem, gerados às '+eus.recDe+'.':eu.mfa?'Sem o aparelho? Um código de recuperação entra no lugar dele.':'Sem ele, a senha sozinha abre a sua conta.',
+codigos:()=>this.ask({title:'Gerar códigos de recuperação?',body:'Os códigos anteriores deixam de valer. Os novos aparecem uma vez.',mfa:true,ok:'Gerar códigos',go:(m,c)=>{const n=[0,1,2,3].map(()=>'RC-'+[0,1].map(()=>Math.random().toString(36).slice(2,6).toUpperCase().padEnd(4,'7')).join('-'));const r=sg.mudar((D)=>{this.fator(c);D.pessoas[eu.id].rec=n;D.pessoas[eu.id].recDe='14:06';},{acao:'setting.change',alvo:'Códigos de recuperação de '+eu.nome,mudou:'- códigos anteriores\n+ 4 códigos novos',ref:eu.id});if(r.ok)this.setState({feito:{cods:n,reg:r.registro}});return r;}}),
+papel:eu.papelNome,reais:eu.reais?'Vê e baixa dado real, '+pz(eus).t:'Só mascarado e pseudonimizado',temPz:['perto','venceu'].includes(pz(eus).e),pz:pz(eus).e==='perto'?'Seu acesso a dado real vence '+emDias(pz(eus).dias)+', em '+pz(eus).ate+'. Depois disso, você vê só o pseudonimizado.':'Seu acesso a dado real '+pz(eus).t+'. Para voltar a ver, peça de novo.',outra:eu.id==='rafa'&&!eus.semNote,
+encerra:()=>this.ask({title:'Encerrar a sessão do notebook?',body:'Quem estiver usando volta para a tela de entrada.',ok:'Encerrar sessão',go:()=>{const r=ajuste({alvo:'Sessão do notebook, São Paulo',mudou:'- sessão: aberta\n+ sessão: encerrada',faz:(p)=>{p.semNote=true;}});if(r.ok)this.say('Sessão do notebook encerrada');return r;}})};
+const ap={t:eu.mfa?'Trocar de aparelho':'Ativar o segundo fator',troca:eu.mfa,ok:eu.mfa?'Trocar':'Ativar',c1:s.c1,c2:s.c2,s1:(e)=>this.setState({c1:e.target.value,apErr:''}),s2:(e)=>this.setState({c2:e.target.value,apErr:''}),erro:s.apErr,
+go:(e)=>{e.preventDefault();const era=eu.mfa,r=ajuste({alvo:'Segundo fator de '+eu.nome,mudou:era?'- aparelho anterior\n+ aparelho novo':'- segundo fator: desligado\n+ segundo fator: ativo',faz:(p)=>{if(era)this.fator(s.c1);this.fator(s.c2);p.mfa=true;p.fatorDesde='24/12, 14:06';}});if(!r.ok){this.setState({apErr:r.erro});return;}this.say(era?'Aparelho trocado':'Segundo fator ativo',{ap:false});}};
+const inv=sg.convites(),papeis=['operator','reviewer','admin'].filter(r=>eu.nivel>=4||r!=='admin'),exq=org.exigeFator;
+return {
+headline:tab==='Seguranca'?(eu.mfa?'Seu segundo fator está ativo.':'Sua conta está sem segundo fator.'):tab==='Convites'?(inv.length?inv.length+(inv.length===1?' convite ainda não foi aceito.':' convites ainda não foram aceitos.'):'Nenhum convite em aberto.'):nReal+' de '+P.length+' pessoas veem dado pessoal real.',sub:tab!=='Membros'||!perto.length?'':perto.length===1?'O acesso de '+perto[0].nome+' vence '+emDias(pz(perto[0]).dias)+'.':perto.length+' acessos vencem nos próximos 3 dias.',
+podeConvidar:!so,convidar:()=>this.shut({inv:true,invMail:'',invErr:'',invRole:'operator'}),
+temAbas:!so,tabs:this.segs('tab',[['Membros','Pessoas'],['Convites','Convites'+(inv.length?' '+inv.length:'')],['Papeis','Papéis'],['SSO','Google'],['Seguranca','Minha segurança']],(v)=>sg.endereco({aba:v==='Membros'?null:Object.keys(this.ABA).find(k=>this.ABA[k]===v),pessoa:null})),
+isMembros:tab==='Membros',isConvites:tab==='Convites',isPapeis:tab==='Papeis',isSso:tab==='SSO',isMinha:tab==='Seguranca',rows,seg,quemDa:sg.TEXTOS.dadosReais,donos:nomesDonos,
+exige:{pc:exq?'muted':'',texto:exq?'Segundo fator exigido de todos desde '+exq.quando+', por '+sg.nome(exq.quem)+'.':semF.length?this.lista(semF.map(p=>p.nome))+(semF.length>1?' estão':' está')+' sem segundo fator.':'Todos usam segundo fator.',label:exq?'Deixar de exigir':'Exigir de todos',
+go:()=>this.ask({title:exq?'Deixar de exigir o segundo fator?':'Exigir segundo fator de todos?',body:exq?'Quem já ativou continua com ele. Pessoas novas podem entrar só com senha.':semF.length?this.lista(semF.map(p=>p.nome))+(semF.length>1?' ativam':' ativa')+' no próximo acesso, antes de entrar.':'Todos já usam. Pessoas novas vão ativar antes de entrar.',mfa:true,ok:exq?'Deixar de exigir':'Exigir de todos',go:(m,c)=>{const r=sg.mudar((D)=>{sg.exige(3,'Mudar esta exigência');this.fator(c);D.org=Object.assign({},D.org,{exigeFator:exq?null:{quem:eu.id,quando:'14:06'}});},{acao:'setting.change',alvo:'Segundo fator de todos',mudou:exq?'- exigido\n+ opcional':'- opcional\n+ exigido',ref:'organizacao'});if(r.ok)this.say(exq?'Segundo fator voltou a ser opcional':'Segundo fator exigido de todos');return r;}})},
+invites:inv.map(i=>({mail:i.mail,role:sg.PAPEL[i.papel],st:i.sit,c:'chip '+(i.sit==='Expirado'?'warn':'info'),vale:i.sit!=='Expirado',href:sg.url('Cadastro',{convite:i.mail}),label:i.sit==='Expirado'?'Convidar de novo':'Reenviar',resend:()=>{const r=sg.reenviarConvite(i.mail);this.say(r.ok?'Convite renovado por 72 h. O anterior deixou de valer.':r.erro);},revoke:()=>this.ask({title:'Remover o convite?',body:'O endereço enviado a '+i.mail+' deixa de funcionar.',ok:'Remover convite',danger:true,go:()=>{const r=sg.removerConvite(i.mail);if(r.ok)this.say('Convite removido');return r;}})})),semConvites:!inv.length,
+degraus:['operator','reviewer','admin','owner'].map((r,i)=>{const a=5+i*6,q=P.filter(p=>p.papel===r).map(p=>p.nome);return {nome:sg.PAPEL[r],faz:this.FAZ[r].map(t=>({t})),quem:q.length?this.lista(q):'Ninguém ainda',agua:'M0 29H200',w:a*1.3,cima:'M100 5V'+(27-a),baixo:'M100 '+(31+a)+'V53'};}),
+sso:{dono:eu.nivel>=4,naoDono:eu.nivel<4,dominio:s.dom,set:this.field('dom'),erro:s.dom&&(!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(s.dom)||s.dom==='gmail.com')?'Use o domínio da empresa, não um provedor público.':''},
+hasMem:!!M&&!so,mem,roleOpts,hasSai:!!S&&!so,sai,
+hasFeito:!!F,ft:F?{t:F.cods?'Guarde estes códigos':F.nome+' não faz mais parte da organização.',tx:F.cods?'Cada um entra no lugar do aparelho, uma vez. Eles não aparecem de novo.':(F.rev.length?'Revogado: '+this.lista(F.rev)+'. ':'')+(F.itens.length?'Falta entregar o que mudou:':F.rev.length?'':'Nada ficou para trás.'),ok:F.cods||F.chave?'Já guardei':'Concluir',href:sg.url('Auditoria',{reg:F.reg}),fim:()=>this.setState({feito:null}),
+chaves:(F.cods?[{n:'Códigos de recuperação',d:'4 códigos',v:F.cods.join('\n')}]:F.itens).map((k,i)=>({n:k.n,d:k.d,v:k.v,cl:this.rot('f'+i,'Copiar'),copy:()=>{if(k.link){const r=sg.copiarLink(k.link);if(!r.ok)return;}this.copia(k.v,'f'+i);}}))}:{},
+inviting:s.inv&&!so,invMail:s.invMail,setInvMail:(e)=>this.setState({invMail:e.target.value,invErr:''}),invErr:s.invErr,invNota:'Entra vendo só o dado pseudonimizado.'+(eu.nivel<4?' Convite para Administrador é de '+nomesDonos+'.':''),
+invRoles:papeis.map(r=>({label:sg.PAPEL[r],hint:this.RES[r],on:s.invRole===r,pick:()=>this.setState({invRole:r})})),
+sendInv:(e)=>{e.preventDefault();const r=sg.convidar(s.invMail,s.invRole);if(!r.ok){this.setState({invErr:r.erro});return;}sg.endereco({aba:'convites'});this.say('Convite criado para '+r.id,{inv:false,tab:'Convites'});},
+hasAp:s.ap,ap};}
+}
+</script>
+</body>
+</html>

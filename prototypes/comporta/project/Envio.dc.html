@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>streamgate, envio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+*{box-sizing:border-box}
+a{color:#C8F560}a:hover{color:#E4FFA8}
+button{font:inherit;cursor:pointer;color:inherit}
+input,textarea,select{font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:3px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.app{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.bare{min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.railw{flex:none;display:flex}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+main{padding:22px clamp(14px,3vw,40px) 90px;display:flex;flex-direction:column;gap:20px;min-width:0;flex:1}
+.stage{background:radial-gradient(900px 460px at 70% 40%,#0F3A40 0%,#08232A 46%,#061A1E 100%);border:1px solid rgba(143,179,174,.16);border-radius:24px;padding:clamp(16px,2.4vw,30px);box-shadow:0 30px 70px rgba(0,0,0,.4);position:relative}
+.h1{margin:0;font:800 clamp(23px,2.2vw,31px)/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere}
+.h2{margin:0;font:700 24px/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.h3{margin:0;font:700 17px/1.25 'Bricolage Grotesque',sans-serif}
+.sub{margin:0;color:#9FC0BB;font-size:16px}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px}
+.big{font:700 34px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.dim{color:#9FC0BB}
+.paper{background:#F6F9F7;color:#0C1F22;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);min-width:0}
+.paper a,.drawer a,.modal a{color:#0B5563}
+.paper .dim,.drawer .dim,.modal .dim{color:#4A6366}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.push{margin-left:auto}
+.btn{min-height:42px;border-radius:99px;border:1px solid transparent;padding:6px 18px;font-weight:600;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.sm{min-height:36px;padding:4px 14px;font-size:14px}
+.lime,.paper a.lime,.drawer a.lime,.modal a.lime{background:#C8F560;color:#041316}.lime:hover{background:#E4FFA8;color:#041316}
+.ink,.paper a.ink,.drawer a.ink,.modal a.ink{background:#071A1E;color:#fff}.ink:hover{background:#153238;color:#fff}
+.line{border-color:#B9C9C4;background:#fff;color:#0C1F22}.line:hover{border-color:#0C1F22}
+.paper a.line,.drawer a.line,.modal a.line{color:#0C1F22}
+.ghost,.paper .stage a.ghost{border-color:rgba(143,179,174,.34);color:#E6F2EE}.ghost:hover{background:rgba(200,245,96,.12);color:#fff}
+.danger{background:#8A1F12;color:#fff}
+.btn.off{background:#E2EAE7;color:#5C7174;border-color:#CBD8D4;cursor:not-allowed}
+.txt{background:none;border:0;padding:4px 0;font-weight:600;color:#0B5563;text-decoration:underline;text-underline-offset:3px}
+.stage .txt,.dark .txt{color:#C8F560}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22}
+.tag{display:inline-flex;align-items:center;gap:7px;border-radius:8px;padding:3px 10px;font-weight:600;font-size:14px;white-space:nowrap;background:#E2EAE7;color:#2F4C4F}
+.tag.ok{background:#DDF4E6;color:#0E5B37}.tag.hold{background:#FFEBCB;color:#6B4200}.tag.bad{background:#FFE1DC;color:#8A1F12}.tag.info{background:#E3ECFF;color:#173B8C}
+.tag:before{content:'';width:7px;height:7px;background:currentColor;border-radius:99px}
+.tag.bad:before{border-radius:1px}.tag.info:before{transform:rotate(45deg);border-radius:1px}.tag.ok:before{height:4px;width:9px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #CBD8D4;padding:0 6px;scrollbar-width:thin}
+.tab{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px 10px;color:#3A5052;font-weight:600}
+.tab.on{color:#0C1F22;border-color:#0C1F22}
+.chip{min-height:36px;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22;padding:4px 14px;font-size:14px}
+.chip.on{background:#071A1E;border-color:#071A1E;color:#fff}
+.stage .chip{background:rgba(230,242,238,.06);border-color:rgba(143,179,174,.3);color:#E6F2EE}
+.stage .chip.on{background:#C8F560;border-color:#C8F560;color:#041316}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label{font-weight:600}
+.inp{width:100%;min-height:44px;border:1px solid #B9C9C4;border-radius:10px;padding:8px 12px;background:#fff;color:#0C1F22}
+textarea.inp{min-height:88px;resize:vertical}
+.err{color:#8A1F12;font-weight:600;margin:0}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7;color:#0C1F22;margin:0}
+.note.hold{background:#FFEBCB;color:#4D3000}.note.bad{background:#FFE1DC;color:#6E170C}.note.ok{background:#DDF4E6;color:#0A4429}.note.info{background:#E3ECFF;color:#10275F}
+.code{margin:0;background:#071A1E;color:#D7F5EE;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.overlay{position:fixed;inset:0;background:rgba(2,10,12,.64);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.overlay.side{justify-content:flex-end;padding:0}
+.modal{width:min(480px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#F6F9F7;color:#0C1F22;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px;animation:rise .2s both;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.drawer{width:min(500px,100%);height:100%;overflow:auto;background:#F6F9F7;color:#0C1F22;padding:24px;display:flex;flex-direction:column;gap:16px;animation:slide .25s both}
+.drawer>*,.modal>*{flex:none}
+.pop{position:absolute;z-index:20;background:#fff;color:#0C1F22;border-radius:14px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.45);border:1px solid #CBD8D4;width:min(320px,86vw);display:flex;flex-direction:column;gap:6px;animation:rise .18s both}
+.anchor{position:relative;display:inline-block}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;z-index:70;width:max-content;max-width:calc(100vw - 24px);text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.scen{position:fixed;right:14px;bottom:14px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.scen-btn{min-height:36px;border-radius:99px;border:1px dashed rgba(143,179,174,.6);background:#0E282E;color:#CFE3DE;padding:4px 14px;font-size:14px}
+.scen-pop{background:#0E282E;border:1px solid rgba(143,179,174,.34);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;width:250px;max-height:70vh;overflow:auto;color:#E6F2EE}
+.scen-pop b{padding:4px 8px;font-size:14px;color:#9FC0BB}
+.scen-pop button{flex:none;text-align:left;background:none;border:0;border-radius:8px;padding:8px}
+.scen-pop button:hover{background:rgba(200,245,96,.12)}
+.scen-pop button.on{background:#C8F560;color:#041316;font-weight:600}
+.tbl{overflow-x:auto}
+.tr{display:grid;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #E2EAE7;min-height:56px}
+.tr.th{min-height:40px;border-top:0;color:#4A6366;font-weight:600;font-size:14px}
+.tr:not(.th):hover{background:#EDF1EE}
+.tr>*{min-width:0;overflow-wrap:anywhere}
+.name{background:none;border:0;padding:6px 0;text-align:left;font:500 14px 'IBM Plex Mono',monospace;color:#0C1F22;overflow-wrap:anywhere}
+.name:hover{color:#0B5563;text-decoration:underline}
+.check{width:24px;height:24px;flex:none;border-radius:6px;border:2px solid #6B8083;background:#fff;padding:0;font:700 14px/1 'IBM Plex Sans';color:#fff}
+.check[aria-checked="true"],.check[aria-checked="mixed"]{background:#071A1E;border-color:#071A1E}
+.kv{display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:6px 12px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;overflow-wrap:anywhere}
+.skel{border-radius:10px;background:linear-gradient(90deg,#10343A,#1A4A50,#10343A);background-size:200% 100%;animation:sk 1.4s linear infinite;height:18px}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes sk{to{background-position:-200% 0}}
+@keyframes flow{from{background-position:0 0}to{background-position:36px 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.app main{padding-bottom:96px}
+.app .toast{bottom:80px}
+.hide-sm{display:none!important}
+.drawer,.modal{padding:18px}
+.tag{white-space:normal;overflow-wrap:normal;word-break:normal}
+}
+.form a,.card a,.pop a{color:#0B5563}.card a.ink,.form a.ink{color:#fff}.card a.line,.form a.line{color:#0C1F22}
+.form .dim,.card .dim,.pop .dim{color:#4A6366}
+.form .txt,.card .txt{color:#0B5563}
+.paper{position:relative}
+.btn{min-height:44px}.btn.sm{min-height:40px}.x{width:44px;height:44px}
+.btn.falta{background:#FFF6E6;color:#5A3700;border:1px dashed #8A5A00}
+.stage .btn.falta{background:rgba(255,194,102,.1);color:#FFE3B5;border-color:#FFC266}
+.stage .err{color:#FFC1B8}
+.mono-c{font:500 14px 'IBM Plex Mono',monospace}
+.chip{min-height:40px}
+.vaz{font-style:normal;color:#9FC0BB}
+.scen-pop a{padding:8px;color:#C8F560}
+@media (max-width:640px){.btn.sm,.chip,.txt,.name{min-height:44px}.scen-pop button{min-height:44px}}
+.abre{cursor:pointer;min-height:44px;display:list-item;padding:11px 0;color:#C8F560;font-weight:600;width:max-content}
+#ne:focus{outline:none}#ne{scroll-margin-top:24px}
+.toast{pointer-events:none}
+.modal .end span,.modal .mono{overflow-wrap:anywhere}
+.app:has(.drawer,.modal) .scen{visibility:hidden}
+.canal{display:grid;grid-template-columns:minmax(0,1.1fr) 44px minmax(0,1fr);gap:18px;margin-top:22px;align-items:stretch}
+.mouth{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:2px dashed rgba(200,245,96,.55);border-radius:22px;padding:26px 18px;text-align:center;position:relative;cursor:pointer;background:rgba(4,19,22,.5);min-height:190px;flex:1}
+.mouth.tem{min-height:112px;padding:16px}
+.mouth.over{background:rgba(200,245,96,.16);border-style:solid}
+.mouth input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.mouth:focus-within{outline:2px solid #C8F560;outline-offset:3px}
+.gate{position:relative;min-height:200px}
+.gate i{position:absolute;left:16px;width:12px;border-radius:9px;height:50%;background:#FFC266;transition:height .45s cubic-bezier(.3,.8,.3,1),background .3s}
+.gate i:first-child{top:0}.gate i:last-child{bottom:0}
+.gate.abre i{height:36%;background:#C8F560;box-shadow:0 0 30px 6px rgba(200,245,96,.3)}
+.dest{display:flex;flex-direction:column;gap:12px;border-radius:22px;padding:18px;background:rgba(4,19,22,.5);border:1px solid rgba(143,179,174,.28);min-width:0}
+.dest.erro{border-color:#FF9C8F}
+.fi{display:flex;gap:12px;align-items:center;background:rgba(230,242,238,.07);border-radius:14px;padding:8px 8px 8px 14px}
+.fi>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.fi p{margin:2px 0 0;font-size:14px;color:#FFD9A0}.fi p.nega{color:#FFC1B8}
+.fi button{width:44px;height:44px;flex:none;border-radius:99px;border:1px solid rgba(143,179,174,.34);background:transparent}
+.demo{margin-top:20px;border:2px dashed #FFC266;border-radius:18px;padding:14px 16px}
+.am{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:10px}
+.am button{text-align:left;border-radius:14px;border:1px solid rgba(143,179,174,.34);background:rgba(4,19,22,.6);padding:12px 14px;min-height:64px;overflow-wrap:anywhere}
+.am button:hover{border-color:#FFC266}
+.lanes{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.lane{height:10px;border-radius:9px;background:#D5E0DC}
+.lane.ok{background:#0E7A4A}.lane.hold{background:#C98500}.lane.bad{background:#8A1F12}
+.lane.anda{background:repeating-linear-gradient(100deg,#0B5563 0 18px,#5E9AA3 18px 36px);background-size:36px 100%;animation:flow 1s linear infinite}
+.it{padding:16px 18px;border-top:1px solid #E2EAE7;display:flex;flex-direction:column;gap:8px}
+@media (max-width:860px){.canal{grid-template-columns:minmax(0,1fr)}.gate{min-height:0;height:12px}.gate i{top:0!important;bottom:auto!important;height:12px!important;width:50%;left:0}.gate i:last-child{left:auto;right:0}.gate.abre i{width:38%}.gate i{transition:width .45s}}
+@media (min-width:641px){.app .scen,.scen{left:8px;right:auto;bottom:14px;align-items:flex-start}.scen-btn{width:76px;padding:4px 0}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Envio" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="app">
+<div class="railw"><dc-import name="Rail" active="ingestao" hint-size="92px,100%"></dc-import></div>
+<div class="col"><dc-import name="Topo" hint-size="100%,74px"></dc-import>
+<main>
+  <dc-import name="Abas" sec="arquivos:enviar" hint-size="100%,44px"></dc-import>
+  <section class="stage" aria-labelledby="t">
+    <h1 id="t" class="h1">{{headline}}</h1>
+    <sc-if value="{{podeEnviar}}" hint-placeholder-val="{{true}}">
+      <div class="canal">
+        <div class="stack">
+          <div class="{{dropCls}}" onDragOver="{{over}}" onDragLeave="{{leave}}" onDrop="{{drop}}">
+            <span class="h3" style="font-size:20px">{{dropT}}</span>
+            <span class="dim">CSV, XLSX, JSON, Parquet, PDF, ZIP e outros. Até {{maxMb}} MB cada.</span>
+            <label class="sr" for="pick">Escolher arquivos no computador</label><input id="pick" type="file" multiple onChange="{{chosen}}">
+          </div>
+          <sc-for list="{{fila}}" as="f" hint-placeholder-count="0"><div class="fi"><div><span class="mono">{{f.nome}}</span><span class="dim mono" style="margin-left:10px">{{f.tam}}</span><sc-if value="{{f.temNota}}" hint-placeholder-val="{{false}}"><p class="{{f.notaCls}}">{{f.nota}}</p></sc-if></div><button aria-label="{{f.tirarAria}}" onClick="{{f.tirar}}">✕</button></div></sc-for>
+        </div>
+        <div class="{{gateCls}}" aria-hidden="true"><i></i><i></i></div>
+        <div class="{{destCls}}" role="group" aria-labelledby="dq">
+          <span id="dq" class="h3" style="font-size:20px">Para qual conjunto de dados?</span>
+          <div class="row" style="gap:8px"><sc-for list="{{conjs}}" as="o" hint-placeholder-count="5"><button class="{{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div>
+          <button class="txt" style="align-self:flex-start" onClick="{{novo}}">Criar conjunto</button>
+          <p class="{{dicaCls}}" role="status" style="margin:0">{{dica}}</p>
+        </div>
+      </div>
+      <div class="row" style="margin-top:20px"><button class="{{irCls}}" onClick="{{enviar}}">{{irLabel}}</button><span class="dim">{{irNota}}</span></div>
+      <div class="demo" role="group" aria-labelledby="dm"><b id="dm" style="color:#FFE3B5">Demonstração</b><span class="dim" style="margin-left:8px">Sem arquivo à mão? Escolha um destes e envie.</span>
+        <div class="am"><sc-for list="{{amostras}}" as="a" hint-placeholder-count="3"><button onClick="{{a.add}}"><span class="mono">{{a.nome}}</span><br><span class="dim">{{a.oque}}</span></button></sc-for></div>
+      </div>
+    </sc-if>
+    <sc-if value="{{blocked}}" hint-placeholder-val="{{false}}"><div class="note hold" style="margin-top:20px"><b>{{blockTitle}}</b> {{blockText}}<div style="margin-top:12px"><sc-if value="{{temBlockBtn}}" hint-placeholder-val="{{true}}"><button class="btn ink" onClick="{{unblock}}">{{blockBtn}}</button></sc-if></div></div></sc-if>
+    <sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><div class="stack" style="margin-top:22px" aria-busy="true"><div class="skel" style="height:190px"></div><div class="skel" style="width:40%"></div></div></sc-if>
+  </section>
+
+  <sc-if value="{{hasItems}}" hint-placeholder-val="{{false}}">
+  <section class="paper" aria-labelledby="ne">
+    <div class="row" style="padding:14px 18px"><h2 id="ne" class="h3" role="status" tabindex="-1">{{summary}}</h2><span class="push"></span><a class="btn sm line" href="{{listaHref}}">Ver na lista de arquivos</a><sc-if value="{{temFim}}" hint-placeholder-val="{{false}}"><button class="btn sm line" onClick="{{limpar}}">Ocultar terminados</button></sc-if></div>
+    <div class="lanes dim" style="padding:0 18px 10px;font-size:14px" aria-hidden="true"><span>Envio</span><span>Antivírus</span><span>Regras</span><span>Disponível</span></div>
+    <sc-for list="{{items}}" as="i" hint-placeholder-count="2">
+      <div class="it">
+        <div class="lanes" role="img" aria-label="{{i.aria}}"><sc-for list="{{i.lanes}}" as="l" hint-placeholder-count="4"><span class="{{l.c}}" style="{{l.s}}"></span></sc-for></div>
+        <div class="row"><span class="mono" style="overflow-wrap:anywhere;min-width:0">{{i.nome}}</span><span class="dim mono">{{i.tam}}</span><span class="{{i.tag}}">{{i.label}}</span><span class="push row"><sc-if value="{{i.temHref}}" hint-placeholder-val="{{false}}"><a class="btn sm line" href="{{i.href}}">{{i.hrefT}}</a></sc-if><sc-for list="{{i.acts}}" as="a" hint-placeholder-count="0"><button class="btn sm line" onClick="{{a.go}}">{{a.label}}</button></sc-for></span></div>
+        <span class="dim">{{i.nota}}</span>
+      </div>
+    </sc-for>
+  </section>
+  </sc-if>
+  <details><summary class="abre">Enviar pela CLI</summary><pre class="code" style="border:1px solid rgba(143,179,174,.28)">{{cli}}</pre><button class="btn sm ghost" style="margin-top:8px" onClick="{{copiarCli}}">Copiar comando</button></details>
+  <p class="dim" style="margin:0">Dados fictícios. Nada sai do seu computador neste protótipo.</p>
+</main>
+</div>
+
+<sc-if value="{{isNew}}" hint-placeholder-val="{{false}}"><div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="Criar conjunto">
+  <div class="row"><h2 class="h2">Criar conjunto</h2><button class="x push" onClick="{{close}}" aria-label="Fechar">✕</button></div>
+  <p style="margin:0">Um conjunto junta as entregas do mesmo dado, em versões numeradas.</p>
+  <div class="field"><label for="ns">Nome</label><input id="ns" class="inp mono" maxlength="40" value="{{nomeNovo}}" onInput="{{setNome}}" placeholder="vendas_marketplace" aria-describedby="nsd"><span id="nsd" class="dim">Minúsculas, números e _, de 3 a 40 letras.</span></div>
+  <sc-if value="{{hasErr}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{err}}</p></sc-if>
+  <button class="btn ink" onClick="{{criar}}">Criar e escolher</button>
+</div></div></sc-if>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div role="status" class="toast">{{toast}}</div></sc-if>
+<div class="scen">
+  <sc-if value="{{scOpen}}" hint-placeholder-val="{{false}}"><div class="scen-pop" role="group" aria-label="Estados desta tela"><b>Ver esta tela como</b><sc-for list="{{scens}}" as="x" hint-placeholder-count="4"><button class="{{x.cls}}" aria-pressed="{{x.on}}" onClick="{{x.pick}}">{{x.label}}</button></sc-for></div></sc-if>
+  <button class="scen-btn" onClick="{{toggleScen}}" aria-expanded="{{scOpen}}">Protótipo: estados</button>
+</div>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+flash(t,extra){this.setState({modal:null,toast:t,...(extra||{})});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:''}),3600);}
+open(modal,extra){return()=>this.setState({modal,scOpen:false,err:'',...(extra||{})});}
+set(o){return()=>this.setState(o);}
+field(k){return(e)=>this.setState({[k]:e.target.value,err:''});}
+// diz "copiado" só quando copiou
+copy(text,msg,extra){const nao=()=>this.flash('Não deu para copiar. Selecione o texto na tela.',extra);try{navigator.clipboard.writeText(text).then(()=>this.flash(msg,extra),nao);}catch(e){nao();}}
+tam(mb){return mb<1?Math.max(1,Math.round(mb*1000))+' KB':String(Math.round(mb*10)/10).replace('.',',')+' MB';}
+componentDidMount(){this._k=(e)=>{if(e.key==='Escape')this.setState({modal:null,scOpen:false,pop:null});};window.addEventListener('keydown',this._k);if(this.liga)this.liga();}
+componentWillUnmount(){window.removeEventListener('keydown',this._k);clearTimeout(this._t);clearInterval(this._i);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,'Envio')?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const s=this.state,cur=s.sc||this.scens[0][0];
+return {...this.vals(sg,s,cur),toast:s.toast||'',hasToast:!!s.toast,scOpen:!!s.scOpen,toggleScen:()=>this.setState({scOpen:!s.scOpen}),close:this.set({modal:null}),
+scens:this.scens.map(x=>({label:x[1],on:x[0]===cur,cls:x[0]===cur?'on':'',pick:()=>this.setState({sc:x[0],modal:null,scOpen:false,toast:'',...(this.aoTrocar?this.aoTrocar(x[0]):{})})}))};
+}
+scens=[['pronto','Pronto para enviar'],['queda','Envio interrompido'],['cota','Cota do mês esgotada'],['offline','Sem conexão'],['carregando','Carregando']];
+state={conj:null,fila:[],subindo:[],ocultos:[],over:false,cobra:false,nomeNovo:'',err:''};
+abrir(sg){const c=sg.q('c')||sg.q('conj');return c&&sg.conjunto(c)?{conj:c}:null;}
+aoTrocar(k){return {subindo:k==='queda'?[{id:'q1',nome:'estoque_natal.csv',mb:48,p:52,st:'broken',conj:'estoque_diario'}]:[],fila:[]};}
+AMOSTRAS=[['exemplo_limpo.csv','120 linhas certas. Chega a Disponível.',.02,{linhas:120}],['exemplo_com_erros.csv','3 linhas com coluna a mais vão para a quarentena.',.02,{linhas:117,quarentena:3}],['teste_antivirus.txt','Texto inofensivo que todo antivírus barra.',.001,{}]];
+junta(novos){this.setState(st=>({fila:[...st.fila,...novos.map((n,i)=>({...n,id:Date.now()+'-'+i+Math.random()}))],cobra:false,over:false}));}
+arquivos(lista){this.junta(Array.from(lista||[]).map(f=>({nome:f.name,mb:f.size/1e6,x:{}})));}
+corre(){clearInterval(this._i);this._i=setInterval(()=>{const sg=window.sg;let vivo=false;const fica=[];(this.state.subindo||[]).forEach(i=>{if(i.st!=='up'){fica.push(i);return;}
+const p=i.p+(i.mb<1?20:8);if(p<100){vivo=true;fica.push({...i,p});return;}
+const r=sg.receber({nome:i.nome,conj:i.conj,canal:'Envio web',origem:sg.eu.nome,mb:i.mb,tam:this.tam(i.mb),...i.x});
+if(!r.ok)fica.push({...i,st:'broken',p:99,erro:r.erro});});
+this.setState({subindo:fica});if(!vivo)clearInterval(this._i);},350);}
+muda(id,o){this.setState(st=>({subindo:st.subindo.map(i=>i.id===id?{...i,...o}:i)}),()=>this.corre());}
+vals(sg,s,sc){
+const adm=sg.eu.administra,ped=sg.pedidoAberto('cota','limite');
+const B={cota:['A cota do mês acabou.','A organização usou 50 de 50 GB. Os envios voltam em 01/01, ou quando um Administrador aumentar o limite.',adm?'Ver consumo e limites':ped?'':'Pedir mais limite',()=>{if(adm)return sg.ir('Consumo');const r=sg.pedir({tipo:'limite',para:['rafa','carla'],texto:'A cota do mês acabou e preciso enviar arquivos. Podem aumentar o limite?',sobre:'cota'});this.flash(r.ok?'Pedido enviado a Rafa Lima e Carla Nunes':r.erro);}],offline:['Sem conexão.','Nada foi perdido. Um envio interrompido não gasta cota e pode ser refeito.','Tentar de novo',()=>this.setState({sc:'pronto'})]}[sc];
+const nome=s.conj===''?'Sem conjunto':s.conj,c=s.conj&&sg.conjunto(s.conj);
+const fila=s.fila.map(f=>{const j=sg.julgar(f.nome,f.mb,s.conj||'','web');return {...f,j,tam:this.tam(f.mb),nota:j.nega?j.nega+' Não será enviado.':j.fim==='retido'?'Vai esperar uma pessoa: '+j.curto.toLowerCase()+'.':j.seminsp?'Acima de 50 MB: passa no antivírus, mas o conteúdo não é conferido.':'',temNota:!!(j.nega||j.fim==='retido'||j.seminsp),notaCls:j.nega?'nega':'',tirarAria:'Tirar '+f.nome,tirar:()=>this.setState({fila:s.fila.filter(k=>k.id!==f.id)})};});
+const vao=fila.filter(f=>!f.j.nega),falta=[vao.length?'':'arq',s.conj===null?'conj':''].filter(Boolean),pronto=!falta.length;
+const meus=sg.arquivos().filter(a=>a.visita&&a.canal==='Envio web'&&a.origem===sg.eu.nome&&!s.ocultos.includes(a.id));
+const lane=(n,tom)=>[0,1,2,3].map(k=>({c:'lane'+(k<n?' ok':k===n&&tom?' '+tom:''),s:''}));
+const P={verificando:[1,'anda'],conferindo:[2,'anda'],disponivel:[4,''],retido:[2,'hold'],infectado:[1,'bad'],naover:[1,'bad'],recusado:[2,'bad']};
+const locais=s.subindo.map(i=>{const up=i.st==='up',broken=i.st==='broken';return {nome:i.nome,tam:this.tam(i.mb),label:up?'Enviando':broken?'Envio interrompido':'Cancelado',tag:'tag '+(up?'info':broken?'bad':''),nota:up?i.p+'% enviado, para '+(i.conj||'nenhum conjunto')+'.':broken?(i.erro?i.erro+' ':'')+'O que subiu pela metade foi descartado e não gastou cota.':'Nada ficou guardado.',
+lanes:[{c:'lane',s:'background:linear-gradient(90deg,'+(up?'#0B5563':'#8A1F12')+' '+i.p+'%,#D5E0DC '+i.p+'%)'},...lane(-1,'').slice(1)],aria:i.nome+': '+(up?'enviando, '+i.p+'%':broken?'interrompido':'cancelado'),temHref:false,
+acts:up?[{label:'Cancelar',go:()=>this.muda(i.id,{st:'cancel',p:0})}]:[{label:'Enviar de novo',go:()=>this.muda(i.id,{st:'up',p:0,erro:''})},{label:'Tirar da lista',go:()=>this.setState({subindo:s.subindo.filter(k=>k.id!==i.id)})}]};});
+const guardados=meus.map(a=>{const t=sg.sit(a),p=P[a.sit]||[4,''],q=a.sit==='disponivel'&&a.quarentena;return {nome:a.nome,tam:a.tam,label:t[0]+(q?', com '+a.quarentena+' registros em quarentena':''),tag:'tag '+(q?'hold':t[1]),lanes:lane(p[0],p[1]),aria:a.nome+': '+t[0],acts:[],
+nota:a.sit==='verificando'||a.sit==='conferindo'?'Pode sair desta tela: a conferência continua.':a.sit==='disponivel'?(a.conj?'Virou a v'+a.versao+' de '+a.conj+'.':'Pronto para usar, sem conjunto.')+(q?' As linhas com problema ficaram separadas; o resto seguiu.':'')+(a.seminsp?' O conteúdo não foi conferido.':''):a.motivo+(a.sit==='infectado'?' Ninguém pode liberar nem baixar.':''),
+temHref:true,href:sg.destinoDe(a.id),hrefT:a.sit==='disponivel'?'Abrir o arquivo':a.sit==='retido'||a.sit==='infectado'?'Ver o motivo':'Acompanhar'};});
+const items=[...locais,...guardados],anda=s.subindo.filter(i=>i.st==='up').length+meus.filter(a=>a.t0).length,fim=meus.filter(a=>!a.t0);
+return {
+headline:B?'Não dá para enviar agora.':sc==='carregando'?'Abrindo o envio...':anda?anda+(anda===1?' arquivo em conferência.':' arquivos em conferência.'):'Escolha o arquivo e para onde ele vai.',
+podeEnviar:!B&&sc!=='carregando',loading:sc==='carregando',blocked:!!B,blockTitle:B?B[0]:'',blockText:B?B[1]+(sc==='cota'&&ped?' Seu pedido foi enviado e espera resposta.':''):'',temBlockBtn:!!(B&&B[2]),blockBtn:B?B[2]:'',unblock:B?B[3]:()=>{},
+maxMb:sg.regras().mb,dropT:s.fila.length?'Solte ou escolha mais arquivos':'Solte os arquivos aqui ou toque para escolher',dropCls:'mouth'+(s.over?' over':'')+(s.fila.length?' tem':''),
+over:(e)=>{e.preventDefault();if(!this.state.over)this.setState({over:true});},leave:()=>this.setState({over:false}),drop:(e)=>{e.preventDefault();this.arquivos(e.dataTransfer&&e.dataTransfer.files);},chosen:(e)=>{this.arquivos(e.target.files);e.target.value='';},
+fila,gateCls:'gate'+(pronto?' abre':''),destCls:'dest'+(s.cobra&&s.conj===null?' erro':''),
+conjs:[...sg.conjuntos().map(k=>k.nome),''].map(n=>({label:n||'Sem conjunto',on:s.conj===n,cls:'chip'+(n?' mono-c':'')+(s.conj===n?' on':''),pick:this.set({conj:n,cobra:false})})),
+dicaCls:s.cobra&&s.conj===null?'err':'dim',
+dica:s.conj===null?(s.cobra?'Escolha um conjunto, ou “Sem conjunto”.':'Nada vem escolhido. “Sem conjunto” também é uma escolha.'):s.conj===''?'O arquivo passa pelo antivírus e pelas regras, mas não vira versão de nenhum conjunto.':c&&c.contrato?'Cada linha é conferida com o contrato v'+c.contrato+'. Acima de 50 MB o arquivo fica retido, e ninguém pode liberar.':'Sem contrato: as colunas são comparadas com a última entrega.',
+novo:this.open('new',{nomeNovo:''}),isNew:s.modal==='new',nomeNovo:s.nomeNovo,setNome:this.field('nomeNovo'),err:s.err,hasErr:!!s.err,
+criar:()=>{const r=sg.criarConjunto({nome:s.nomeNovo});if(!r.ok)return this.setState({err:r.erro});this.flash('Conjunto '+r.id+' criado e escolhido',{conj:r.id,cobra:false});},
+irCls:'btn '+(pronto?'lime':'falta'),irLabel:pronto?'Enviar '+vao.length+(vao.length===1?' arquivo':' arquivos'):falta.length===2?'Escolha o arquivo e o conjunto':falta[0]==='arq'?'Escolha um arquivo para enviar':'Escolha o conjunto para enviar',irNota:pronto?(nome==='Sem conjunto'?'Sem conjunto':'Para '+nome):'',
+enviar:()=>{if(!pronto){this.setState({cobra:true});const e=document.querySelector(falta[0]==='arq'?'#pick':'.dest .chip');if(e)e.focus();return;}
+this.setState({fila:s.fila.filter(f=>!vao.some(v=>v.id===f.id)),subindo:[...vao.map(f=>({id:f.id,nome:f.nome,mb:f.mb,x:f.x,p:0,st:'up',conj:s.conj})),...s.subindo]},()=>{this.corre();setTimeout(()=>{const h=document.querySelector('#ne');if(h)h.focus();},60);});},
+amostras:this.AMOSTRAS.map(a=>({nome:a[0],oque:a[1],add:()=>this.junta([{nome:a[0],mb:a[2],x:a[3]}])})),
+hasItems:items.length>0&&!B&&sc!=='carregando',items,summary:items.length===1?'1 arquivo enviado por você':items.length+' arquivos enviados por você',listaHref:sg.url('Ingestao',{canal:'Envio web'}),
+temFim:fim.length>0,limpar:()=>this.setState({ocultos:[...s.ocultos,...fim.map(a=>a.id)]}),
+cli:'sg upload arquivo.csv'+(s.conj?' --dataset '+s.conj:'')+' --wait\n# saída 0 ok, 4 infectado, 5 retido, 6 não verificado, 7 recusado',copiarCli:()=>this.copy('sg upload arquivo.csv'+(s.conj?' --dataset '+s.conj:'')+' --wait','Comando copiado')
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Régua da comporta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+/* A régua da comporta: um canal com um portão em cada etapa. Aberto deixa passar; fechado, o arquivo fica apoiado nele. */
+.rgw{box-sizing:border-box;container-type:inline-size;width:100%;min-width:0;font:14px/1.35 'IBM Plex Sans',system-ui,sans-serif;color:#E6F2EE}
+.rgw.caixa{background:radial-gradient(520px 220px at 50% 0%,#0F3A40,#071A1E 80%) #071A1E;border-radius:16px;padding:10px 12px}
+.rg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);list-style:none;margin:0;padding:0}
+.rg li{min-width:0}
+.rs{--c:#2A5258;display:block;box-sizing:border-box;width:100%;background:none;border:0;border-radius:12px;padding:0 4px 6px;text-align:center;color:inherit;font:inherit}
+button.rs{cursor:pointer}button.rs:hover{background:rgba(200,245,96,.09)}
+button.rs:focus-visible{outline:2px solid #C8F560;outline-offset:-2px}
+.rs.ok{--c:#C8F560}.rs.stop,.rs.aviso{--c:#FFC266}.rs.aviso small{color:#FFC266}.rs.bad{--c:#FF9C8F}.rs.run{--c:#7FC8BC}
+.rv{position:relative;display:block;height:64px}
+.rv .in,.rv .out{position:absolute;top:29px;height:6px;width:calc(50% - 7px)}
+.rv .in{left:-4px;width:calc(50% - 3px)}.rv .out{right:-4px;width:calc(50% - 3px)}
+.rv .lit{background:#3F7D72}
+.rv .out.lit{background:repeating-linear-gradient(90deg,#C8F560 0 10px,#3F7D72 10px 24px)}
+.rv .dry{background:repeating-linear-gradient(90deg,#2A5258 0 6px,transparent 6px 12px);height:3px;top:31px}
+.rg-g{position:absolute;left:50%;margin-left:-5px;top:4px;bottom:4px;width:10px}
+.rg-g i,.rg-g u{position:absolute;left:0;right:0;height:14px;border-radius:6px;background:var(--c);text-decoration:none;transition:height .4s cubic-bezier(.3,.8,.3,1),width .4s}
+.rg-g i{top:0}.rg-g u{bottom:0}
+.fechada .rg-g i,.fechada .rg-g u{height:28px}
+.fechada .rg-g{filter:drop-shadow(0 0 9px var(--c))}
+.rk{position:absolute;top:24px;right:calc(50% + 11px);width:16px;height:16px;border-radius:5px;background:var(--c)}
+.rs b{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.rs small{display:block;font-size:14px;color:#A9C9C4;overflow-wrap:anywhere}
+.rs.stop small,.rs.stop b{color:#FFC266}.rs.bad small,.rs.bad b{color:#FF9C8F}.rs.off b{color:#9FC0BB}
+.rg-s{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* a comporta responde à decisão: atravessa ou fecha, uma vez, sem travar o clique */
+.rs.abriu .rg-g i,.rs.abriu .rg-g u{animation:rg-abre .7s cubic-bezier(.3,.8,.3,1) both}
+.rs.abriu .rk{display:block;animation:rg-cruza 1.1s .25s cubic-bezier(.4,.1,.3,1) both;pointer-events:none}
+.rs.fechou .rg-g i,.rs.fechou .rg-g u{animation:rg-fecha .55s cubic-bezier(.5,0,.2,1.4) both}
+.rs.fechou .rk{animation:rg-bate .55s .15s ease-out both}
+@keyframes rg-abre{from{height:28px}to{height:14px}}
+@keyframes rg-fecha{from{height:14px}to{height:28px}}
+@keyframes rg-cruza{from{transform:translateX(-44px);opacity:0}20%{opacity:1}80%{opacity:1}to{transform:translateX(76px);opacity:0}}
+@keyframes rg-bate{0%{transform:translateX(-26px)}60%{transform:translateX(3px)}80%{transform:translateX(-4px)}100%{transform:none}}
+@media (prefers-reduced-motion:no-preference){.rv .out.lit{animation:rg-corre 1.3s linear 3}}
+@keyframes rg-corre{to{background-position:24px 0}}
+@media (prefers-reduced-motion:reduce){.rgw *{animation:none!important;transition:none!important}.rs.abriu .rk{display:none}}
+/* estreito: o canal desce e o portão fica deitado */
+@container (max-width:560px){
+.rg{grid-auto-flow:row}
+.rs{display:grid;grid-template-columns:56px minmax(0,1fr);grid-template-rows:1fr auto 1fr;column-gap:12px;text-align:left;min-height:48px;padding:0}
+.rv{grid-column:1;grid-row:1/4;height:auto;min-height:48px}
+.rs>b{grid-column:2;grid-row:2;align-self:center}
+.rs>b small{display:inline;font-weight:400;margin-left:8px}
+.rv .in,.rv .out,.rv .in.lit,.rv .out.lit{left:25px;right:auto;width:6px;height:calc(50% - 3px)}
+.rv .in{top:0}.rv .out{top:auto;bottom:0}
+.rv .out.lit{background:repeating-linear-gradient(180deg,#C8F560 0 10px,#3F7D72 10px 24px);animation:none}
+.rv .dry{background:repeating-linear-gradient(180deg,#2A5258 0 6px,transparent 6px 12px);width:3px;left:27px}
+.rg-g{left:3px;right:3px;top:50%;bottom:auto;margin:-5px 0 0;width:auto;height:10px}
+.rg-g i,.rg-g u{top:0;bottom:0;height:auto;width:13px}
+.rg-g i{left:0;right:auto}.rg-g u{right:0;left:auto}
+.fechada .rg-g i,.fechada .rg-g u{height:auto;width:25px}
+.rk{top:calc(50% - 23px);right:auto;left:20px}
+.rs.abriu .rg-g i,.rs.abriu .rg-g u{animation-name:rg-abre-h}
+.rs.fechou .rg-g i,.rs.fechou .rg-g u{animation-name:rg-fecha-h}
+.rs.abriu .rk{animation-name:rg-cruza-h}
+.rs.fechou .rk{animation-name:rg-bate-h}
+}
+@keyframes rg-abre-h{from{width:25px}to{width:13px}}
+@keyframes rg-fecha-h{from{width:13px}to{width:25px}}
+@keyframes rg-cruza-h{from{transform:translateY(-20px);opacity:0}20%{opacity:1}80%{opacity:1}to{transform:translateY(54px);opacity:0}}
+@keyframes rg-bate-h{0%{transform:translateY(-18px)}60%{transform:translateY(3px)}80%{transform:translateY(-3px)}100%{transform:none}}
+</style>
+</helmet>
+<div class="{{raiz}}">
+  <ol class="rg" aria-label="{{rotulo}}">
+    <sc-for list="{{itens}}" as="p" hint-placeholder-count="4"><li>
+      <sc-if value="{{p.tem}}" hint-placeholder-val="{{false}}"><button class="{{p.cls}}" onClick="{{p.go}}"><span class="rv" aria-hidden="true"><span class="{{p.entra}}"></span><span class="{{p.sai}}"></span><span class="rg-g"><i></i><u></u></span><sc-if value="{{p.pk}}" hint-placeholder-val="{{false}}"><span class="rk"></span></sc-if></span><b>{{p.nome}}<small>{{p.info}}</small></b><span class="rg-s">{{p.diz}}</span></button></sc-if>
+      <sc-if value="{{p.sem}}" hint-placeholder-val="{{true}}"><div class="{{p.cls}}"><span class="rv" aria-hidden="true"><span class="{{p.entra}}"></span><span class="{{p.sai}}"></span><span class="rg-g"><i></i><u></u></span><sc-if value="{{p.pk}}" hint-placeholder-val="{{false}}"><span class="rk"></span></sc-if></span><b>{{p.nome}}<small>{{p.info}}</small></b><span class="rg-s">{{p.diz}}</span></div></sc-if>
+    </li></sc-for>
+  </ol>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"caixa":{"editor":"text","default":""},"$preview":{"width":900,"height":130}}'>
+class Component extends DCLogic {
+renderVals(){
+const DIZ={ok:'passou',aviso:'passou com aviso',stop:'parou aqui',bad:'barrado aqui',run:'em andamento',off:'não chegou aqui'};
+const l=this.props.etapas||[{nome:'Chegou',info:'14:02',e:'ok'},{nome:'Antivírus',info:'limpo',e:'ok'},{nome:'Regras',info:'retido',e:'stop'},{nome:'Disponível',info:'não',e:'off'}];
+return {raiz:'rgw'+(this.props.caixa?' caixa':''),rotulo:this.props.rotulo||'Caminho do arquivo pela comporta',
+itens:l.map(x=>{const e=x.e||'off',fecha=e==='stop'||e==='bad';return {nome:x.nome,info:x.info||'',cls:'rs '+e+(fecha?' fechada':'')+(x.agora?' '+x.agora:''),
+entra:e==='off'?'in dry':'in lit',sai:e==='ok'||e==='aviso'?'out lit':'out dry',pk:fecha||e==='run'||x.agora==='abriu',diz:', '+DIZ[e],go:x.go,tem:!!x.go,sem:!x.go};})};
+}
+}
+</script>
+</body>
+</html>

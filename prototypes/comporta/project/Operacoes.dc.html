@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamGate, processamentos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+button{font:inherit;cursor:pointer;color:inherit}input,textarea,select{font:inherit}
+a{color:#C8F560}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:2px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.sg{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.railw{flex:none}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{flex:1;display:flex;flex-direction:column;gap:18px;padding:16px clamp(12px,3vw,40px) 96px;background:radial-gradient(1000px 560px at 78% 0%,#0F3A40 0%,#08232A 40%,#041316 80%)}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;animation:rise .45s both}
+.head h1{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(23px,2.2vw,31px);line-height:1.15;letter-spacing:-.025em;min-width:0}
+.h1row{display:flex;gap:10px;align-items:center}
+.why{flex:none;width:32px;height:32px;border-radius:99px;border:1px solid rgba(143,179,174,.4);background:transparent;color:#CFE3DE;font-weight:600}
+.head .whybox{margin-top:8px;padding:10px 14px;border-radius:12px;background:#0E282E;border:1px solid rgba(143,179,174,.28);color:#CFE3DE;font-size:14px}
+.head p{margin:0;color:#9FC0BB;font-size:16px;max-width:760px}
+h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;letter-spacing:-.015em;line-height:1.15}
+h3{margin:0;font-size:15px}
+.disp{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px;overflow-wrap:anywhere}
+.muted{color:#9FC0BB}
+.paper,.drawer,.modal{color:#0C1F22}
+.paper{background:#F6F9F7;border-radius:18px;padding:18px;box-shadow:0 24px 50px rgba(0,0,0,.35);min-width:0}
+.paper .muted,.drawer .muted,.modal .muted{color:#4A6366}
+.paper a,.drawer a,.modal a{color:#0B5563;font-weight:600}
+.stage{position:relative;min-width:0;border-radius:22px;padding:20px;background:linear-gradient(180deg,#0C2C32,#061A1E);border:1px solid rgba(143,179,174,.18);box-shadow:inset 0 1px 0 rgba(230,242,238,.07),0 30px 60px rgba(0,0,0,.35)}
+.gate{background:#C8F560;border-radius:9px;box-shadow:0 0 30px 7px rgba(200,245,96,.32),0 0 100px 30px rgba(200,245,96,.1);animation:breathe 4s ease-in-out infinite}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;padding:0 18px;border:1px solid rgba(143,179,174,.35);background:transparent;font-weight:600;text-decoration:none;box-sizing:border-box;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+a.btn{color:inherit}
+.btn.lime{background:#C8F560;border-color:#C8F560;color:#041316}
+.btn.ink{background:#041316;border-color:#041316;color:#fff}
+.btn.danger{background:#8A1F12;border-color:#8A1F12;color:#fff}
+.btn.off{background:transparent;color:#7A9094;border-style:dashed;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.paper .btn:not(.lime):not(.ink):not(.danger),.drawer .btn:not(.lime):not(.ink):not(.danger),.modal .btn:not(.lime):not(.ink):not(.danger){border-color:#B7C8C3}
+.link{background:none;border:0;padding:6px 0;font-weight:600;color:#C8F560;text-decoration:underline;text-underline-offset:3px}
+.paper .link,.drawer .link,.modal .link{color:#0B5563}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.ok{background:#DDF4E6;color:#0E5B37}.chip.warn{background:#FFEBCB;color:#6B4200}.chip.bad{background:#FFE1DC;color:#8A1F12}.chip.info{background:#E3ECFF;color:#173B8C}.chip.dim{background:#E2EAE7;color:#2F4C4F}
+.seg{min-height:36px;border-radius:99px;padding:0 14px;border:1px solid rgba(143,179,174,.3);background:transparent;white-space:nowrap}
+.seg.on{background:#C8F560;border-color:#C8F560;color:#041316;font-weight:600}
+.paper .seg,.drawer .seg,.modal .seg{border-color:#CBD8D4}
+.paper .seg.on,.drawer .seg.on,.modal .seg.on{background:#041316;border-color:#041316;color:#fff}
+.tw{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E2EAE7;vertical-align:middle}
+th{font-size:14px;font-weight:600;color:#4A6366;white-space:nowrap}
+tbody tr:hover{background:#EDF3F0}
+.cell{background:none;border:0;padding:6px 0;text-align:left;font-weight:600;color:#0B5563;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.cell:hover{text-decoration:underline}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:600;min-width:0}
+.field input,.field select,.field textarea,.inp{min-height:44px;border:1px solid #B7C8C3;border-radius:10px;padding:0 12px;background:#fff;color:#0C1F22;font-weight:400;box-sizing:border-box;min-width:0}
+.field textarea{padding:12px;line-height:1.6}
+.sinp{min-height:40px;border:1px solid rgba(143,179,174,.3);background:rgba(230,242,238,.07);color:#E6F2EE;border-radius:99px;padding:0 16px;min-width:0;box-sizing:border-box}
+.sinp::placeholder{color:#8FB3AE}
+.code{margin:0;background:#071A1E;color:#DCEBE7;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;word-break:break-word}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7}
+.note.warn{background:#FFEBCB;color:#6B4200}.note.bad{background:#FFE1DC;color:#8A1F12}.note.info{background:#E3ECFF;color:#173B8C}.note.ok{background:#DDF4E6;color:#0E5B37}
+.ck{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:12px}
+.ck i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #5C777A;box-sizing:border-box;margin-top:1px}
+.ck[aria-checked=true]{border-color:#041316}
+.ck[aria-checked=true] i{background:#041316;border-color:#041316;box-shadow:inset 0 0 0 3px #C8F560}
+.kv{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 14px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;min-width:0;word-break:break-word}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(2,10,12,.66);display:flex}
+.scrim.end{justify-content:flex-end}
+.scrim.mid{align-items:center;justify-content:center;padding:16px}
+.scrim.top{z-index:24}
+.drawer{width:min(580px,100%);height:100%;overflow:auto;background:#F6F9F7;padding:22px clamp(16px,3vw,28px) 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;box-shadow:-30px 0 60px rgba(0,0,0,.4);animation:slide .24s both}
+.modal{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#F6F9F7;border-radius:24px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;box-shadow:0 40px 90px rgba(0,0,0,.6);animation:rise .2s both}
+.drawer>*,.modal>*{flex-shrink:0}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;font-size:18px;line-height:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.statesbox{width:250px;overflow:auto;background:#0E282E;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:2px;z-index:46}
+.statesbox button{text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px}
+.statesbox button[aria-pressed=true]{background:rgba(200,245,96,.14);color:#C8F560;font-weight:600}
+.blank{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:56px 20px}
+.blank p{margin:0;max-width:520px;color:#9FC0BB;font-size:16px}
+.sk{height:18px;border-radius:9px;background:linear-gradient(90deg,#0E282E 0%,#1B4249 50%,#0E282E 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes drift{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.toast{bottom:80px}
+
+.sg{flex-direction:column}
+.hide-s{display:none!important}
+.paper{padding:14px}.stage{padding:14px}
+}
+
+.btn{min-height:44px;padding:6px 18px;text-align:center}.btn.sm{min-height:44px;padding:4px 16px}.seg{min-height:44px}.link{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}.x{width:44px;height:44px}
+.btn.off{color:#3D5B5F}.stage .btn.off{color:#A9C9C4}
+.paper .btn:not(.lime):not(.ink):not(.danger),.drawer .btn:not(.lime):not(.ink):not(.danger),.modal .btn:not(.lime):not(.ink):not(.danger){border-color:#6F8A85}
+.head .sub{margin-top:4px;color:#9FC0BB;font-size:15px;max-width:76ch}
+.field textarea{min-height:104px;resize:vertical;font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif}.field input,.inp{font-size:16px}
+.erro{color:#8A1F12;font-weight:600}
+.toast{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:center}.toast a{color:#041316;font-weight:600}
+.tent{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tent li{display:grid;grid-template-columns:44px 96px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:40px;border-top:1px solid #DCE6E2}
+.tent li:first-child{border-top:0}
+.motivo{display:flex;flex-direction:column;gap:12px}
+.motivo b{font-size:16px}
+.cita{margin:0;padding:0;font-size:16px;line-height:1.5}
+.num2{font-weight:500;opacity:.75;margin-left:6px}
+.nota-ab{display:flex;flex-direction:column;gap:10px}
+@media (max-width:640px){
+.proto{display:flex}
+.cards,.cards tbody{display:block}.cards thead{position:absolute;left:-9999px}
+.cards tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid #DCE6E2}
+.cards td{padding:0;border:0;min-width:0}
+.cards .larga{grid-column:1/-1}.cards .some{display:none}
+.tent li{grid-template-columns:26px auto minmax(0,1fr) auto;gap:4px 10px;padding:8px 0}
+.sg:has([aria-modal=true]) .proto{display:none!important}
+.modal .row .btn{flex:1 1 auto}
+}
+.drawer .row>a,.drawer article .between a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:1040px){#lista td button{min-height:44px}}
+/* a esteira: um canal só, um portão por etapa, o que parou fica apoiado no portão */
+.esteira{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.est{--c:#C8F560;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:68px auto;gap:6px 10px;align-items:start;text-align:left;min-width:0;background:none;border:0;border-radius:14px;padding:6px 0 10px}
+.est:hover{background:rgba(200,245,96,.06)}.est[aria-pressed=true]{background:rgba(200,245,96,.14)}
+.est.falha{--c:#FF9C8F}.est.aviso{--c:#FFC266}
+.belt{grid-column:1/-1;position:relative;display:block;height:68px}
+.belt:before{content:'';position:absolute;left:0;right:0;top:31px;height:6px;background:repeating-linear-gradient(90deg,#3F7D72 0 14px,#2A5258 14px 24px)}
+@media (prefers-reduced-motion:no-preference){.belt:before{animation:esteira 1.6s linear 3}}
+@keyframes esteira{to{background-position:24px 0}}
+.port{position:absolute;right:18px;top:4px;bottom:4px;width:10px}
+.port i,.port u{position:absolute;left:0;right:0;height:15px;border-radius:6px;background:var(--c);text-decoration:none}
+.port i{top:0}.port u{bottom:0}
+.est.falha .port i,.est.falha .port u,.est.aviso .port i,.est.aviso .port u{height:30px}
+.est.falha .port,.est.aviso .port{filter:drop-shadow(0 0 9px var(--c))}
+.fila{position:absolute;right:34px;top:23px;display:flex;gap:4px;align-items:center}
+.fila i{width:20px;height:22px;border-radius:6px;background:#7FC8BC}
+.fila i.falha{background:#FF9C8F}.fila i.inf{background:repeating-linear-gradient(45deg,#FF9C8F 0 4px,#8A1F12 4px 8px)}.fila i.rel{background:#FFC266}
+.fila .mais{font:500 14px 'IBM Plex Mono',monospace;color:#CFE3DE;background:#071A1E;padding:0 4px}
+@media (prefers-reduced-motion:no-preference){.fila i.run{animation:espera 1.6s ease-in-out 3}}
+@keyframes espera{50%{transform:translateX(-6px);opacity:.7}}
+.est .qt{font-size:34px;line-height:1;padding-left:10px}.est .rot{display:flex;flex-direction:column;min-width:0}.est .rot span{overflow-wrap:anywhere}
+.est .ruim{color:#FF9C8F}.est .anda{color:#A9D8CF}.est .avis{color:#FFC266}
+@media (max-width:700px){.esteira{grid-template-columns:minmax(0,1fr)}.est{grid-template-columns:44px minmax(0,1fr) minmax(108px,42%);grid-template-rows:auto;align-items:center;padding:2px 0;min-height:64px}
+.est .qt{grid-column:1;grid-row:1;font-size:30px;padding-left:6px}.est .rot{grid-column:2;grid-row:1}.belt{grid-column:3;grid-row:1;height:60px}.belt:before{top:27px}.fila{top:19px}.port{right:6px}.fila{right:22px}.fila i{width:12px}}
+.log{background:#071A1E;color:#DCEBE7;border-radius:12px;padding:10px 12px;font:14px/1.8 'IBM Plex Mono',monospace;max-height:280px;overflow:auto;overflow-wrap:anywhere}
+.evs{list-style:none;margin:0;padding:0}.evs li{display:grid;grid-template-columns:130px minmax(0,1fr) auto;gap:4px 14px;align-items:center;min-height:48px;border-top:1px solid #DCE6E2}
+tr.cur{background:#DDEFE9}
+#lista{scroll-margin-top:12px}
+@media (max-width:640px){.evs li{grid-template-columns:minmax(0,1fr) auto;padding:8px 0}.evs li>:first-child{grid-column:1/-1}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Operacoes" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="sg">
+  <div class="railw"><dc-import name="Rail" active="operacoes" hint-size="92px,100%"></dc-import></div>
+  <div class="col">
+    <dc-import name="Topo" hint-size="100%,74px"></dc-import>
+    <main class="main">
+      <dc-import name="Abas" sec="operacao:proc" hint-size="100%,44px"></dc-import>
+      <header class="head">
+        <div style="flex:1 1 440px;min-width:0"><h1>{{headline}}</h1><sc-if value="{{temSub}}" hint-placeholder-val="{{true}}"><p class="sub">{{sub}}</p></sc-if></div>
+        <div class="row"><button class="btn" onClick="{{openApi}}" aria-label="Como fazer isto pela API">{ } Pela API</button></div>
+      </header>
+
+      <sc-if value="{{isLive}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{hasWarn}}" hint-placeholder-val="{{false}}"><div class="paper" role="alert" style="{{warn.s}}"><b>{{warn.t}}</b> {{warn.d}}</div></sc-if>
+<section class="stage" aria-label="Esteira: onde está cada processamento">
+  <div class="esteira"><sc-for list="{{stages}}" as="g" hint-placeholder-count="4"><button class="{{g.cls}}" onClick="{{g.pick}}" aria-pressed="{{g.on}}"><span class="belt" aria-hidden="true"><span class="fila"><sc-if value="{{g.temMais}}" hint-placeholder-val="{{false}}"><span class="mais">{{g.mais}}</span></sc-if><sc-for list="{{g.pk}}" as="k" hint-placeholder-count="2"><i class="{{k.c}}"></i></sc-for></span><span class="port"><i></i><u></u></span></span><span class="disp qt">{{g.n}}</span><span class="rot"><b>{{g.name}}</b><sc-for list="{{g.notas}}" as="o" hint-placeholder-count="2"><span class="{{o.c}}">{{o.t}}</span></sc-for></span></button></sc-for></div>
+</section>
+
+<section class="paper stack" id="lista" aria-label="Lista">
+  <div class="between">
+    <h2>{{listaT}}</h2>
+    <div class="row" style="gap:4px 20px"><a href="{{alHref}}" class="link">{{alTxt}}</a><button class="link hide-s" onClick="{{copyUrl}}">Copiar endereço desta visão</button></div>
+  </div>
+  <sc-if value="{{isJobs}}" hint-placeholder-val="{{true}}">
+    <div class="between">
+      <div class="row" role="group" aria-label="Situação"><sc-for list="{{filters}}" as="t" hint-placeholder-count="4"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}<span class="num2">{{t.n}}</span></button></sc-for></div>
+      <span class="muted hide-s">j e k andam, Enter abre</span>
+    </div>
+    <sc-if value="{{temEtapa}}" hint-placeholder-val="{{false}}"><div class="row"><span>Só a etapa <b>{{etapa}}</b>.</span><button class="link" onClick="{{limpa}}">Ver todas as etapas</button></div></sc-if>
+    <sc-if value="{{temLinhas}}" hint-placeholder-val="{{true}}">
+    <div class="tw"><table class="cards">
+      <thead><tr><th>Arquivo</th><th>Situação</th><th>Motivo</th><th>Etapa</th><th>Tentativas</th><th>Última</th><th>ID</th></tr></thead>
+      <tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="7"><tr class="{{r.cls}}"><td><button class="cell" onClick="{{r.open}}">{{r.file}}</button></td><td><span class="{{r.c}}">{{r.st}}</span></td><td class="larga">{{r.motivo}}</td><td class="some">{{r.stage}}</td><td class="mono some">{{r.att}}</td><td class="mono larga muted">{{r.at}}</td><td class="mono some muted">{{r.id}}</td></tr></sc-for></tbody>
+    </table></div>
+    </sc-if>
+    <sc-if value="{{semLinhas}}" hint-placeholder-val="{{false}}"><div class="note">{{semTxt}} <button class="link" onClick="{{tudo}}">Ver todos</button></div></sc-if>
+  </sc-if>
+  <sc-if value="{{isEvents}}" hint-placeholder-val="{{false}}">
+    <label class="field">Procurar nos eventos<input value="{{eq}}" placeholder="Arquivo ou o que aconteceu" onInput="{{setEq}}" onChange="{{setEq}}"></label>
+    <ul class="evs"><sc-for list="{{events}}" as="e" hint-placeholder-count="8"><li><span class="mono muted">{{e.at}}</span><span><b style="overflow-wrap:anywhere">{{e.alvo}}</b><br>{{e.t}}</span><a href="{{e.href}}">{{e.ir}}</a></li></sc-for></ul>
+    <sc-if value="{{semEv}}" hint-placeholder-val="{{false}}"><div class="note">Nenhum evento com esse texto.</div></sc-if>
+    <span class="muted">Os 25 eventos mais recentes desta organização, sem conteúdo de arquivo.</span>
+  </sc-if>
+</section>
+      </sc-if>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+        <section class="stage stack" aria-busy="true" aria-label="Carregando">
+          <div class="sk" style="width:36%"></div><div class="sk" style="width:92%;height:54px"></div><div class="sk" style="width:80%;height:54px"></div><div class="sk" style="width:88%;height:54px"></div>
+          <span role="status" class="muted">{{loadingText}}</span>
+        </section>
+      </sc-if>
+      <sc-if value="{{isBlank}}" hint-placeholder-val="{{false}}">
+        <section class="stage blank">
+          <svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h40M76 32h40" stroke="#5E8A85" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/><rect x="55" y="4" width="10" height="56" rx="5" fill="{{blank.color}}"/><path d="M48 6h24M48 58h24" stroke="#E6F2EE" stroke-width="6" stroke-linecap="round"/></svg>
+          <h2>{{blank.title}}</h2>
+          <p>{{blank.text}}</p>
+          <button class="btn lime" onClick="{{blank.on}}">{{blank.label}}</button>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+
+<sc-if value="{{hasJob}}" hint-placeholder-val="{{false}}">
+  <div class="scrim end">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="Processamento" style="width:min(680px,100%)">
+      <div class="between" style="flex-wrap:nowrap;align-items:flex-start"><div style="min-width:0"><h2 style="overflow-wrap:anywhere">{{job.file}}</h2><div class="row" style="margin-top:8px"><span class="{{job.c}}">{{job.st}}</span><span class="muted">{{job.stage}}, {{job.src}}</span></div></div><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+      <dc-import name="Regua" etapas="{{job.regua}}" caixa="1" rotulo="Onde este processamento está" hint-size="100%,130px"></dc-import>
+      <div class="{{job.boxC}}" role="status"><div><b>{{job.t}}</b><br>{{job.d}}</div>
+        <sc-if value="{{job.temAcao}}" hint-placeholder-val="{{true}}"><div class="row"><sc-for list="{{job.acoes}}" as="a" hint-placeholder-count="2"><button class="{{a.c}}" onClick="{{a.on}}">{{a.t}}</button></sc-for></div></sc-if>
+      </div>
+      <sc-for list="{{job.peds}}" as="q" hint-placeholder-count="0"><div class="note motivo"><div><b>{{q.t}}</b><p class="cita">{{q.texto}}</p><sc-if value="{{q.temR}}" hint-placeholder-val="{{false}}"><span class="muted">{{q.r}}</span></sc-if></div><sc-if value="{{q.recusa}}" hint-placeholder-val="{{false}}"><button class="btn sm" style="align-self:flex-start" onClick="{{q.nega}}">Recusar o pedido</button></sc-if></div></sc-for>
+      <h3>Tentativas</h3>
+      <ol class="tent" reversed><sc-for list="{{job.attempts}}" as="t" hint-placeholder-count="3"><li><b>{{t.n}}</b><span class="mono">{{t.h}}</span><span>{{t.e}}</span><span class="{{t.c}}">{{t.s}}</span></li></sc-for></ol>
+      <div class="between"><h3>Registro técnico</h3><div class="row"><sc-for list="{{levels}}" as="t" hint-placeholder-count="2"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div></div>
+      <div class="log" tabindex="0" role="log" aria-label="Registro técnico"><sc-for list="{{log}}" as="l" hint-placeholder-count="7"><div style="{{l.s}}">{{l.t}}</div></sc-for></div>
+      <div class="row" style="gap:4px 20px"><button class="link" onClick="{{copyLog}}">Copiar o registro</button><button class="link" onClick="{{job.copyId}}"><span>Copiar o ID {{job.id}}</span></button><sc-if value="{{job.temArq}}" hint-placeholder-val="{{true}}"><a href="{{job.arqHref}}">Ver o arquivo</a></sc-if><sc-if value="{{job.temFila}}" hint-placeholder-val="{{false}}"><a href="{{job.filaHref}}">Ver na fila de falhas</a></sc-if></div>
+    </aside>
+  </div>
+</sc-if>
+
+  <sc-if value="{{hasApi}}" hint-placeholder-val="{{false}}">
+    <div class="scrim end">
+      <aside class="drawer" role="dialog" aria-modal="true" aria-label="Como fazer pela API">
+        <div class="between"><h2>Como fazer isto por código</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+        <div class="row"><sc-for list="{{apiTabs}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+        <pre class="code">{{apiCode}}</pre>
+        <div class="row"><button class="btn ink" onClick="{{copyApi}}">Copiar trecho</button><a href="Desenvolvedor.dc.html">Abrir a área do desenvolvedor</a></div>
+        <p class="muted" style="margin:0">A chave vem de <span class="mono">$STREAMGATE_TOKEN</span>. O token nunca entra no código nem no log. Exemplos com dados fictícios.</p>
+      </aside>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{hasConfirm}}" hint-placeholder-val="{{false}}">
+    <div class="scrim mid top">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-label="{{cf.title}}">
+        <h2>{{cf.title}}</h2>
+        <p style="margin:0;line-height:1.55">{{cf.body}}</p>
+        <sc-if value="{{cf.temPara}}" hint-placeholder-val="{{false}}"><p style="margin:0"><b>Recebe:</b> {{cf.paraTxt}}</p></sc-if>
+        <sc-if value="{{cf.campo}}" hint-placeholder-val="{{false}}"><label class="field">{{cf.campo}}<textarea maxlength="400" value="{{texto}}" onInput="{{setTexto}}" onChange="{{setTexto}}"></textarea></label></sc-if>
+        <sc-if value="{{cf.mfa}}" hint-placeholder-val="{{false}}"><label class="field">Código do segundo fator (6 dígitos)<input inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{code}}" onInput="{{setCode}}" onChange="{{setCode}}"></label></sc-if>
+        <sc-if value="{{temErro}}" hint-placeholder-val="{{false}}"><span role="alert" class="erro">{{erro}}</span></sc-if>
+        <div class="row" style="justify-content:flex-end"><button class="btn" onClick="{{cancel}}">Voltar</button><button class="{{cfClass}}" onClick="{{doConfirm}}">{{cf.ok}}</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <div class="proto"><button class="statesbtn" onClick="{{toggleModes}}" aria-expanded="{{hasModes}}">Protótipo: estados</button>
+  <sc-if value="{{hasModes}}" hint-placeholder-val="{{false}}">
+    <div class="statesbox" role="group" aria-label="Simular estado">
+      <sc-for list="{{modeBtns}}" as="m" hint-placeholder-count="6"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}">{{m.label}}</button></sc-for>
+    </div>
+  </sc-if></div>
+
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status"><span>{{toast}}</span><sc-if value="{{temReg}}" hint-placeholder-val="{{false}}"><a href="{{regHref}}">Ver na auditoria</a></sc-if></div></sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+nome='Operacoes';
+meta = {"empty":["Nenhum processamento ainda.","Quando um arquivo entrar, cada etapa dele aparece aqui.","Enviar um arquivo","Envio"],"error":["Os processamentos não carregaram.","O processamento não para quando esta tela falha.","req_f16e8506"],"titulos":["Buscando os processamentos…","Nada para processar.","Sem resposta agora."],"loading":"Carregando processamentos…","modes":[["caiu","Conexão ao vivo caiu"],["avfora","Antivírus fora"],["longa","Verificação longa"]],"api":{"CLI":"sg ls --status failed --json\nsg wait fil_2f8a91 --timeout 900 ; echo $?","Python":"import streamgate as sg\n\nf = sg.file(\"fil_2f8a91\")\nf.wait(timeout=900)   # sg.Infected, sg.Held, sg.VerificationFailed","HTTP":"GET  /api/v1/files/fil_28b46f/attempts\nPOST /api/v1/files/fil_28b46f/retry\nIdempotency-Key: retry-fil_28b46f-4"}};
+state = Object.assign({mode:'ok',toast:'',reg:null,confirm:null,texto:'',code:'',erro:'',api:false,apiLang:'CLI',modes:false}, this.init());
+say(t,r,extra){clearTimeout(this.tt);this.setState(Object.assign({toast:t,reg:(r&&r.registro)||null},extra||{}));this.tt=setTimeout(()=>this.setState({toast:'',reg:null}),r&&r.registro?7000:3400);}
+copy(text,what){const nao=()=>this.say('O navegador não deixou copiar. Selecione o texto e copie.');try{navigator.clipboard.writeText(text).then(()=>this.say((what||'Texto')+' na área de transferência'),nao);}catch(e){nao();}}
+// pergunta antes de agir: done devolve a resposta da base; se ela negar, o motivo aparece aqui mesmo
+ask(c){this.setState({confirm:Object.assign({ok:'Confirmar',body:'',temPara:!!c.para,paraTxt:(c.para||[]).map(window.sg.nome).join(', ').replace(/, ([^,]+)$/,' e $1')},c),texto:c.texto||'',code:'',erro:''});}
+shut(extra){this.setState(Object.assign({confirm:null,api:false,modes:false,erro:''},this.closed(),extra||{}));}
+set(o){return ()=>this.setState(o);}
+field(k){return (e)=>this.setState({[k]:e.target.value,erro:''});}
+fecha(){if(this.state.confirm){this.setState({confirm:null,erro:''});return;}this.shut();if(this.aoFechar)this.aoFechar();}
+segs(key,list,ao){const cur=this.state[key];return list.map(x=>({label:x[1],n:x[2]===undefined?'':String(x[2]),on:cur===x[0],c:'seg'+(cur===x[0]?' on':''),pick:()=>{this.setState({[key]:x[0]});if(ao)ao(x[0]);}}));}
+// em tela estreita, filtrar leva o olho até a lista
+mostra(){if(window.innerWidth>1040)return;setTimeout(()=>{const l=document.getElementById('lista');if(l)l.scrollIntoView({block:'start'});},80);}
+componentDidMount(){
+if(typeof document==='undefined')return;
+this.onKey=(e)=>{if(e.key==='Escape'){this.fecha();return;}
+const t=e.target&&e.target.tagName;if(['INPUT','TEXTAREA','SELECT'].includes(t)||e.ctrlKey||e.metaKey||e.altKey)return;
+if(this.key)this.key(e.key);};
+document.addEventListener('keydown',this.onKey);}
+componentWillUnmount(){if(this.onKey)document.removeEventListener('keydown',this.onKey);clearTimeout(this.tt);clearTimeout(this.tw);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,this.nome)?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const m=this.meta,s=this.state,v=this.view(s,sg),c=s.confirm||{};
+const blanks={
+vazio:{color:'#C8F560',title:m.empty[0],text:m.empty[1],label:m.empty[2],on:()=>{if(m.empty[3])sg.ir(m.empty[3]);else this.novo();}},
+erro:{color:'#FF9C8F',title:m.error[0],text:m.error[1]+' ID da requisição: '+m.error[2]+'.',label:'Tentar de novo',on:()=>{this.shut({mode:'carregando'});this.tw=setTimeout(()=>this.setState({mode:'ok'}),900);}}};
+const modo=s.mode==='ok'&&v.semNada?'vazio':s.mode,list=[['ok','Normal'],['carregando','Carregando'],['vazio','Vazio'],['erro','Erro']].concat(m.modes||[]);
+return Object.assign({
+isLive:!blanks[modo]&&modo!=='carregando',isLoading:modo==='carregando',isBlank:!!blanks[modo],blank:blanks[modo]||blanks.vazio,loadingText:m.loading,
+actions:[],hasApi:s.api,openApi:()=>this.shut({api:true}),closeAll:()=>this.fecha(),
+apiTabs:this.segs('apiLang',Object.keys(m.api).map(k=>[k,k])),apiCode:m.api[s.apiLang],copyApi:()=>this.copy(m.api[s.apiLang],'Trecho'),
+hasConfirm:!!s.confirm,cf:c,texto:s.texto,code:s.code,setTexto:this.field('texto'),setCode:this.field('code'),erro:s.erro,temErro:!!s.erro,
+cfClass:'btn '+(c.danger?'danger':'ink'),cancel:()=>this.setState({confirm:null,erro:''}),
+doConfirm:()=>{if(c.mfa&&s.code!==sg.MFA){this.setState({erro:'Código incorreto. Nesta demonstração, use '+sg.MFA+'.'});return;}const r=c.done(s.texto.trim());if(r&&r.ok===false)this.setState({erro:r.erro});else this.setState({confirm:null,erro:''});},
+hasModes:s.modes,toggleModes:()=>this.setState({modes:!s.modes}),
+modeBtns:list.map(x=>({label:x[1],on:s.mode===x[0],pick:()=>this.shut({mode:x[0]})})),
+hasToast:!!s.toast,toast:s.toast,temReg:!!s.reg&&sg.pode('Auditoria'),regHref:sg.url('Auditoria',{reg:s.reg})
+},v,modo==='ok'||(m.modes||[]).some(x=>x[0]===modo)?{}:{headline:{carregando:m.titulos[0],vazio:m.titulos[1],erro:m.titulos[2]}[modo],temSub:false});}
+init(){return {st:null,tab:'jobs',f:'todos',cur:-1,job:null,lv:'tudo',eq:''};}
+closed(){return {job:null};}
+aoFechar(){window.sg.endereco({id:null});}
+FIL=[['todos','Todos'],['falha','Com falha'],['run','Em andamento'],['inf','Infectados'],['res','Resolvidos']];
+ETAPAS=['Receber','Vírus','Conferir regras','Liberar'];
+CAUSA={'Memória insuficiente':['Faltou memória para ler o arquivo.','Um grupo de linhas passou do limite do processo isolado. O arquivo segue em quarentena.'],'Acesso negado no S3':['O S3 recusou a leitura.','Falta permissão no papel da conexão. Reprocessar só resolve depois que um Administrador corrigir isso em Conectores.'],'O relatório de qualidade não foi gerado':['O relatório de qualidade não foi gerado.','O dado está disponível e completo. Só falta o relatório.']};
+abrir(sg){const o={};if(this.FIL.some(x=>x[0]===sg.q('f')))o.f=sg.q('f');if(this.ETAPAS.includes(sg.q('etapa')))o.st=sg.q('etapa');if(sg.q('aba')==='eventos')o.tab='eventos';if(sg.q('id'))o.job=sg.q('id');return o;}
+guarda(o){const s=Object.assign({},this.state,o);this.setState(o);window.sg.endereco({f:s.f==='todos'?null:s.f,etapa:s.st,aba:s.tab==='jobs'?null:s.tab});}
+// um processamento por arquivo: os da ficha e, para o que chegou na visita ou ainda corre, o que a situação do arquivo diz
+linhas(sg){
+const T={ok:'ok',hold:'warn',bad:'bad',info:'info'},ps=sg.processos(),l=ps.map(p=>{const a=p.arq?sg.arquivo(p.arq):null,u=p.tent[p.tent.length-1];let k={rodando:['run','Rodando','info'],concluido:['ok','Concluído','ok'],falhou:['falha','Falhou','bad'],infectado:['inf','Infectado','bad'],relatorio:['rel','Sem relatório','warn']}[p.sit];
+if(p.sit==='falhou'&&p.resolvido)k=['res','Resolvido','dim'];
+if(p.sit==='rodando'&&a&&!p.t0){if(a.proxima)k=['run','Nova tentativa às '+a.proxima,'info'];else if(a.fila)k=['run','Na fila','info'];}
+const er=p.sit==='falhou'||p.sit==='infectado'||p.sit==='relatorio'?u.erro:'';
+return {p,a,id:p.id,nome:p.nome,etapa:p.sit==='concluido'?'Liberar':p.etapa,canal:p.canal,tent:p.tent,k:k[0],st:k[1],c:'chip '+k[2],motivo:p.resolvido&&p.sit==='falhou'?'Resolvido por '+sg.nome(p.resolvido.quem):er};});
+sg.arquivos().filter(a=>!ps.some(p=>p.arq===a.id)&&(a.visita||a.sit==='verificando'||a.sit==='conferindo')).forEach(a=>{const S=sg.sit(a),run=a.sit==='verificando'||a.sit==='conferindo',ok=a.sit==='disponivel';
+l.push({a,id:'job_'+a.id.slice(4),nome:a.nome,etapa:a.sit==='verificando'||a.sit==='infectado'||a.sit==='naover'?'Vírus':ok?'Liberar':'Conferir regras',canal:a.canal,tent:[{hora:a.hora,ok,roda:run,erro:run||ok?'':a.curto||S[0]}],k:run?'run':a.sit==='infectado'?'inf':'ok',st:run?'Rodando':ok?'Concluído':S[0],c:'chip '+(run?'info':ok?'ok':T[S[1]]||'dim'),motivo:run||ok?'':a.curto||''});});
+// falhas primeiro: o que pede uma pessoa vem antes do que está andando ou já passou
+const u=(x)=>x.tent[x.tent.length-1].hora,O={falha:0,rel:1,run:2,inf:3,ok:4,res:5};return l.sort((a,b)=>O[a.k]-O[b.k]||u(b).localeCompare(u(a)));}
+// o mesmo cálculo de Avisos: alertas sem resolução mais falhas abertas
+alertas(sg){return sg.dados.avisos.filter(a=>a.alerta&&!a.resolvido&&!(a.ref.startsWith('wh_')&&sg.destinos().some(d=>d.id===a.ref&&sg.situacaoDoDestino(d).ok))&&!sg.conjuntos().some(c=>c.nome===a.ref&&c.sit!=='atraso')).length+sg.processos().filter(p=>p.sit==='falhou'&&!p.resolvido).length;}
+filtra(l){const s=this.state;return l.filter(j=>(!s.st||j.etapa===s.st&&j.k!=='ok'&&j.k!=='res')&&(s.f==='todos'||j.k===s.f));}
+key(k){if(this.state.job||this.state.confirm||this.state.tab!=='jobs')return;const l=this.filtra(this.linhas(window.sg));if(k==='j')this.setState({cur:Math.min(this.state.cur+1,l.length-1)});if(k==='k')this.setState({cur:Math.max(0,this.state.cur-1)});if(k==='Enter'&&document.activeElement===document.body&&l[this.state.cur])this.abre(l[this.state.cur].id);}
+abre(id){this.shut({job:id,lv:'tudo'});window.sg.endereco({id});}
+reprocessa(j,rel){const sg=window.sg;this.ask({title:rel?'Gerar o relatório de novo?':'Reprocessar '+j.nome+'?',body:rel?'O dado não muda e continua disponível enquanto o relatório é gerado.':'O arquivo passa pelo antivírus de novo, antes das outras etapas. Não duplica registros. As tentativas anteriores ficam na lista.',ok:rel?'Gerar':'Reprocessar',done:()=>{const r=sg.reprocessar(j.id);if(r.ok)this.say('Tentativa '+r.p.tent.length+' começou',r);return r;}});}
+resolve(j){const sg=window.sg;this.ask({title:'Marcar a falha como resolvida?',body:'Use quando o arquivo não é mais necessário ou a causa foi tratada por fora. Ele não é reprocessado, e a falha sai das contagens.',campo:'Nota (opcional, fica na auditoria)',ok:'Marcar como resolvido',done:(nota)=>{const r=sg.mudar((E)=>{const p=E.processos.find(x=>x.id===j.id);if(!p||p.sit!=='falhou')sg.nao('Esta falha não está mais aberta.');if(p.resolvido)sg.nao('Já foi resolvida.');p.resolvido={quem:sg.eu.id,quando:sg.AGORA,nota};},{acao:'alert.resolve',alvo:j.nome+', falha de processamento',motivo:nota,mudou:'- falha: aberta\n+ falha: resolvida',ref:j.id});if(r.ok)this.say('Falha marcada como resolvida',r);return r;}});}
+pede(j,para){const sg=window.sg;this.ask({title:'Pedir a correção da conexão',body:'Só um Administrador ou Proprietário muda conexões.',para,campo:'O que será enviado',texto:'O S3 recusou a leitura de '+j.nome+' ('+j.id+'). Pode corrigir o papel da conexão?',ok:'Enviar pedido',done:(t)=>{const r=sg.pedir({tipo:'conexao',para,texto:t,sobre:j.id});if(r.ok)this.say('Pedido enviado a '+para.map(sg.nome).join(', ').replace(/, ([^,]+)$/,' e $1'),r);return r;}});}
+detalhe(j,sg,s){
+const u=j.tent[j.tent.length-1],n=j.tent.length,erros=j.tent.filter(t=>t.erro),C=this.CAUSA[u.erro]||[u.erro,''],btn=(t,on,c)=>({t,on,c:'btn '+(c===undefined?'ink':c)});
+const nova=btn('Reprocessar',()=>this.reprocessa(j)),aberto=sg.pedidoAberto(j.id,'conexao'),adm=sg.pessoas().filter(p=>['admin','owner'].includes(p.papel)).map(p=>p.id);
+let t='',d='',box='note',ac=[];
+if(j.k==='falha'){t=C[0];d=C[1]+' '+n+' tentativas, nenhuma outra marcada.';box='note bad';ac=[nova];
+if(u.erro==='Acesso negado no S3'){if(sg.eu.administra)ac.push(btn('Abrir a conexão',()=>sg.ir('Conectores'),'')) ;else if(!aberto)ac.push(btn('Pedir a correção',()=>this.pede(j,adm),''));}
+ac.push(btn('Marcar como resolvido',()=>this.resolve(j),''));}
+else if(j.k==='res'){t='Resolvido por '+sg.nome(j.p.resolvido.quem)+' às '+sg.hora(j.p.resolvido.quando)+'.';d=(j.p.resolvido.nota?'“'+j.p.resolvido.nota+'” ':'')+'O arquivo não foi reprocessado.';ac=[btn('Reprocessar mesmo assim',()=>this.reprocessa(j),'')];}
+else if(j.k==='rel'){t=C[0];d=C[1];box='note warn';ac=[btn('Gerar o relatório de novo',()=>this.reprocessa(j,true))];}
+else if(j.k==='inf'){t='Ameaça detectada.';d='Ninguém pode liberar nem reprocessar este arquivo.';box='note bad';}
+else if(j.k==='run'){box='note info';if(j.a&&j.a.motivo&&!(j.p&&j.p.t0)){t=j.st+'.';d=j.a.motivo;}else{t='Tentativa '+n+' rodando desde '+sg.hora(u.hora)+'.';d=n>1?'Antivírus primeiro, depois as regras. As '+(n-1)+' anteriores estão abaixo.':'O resultado aparece aqui sozinho.';}}
+else if(j.st==='Concluído'){box='note ok';t=n>1?'Concluído na tentativa '+n+', às '+sg.hora(u.hora)+'.':'Concluído às '+sg.hora(u.hora)+'.';d=n>1?'Os erros anteriores continuam na lista abaixo.':'Passou por todas as etapas.';}
+else{t=j.st+'.';d=(j.a&&j.a.motivo)||'';box='note warn';}
+const S={enviado:'Enviado',atendido:'Atendido',recusado:'Recusado',cancelado:'Cancelado'},eu=sg.eu.id;
+const peds=sg.dados.pedidos.filter(p=>p.sobre===j.id&&(p.de===eu||p.para.includes(eu))&&p.sit!=='cancelado').map(p=>({t:(p.de===eu?'Pedido enviado a '+p.para.map(sg.nome).join(', ').replace(/, ([^,]+)$/,' e $1'):sg.nome(p.de)+' pediu a você')+', '+sg.hora(p.quando)+'. '+S[p.sit]+'.',texto:'“'+p.texto+'”',temR:p.sit!=='enviado',r:p.por?(sg.nome(p.por)+', '+sg.hora(p.em)+(p.resposta?': “'+p.resposta+'”':'')):'',recusa:p.sit==='enviado'&&p.de!==eu,
+nega:()=>this.ask({title:'Recusar o pedido de '+sg.nome(p.de)+'?',body:'A falha continua aberta. Quem pediu lê o motivo.',campo:'Motivo',ok:'Recusar pedido',danger:true,done:(x)=>{const r=sg.responder(p.id,false,x);if(r.ok)this.say('Pedido recusado',r);return r;}})}));
+// registro técnico: um bloco por tentativa, sempre somando
+const L=[],hh=(h)=>h.slice(11,16);j.tent.forEach((x,i)=>{const h=hh(x.hora),p=(nivel,seg,txt)=>L.push([nivel,h+seg+' '+txt]);p('info',':02','tentativa '+(i+1)+', origem '+j.canal);if(x.erro==='Acesso negado no S3'){p('erro',':04','s3: AccessDenied ao ler o objeto');return;}
+if(j.a)p('info',':03','em quarentena, sha256 '+j.a.hash);
+if(j.a&&j.a.fila&&!(j.p&&j.p.t0)){p('info',':04','clamav: na fila');return;}
+if(j.a&&j.a.proxima&&!(j.p&&j.p.t0)){p('aviso',':34','clamav: sem resposta em 30 s, nova tentativa às '+j.a.proxima);return;}
+if(j.k==='inf'){p('erro',':08','clamav: FOUND '+(/\.exe$/.test(j.nome)?'Win.Trojan.Agent':'ameaça reconhecida'));return;}
+if(x.roda){p('info',':04','clamav: iniciando');return;}
+if(x.erro!==''&&x.erro===((j.a||{}).curto)&&!j.p){p('info',':08','clamav: limpo');p('aviso',':12','regras: '+x.erro);return;}
+p('info',':08','clamav: limpo em 4,1 s');if(j.a&&j.a.quarentena)p('aviso',':12','contrato: '+j.a.quarentena+' registros em quarentena');if(x.erro==='Memória insuficiente')p('erro',':31','inspeção: processo encerrado por falta de memória');else if(x.erro)p('erro',':31','relatório de qualidade: não gerado');else p('info',':31','etapa concluída');});
+const log=L.filter(l=>s.lv==='tudo'||l[0]!=='info').map(l=>({t:l[0].toUpperCase().padEnd(6,' ')+l[1],s:l[0]==='erro'?'color:#FF9C8F':l[0]==='aviso'?'color:#FFC266':''}));
+const rk={falha:'bad',inf:'bad',rel:'aviso',run:'run',res:'stop',ok:'ok'}[j.k]||(j.st==='Retido'?'stop':'aviso');
+return {job:{regua:sg.regua(j.etapa,rk,{bad:j.k==='inf'?'ameaça':'falhou aqui',aviso:j.st,run:'rodando',stop:j.k==='res'?'resolvido sem rodar':'parado',ok:'passou'}[rk]),id:j.id,file:j.nome,st:j.st,c:j.c,stage:j.etapa,src:j.canal,boxC:box+' motivo',t,d,temAcao:ac.length>0,acoes:ac,peds,
+attempts:j.tent.map((x,i)=>{const ult=i===n-1,w=x.roda||(j.k==='run'&&ult);return {n:(i+1)+'ª',h:sg.hora(x.hora),e:w?'em andamento':x.erro||'sem erro',s:w?'Rodando':x.erro?(j.k==='rel'?'Sem relatório':j.k==='ok'&&!j.p?j.st:'Falhou'):'Concluída',c:'chip '+(w?'info':x.erro?(j.k==='rel'||!j.p?'warn':'bad'):'ok')};}).reverse(),
+copyId:()=>this.copy(j.id,'ID'),temArq:!!j.a,arqHref:j.a?sg.url('Arquivo',{id:j.a.id}):'',temFila:j.k==='falha'&&sg.pode('Falhas'),filaHref:sg.url('Falhas',{id:j.id})},
+log:log.length?log:[{t:'Nenhum aviso ou erro neste processamento.',s:''}],copyLog:()=>this.copy(L.map(l=>l.join(' ')).join('\n'),'Registro')};}
+view(s,sg){
+const all=this.linhas(sg),falha=all.filter(j=>j.k==='falha'),run=all.filter(j=>j.k==='run'),list=this.filtra(all),J=all.find(j=>j.id===s.job);
+const pend=sg.destinos().reduce((n,d)=>n+sg.pendentesDe(d).length,0),nf=falha.length,al=this.alertas(sg);
+const stages=this.ETAPAS.map(n=>{const js=all.filter(j=>j.etapa===n&&j.k!=='ok'&&j.k!=='res'),c=(k)=>js.filter(j=>j.k===k).length,p=[['ruim','falha',c('falha')===1?' falhou':' falharam'],['ruim','inf',c('inf')===1?' infectado':' infectados'],['avis','rel',' sem relatório'],['anda','run',' em andamento']].filter(x=>c(x[1])).map(x=>({c:x[0],t:c(x[1])+x[2]}));
+const O={falha:0,inf:1,rel:2,run:3},pk=js.slice().sort((a,b)=>(O[b.k]??4)-(O[a.k]??4)).slice(-4);
+return {name:n,n:String(js.length),notas:p.length?p:[{c:'muted',t:'nada aberto'}],on:s.st===n,cls:'est'+(c('falha')?' falha':c('rel')?' aviso':''),pk:pk.map(j=>({c:j.k})),temMais:js.length>pk.length,mais:'+'+(js.length-pk.length),pick:()=>{this.guarda({st:s.st===n?null:n,f:'todos',tab:'jobs',cur:-1});this.mostra();}};});
+const ev=sg.trilha(e=>/^(job|file|scan|delivery|webhook|schedule)\./.test(e.acao)&&e.acao!=='webhook.create').map(e=>{const j=all.find(x=>x.id===e.ref||(x.a&&x.a.id===e.ref));return {at:sg.hora(e.t.slice(0,16))+e.t.slice(16),alvo:e.alvo,t:sg.nome(e.quem)+' '+sg.acao(e)+(e.motivo?'. '+e.motivo:''),href:j?sg.url('Operacoes',{id:j.id}):sg.destinoDe(e.ref),ir:j||sg.destinoDe(e.ref)?'Abrir':''};});
+const evF=ev.filter(e=>(e.alvo+' '+e.t).toLowerCase().includes(s.eq.toLowerCase())).slice(0,25);
+const W={avfora:['Antivírus fora do ar.','Nada é liberado enquanto ele não voltar. Os arquivos esperam na quarentena, e ninguém precisa reenviar.','background:#FFE1DC;color:#8A1F12'],longa:['notas_lote_82.xlsx está em verificação há 8 min.','Arquivos grandes podem levar minutos. O resultado chega sozinho.','background:#E3ECFF;color:#173B8C'],caiu:['A conexão ao vivo caiu.','Mostrando o que havia às 14:06. A tela se atualiza quando a conexão voltar.','background:#FFEBCB;color:#6B4200']}[s.mode];
+return Object.assign({semNada:!all.length,hasWarn:!!W,warn:W?{t:W[0],d:W[1],s:W[2]}:{},
+headline:nf?nf+(nf===1?' processamento falhou.':' processamentos falharam.'):'Nenhuma falha aberta.',
+temSub:true,sub:(nf?(nf===1?'É 1 arquivo.':'São '+nf+' arquivos.'):run.length+' em andamento.')+(sg.pode('Falhas')&&pend?' Na Fila de falhas há também '+pend+(pend===1?' entrega':' entregas')+' que o destino não aceitou.':nf?' Abra um para ver o motivo e reprocessar.':''),
+stages,listaT:s.tab==='eventos'?'Eventos':'Lista, falhas primeiro',isJobs:s.tab==='jobs',isEvents:s.tab==='eventos',
+alTxt:al===1?'1 alerta aberto':al+' alertas abertos',alHref:sg.url('Avisos',{ver:'alertas'}),
+filters:this.segs('f',this.FIL.map(x=>[x[0],x[1],x[0]==='todos'?all.length:all.filter(j=>j.k===x[0]).length]).filter(x=>x[0]!=='res'||x[2]||s.f==='res'),(x)=>{this.guarda({f:x,st:null,cur:-1});this.mostra();}),
+temEtapa:!!s.st,etapa:s.st||'',limpa:()=>this.guarda({st:null}),tudo:()=>this.guarda({st:null,f:'todos'}),
+copyUrl:()=>this.copy(window.location.href,'Endereço'),temLinhas:list.length>0,semLinhas:!list.length,semTxt:s.f==='falha'?'Nenhuma falha aberta.':'Nada aqui agora.',
+rows:list.map((j,i)=>({id:j.id,file:j.nome,stage:j.etapa,st:j.st,c:j.c,motivo:j.motivo,att:String(j.tent.length),at:sg.hora(j.tent[j.tent.length-1].hora),cls:i===s.cur?'cur':'',open:()=>this.abre(j.id)})),
+eq:s.eq,setEq:this.field('eq'),events:evF,semEv:!evF.length,
+hasJob:!!J,job:{},log:[],levels:this.segs('lv',[['tudo','Tudo'],['ruim','Avisos e erros']])},J?this.detalhe(J,sg,s):{});}
+}
+</script>
+</body>
+</html>

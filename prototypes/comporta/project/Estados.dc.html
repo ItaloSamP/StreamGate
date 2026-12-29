@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>streamgate, estados</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+*{box-sizing:border-box}
+a{color:#C8F560}a:hover{color:#E4FFA8}
+button{font:inherit;cursor:pointer;color:inherit}
+input,textarea,select{font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:3px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.app{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.bare{min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.railw{flex:none;display:flex}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+main{padding:22px clamp(14px,3vw,40px) 90px;display:flex;flex-direction:column;gap:20px;min-width:0;flex:1}
+.stage{background:radial-gradient(900px 460px at 70% 40%,#0F3A40 0%,#08232A 46%,#061A1E 100%);border:1px solid rgba(143,179,174,.16);border-radius:24px;padding:clamp(16px,2.4vw,30px);box-shadow:0 30px 70px rgba(0,0,0,.4);position:relative}
+.h1{margin:0;font:800 clamp(23px,2.2vw,31px)/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere}
+.h2{margin:0;font:700 24px/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.h3{margin:0;font:700 17px/1.25 'Bricolage Grotesque',sans-serif}
+.sub{margin:0;color:#9FC0BB;font-size:16px}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px}
+.big{font:700 34px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.dim{color:#9FC0BB}
+.paper{background:#F6F9F7;color:#0C1F22;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);min-width:0}
+.paper a,.drawer a,.modal a{color:#0B5563}
+.paper .dim,.drawer .dim,.modal .dim{color:#4A6366}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.push{margin-left:auto}
+.btn{min-height:42px;border-radius:99px;border:1px solid transparent;padding:6px 18px;font-weight:600;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.sm{min-height:36px;padding:4px 14px;font-size:14px}
+.lime,.paper a.lime,.drawer a.lime,.modal a.lime{background:#C8F560;color:#041316}.lime:hover{background:#E4FFA8;color:#041316}
+.ink,.paper a.ink,.drawer a.ink,.modal a.ink{background:#071A1E;color:#fff}.ink:hover{background:#153238;color:#fff}
+.line{border-color:#B9C9C4;background:#fff;color:#0C1F22}.line:hover{border-color:#0C1F22}
+.paper a.line,.drawer a.line,.modal a.line{color:#0C1F22}
+.ghost,.paper .stage a.ghost{border-color:rgba(143,179,174,.34);color:#E6F2EE}.ghost:hover{background:rgba(200,245,96,.12);color:#fff}
+.danger{background:#8A1F12;color:#fff}
+.btn.off{background:#E2EAE7;color:#5C7174;border-color:#CBD8D4;cursor:not-allowed}
+.txt{background:none;border:0;padding:4px 0;font-weight:600;color:#0B5563;text-decoration:underline;text-underline-offset:3px}
+.stage .txt,.dark .txt{color:#C8F560}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22}
+.tag{display:inline-flex;align-items:center;gap:7px;border-radius:8px;padding:3px 10px;font-weight:600;font-size:14px;white-space:nowrap;background:#E2EAE7;color:#2F4C4F}
+.tag.ok{background:#DDF4E6;color:#0E5B37}.tag.hold{background:#FFEBCB;color:#6B4200}.tag.bad{background:#FFE1DC;color:#8A1F12}.tag.info{background:#E3ECFF;color:#173B8C}
+.tag:before{content:'';width:7px;height:7px;background:currentColor;border-radius:99px}
+.tag.bad:before{border-radius:1px}.tag.info:before{transform:rotate(45deg);border-radius:1px}.tag.ok:before{height:4px;width:9px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #CBD8D4;padding:0 6px;scrollbar-width:thin}
+.tab{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px 10px;color:#3A5052;font-weight:600}
+.tab.on{color:#0C1F22;border-color:#0C1F22}
+.chip{min-height:36px;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22;padding:4px 14px;font-size:14px}
+.chip.on{background:#071A1E;border-color:#071A1E;color:#fff}
+.stage .chip{background:rgba(230,242,238,.06);border-color:rgba(143,179,174,.3);color:#E6F2EE}
+.stage .chip.on{background:#C8F560;border-color:#C8F560;color:#041316}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label{font-weight:600}
+.inp{width:100%;min-height:44px;border:1px solid #B9C9C4;border-radius:10px;padding:8px 12px;background:#fff;color:#0C1F22}
+textarea.inp{min-height:88px;resize:vertical}
+.err{color:#8A1F12;font-weight:600;margin:0}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7;color:#0C1F22;margin:0}
+.note.hold{background:#FFEBCB;color:#4D3000}.note.bad{background:#FFE1DC;color:#6E170C}.note.ok{background:#DDF4E6;color:#0A4429}.note.info{background:#E3ECFF;color:#10275F}
+.code{margin:0;background:#071A1E;color:#D7F5EE;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.overlay{position:fixed;inset:0;background:rgba(2,10,12,.64);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.overlay.side{justify-content:flex-end;padding:0}
+.modal{width:min(480px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#F6F9F7;color:#0C1F22;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px;animation:rise .2s both;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.drawer{width:min(500px,100%);height:100%;overflow:auto;background:#F6F9F7;color:#0C1F22;padding:24px;display:flex;flex-direction:column;gap:16px;animation:slide .25s both}
+.drawer>*,.modal>*{flex:none}
+.pop{position:absolute;z-index:20;background:#fff;color:#0C1F22;border-radius:14px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.45);border:1px solid #CBD8D4;width:min(320px,86vw);display:flex;flex-direction:column;gap:6px;animation:rise .18s both}
+.anchor{position:relative;display:inline-block}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;z-index:70;width:max-content;max-width:calc(100vw - 24px);text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.scen{position:fixed;right:14px;bottom:14px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.scen-btn{min-height:36px;border-radius:99px;border:1px dashed rgba(143,179,174,.6);background:#0E282E;color:#CFE3DE;padding:4px 14px;font-size:14px}
+.scen-pop{background:#0E282E;border:1px solid rgba(143,179,174,.34);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;width:250px;max-height:70vh;overflow:auto;color:#E6F2EE}
+.scen-pop b{padding:4px 8px;font-size:14px;color:#9FC0BB}
+.scen-pop button{flex:none;text-align:left;background:none;border:0;border-radius:8px;padding:8px}
+.scen-pop button:hover{background:rgba(200,245,96,.12)}
+.scen-pop button.on{background:#C8F560;color:#041316;font-weight:600}
+.tbl{overflow-x:auto}
+.tr{display:grid;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #E2EAE7;min-height:56px}
+.tr.th{min-height:40px;border-top:0;color:#4A6366;font-weight:600;font-size:14px}
+.tr:not(.th):hover{background:#EDF1EE}
+.tr>*{min-width:0;overflow-wrap:anywhere}
+.name{background:none;border:0;padding:6px 0;text-align:left;font:500 14px 'IBM Plex Mono',monospace;color:#0C1F22;overflow-wrap:anywhere}
+.name:hover{color:#0B5563;text-decoration:underline}
+.check{width:24px;height:24px;flex:none;border-radius:6px;border:2px solid #6B8083;background:#fff;padding:0;font:700 14px/1 'IBM Plex Sans';color:#fff}
+.check[aria-checked="true"],.check[aria-checked="mixed"]{background:#071A1E;border-color:#071A1E}
+.kv{display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:6px 12px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;overflow-wrap:anywhere}
+.skel{border-radius:10px;background:linear-gradient(90deg,#10343A,#1A4A50,#10343A);background-size:200% 100%;animation:sk 1.4s linear infinite;height:18px}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes sk{to{background-position:-200% 0}}
+@keyframes flow{from{background-position:0 0}to{background-position:36px 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.app main{padding-bottom:96px}
+.app .toast{bottom:80px}
+.hide-sm{display:none!important}
+.drawer,.modal{padding:18px}
+.tag{white-space:normal;overflow-wrap:normal;word-break:normal}
+}
+.form a,.card a,.pop a{color:#0B5563}.card a.ink,.form a.ink{color:#fff}.card a.line,.form a.line{color:#0C1F22}
+.form .dim,.card .dim,.pop .dim{color:#4A6366}
+.form .txt,.card .txt{color:#0B5563}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:18px}
+.spec{background:radial-gradient(500px 260px at 70% 20%,#0F3A40,#08232A 55%,#061A1E);border:1px solid rgba(143,179,174,.18);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px;align-items:flex-start;min-width:0}
+.spec svg{max-width:100%}
+.spec .txt{color:#C8F560}
+main>div[role=group] .chip{background:rgba(230,242,238,.06);border-color:rgba(143,179,174,.3);color:#E6F2EE}main>div[role=group] .chip.on{background:#C8F560;border-color:#C8F560;color:#041316}
+.spec .rule{margin-top:auto;border-top:1px solid rgba(143,179,174,.2);padding-top:10px;align-self:stretch;color:#9FC0BB;font-size:14px}
+@media (min-width:641px){.app .scen,.scen{left:8px;right:auto;bottom:14px;align-items:flex-start}.scen-btn{width:76px;padding:4px 0}}
+.btn{min-height:44px}.scen-btn{min-height:44px}button.txt{min-height:44px}
+
+.gal{grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr))}
+.spec .inp{background:#0A2329;color:#E6F2EE;border-color:rgba(143,179,174,.5)}
+.spec a.btn{color:#041316}.spec a.btn.ghost{color:#E6F2EE}
+.spec .ag{color:#C8F560;margin:0}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Estados" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="app">
+<div class="railw"><dc-import name="Rail" active="palco" hint-size="92px,100%"></dc-import></div>
+<div class="col"><dc-import name="Topo" hint-size="100%,74px"></dc-import>
+<main>
+  <header class="stack" style="gap:8px"><h1 class="h1">Quando algo para no caminho.</h1><p class="sub">Referência de design, não é tela do produto.</p></header>
+  <div class="row stage" style="padding:0;background:none;border:0;box-shadow:none" role="group" aria-label="Filtrar estados"><sc-for list="{{groups}}" as="g" hint-placeholder-count="3"><button class="{{g.cls}}" style="min-height:44px" aria-pressed="{{g.sel}}" onClick="{{g.pick}}">{{g.label}}</button></sc-for></div>
+  <div class="gal"><sc-for list="{{specs}}" as="x" hint-placeholder-count="3">
+    <section class="spec" aria-label="{{x.name}}">
+      <svg width="260" height="84" viewBox="0 0 260 84" aria-hidden="true"><path d="M6 42h108" stroke="{{x.c1}}" stroke-width="10" stroke-linecap="round" stroke-dasharray="{{x.dash}}" fill="none"></path><path d="M146 42h108" stroke="{{x.c2}}" stroke-width="10" stroke-linecap="round" stroke-dasharray="26 16" fill="none"></path><path d="{{x.top}}" stroke="{{x.gc}}" stroke-width="12" stroke-linecap="round" fill="none"></path><path d="{{x.bot}}" stroke="{{x.gc}}" stroke-width="12" stroke-linecap="round" fill="none"></path></svg>
+      <h2 class="h2">{{x.title}}</h2>
+      <p style="margin:0;color:#CFE3DE">{{x.text}}</p>
+      <sc-if value="{{x.loading}}" hint-placeholder-val="{{false}}"><div class="stack" style="align-self:stretch" aria-busy="true"><div class="skel"></div><div class="skel" style="width:78%"></div><div class="skel" style="width:52%"></div></div></sc-if>
+      <sc-if value="{{x.busca}}" hint-placeholder-val="{{false}}"><div class="field" style="align-self:stretch"><label for="fl">Procurar entre os arquivos</label><input id="fl" class="inp" value="{{fl}}" onInput="{{setFl}}" onChange="{{setFl}}"></div></sc-if>
+      <sc-if value="{{x.vivo}}" hint-placeholder-val="{{false}}"><p class="ag" role="status">{{x.vivo}}</p></sc-if>
+      <div class="row"><sc-for list="{{x.btns}}" as="b" hint-placeholder-count="2"><sc-if value="{{b.go}}" hint-placeholder-val="{{true}}"><button class="{{b.cls}}" onClick="{{b.go}}">{{b.label}}</button></sc-if><sc-if value="{{b.href}}" hint-placeholder-val="{{false}}"><a class="{{b.cls}}" href="{{b.href}}">{{b.label}}</a></sc-if></sc-for></div>
+      <p class="rule">{{x.rule}}</p>
+    </section></sc-for></div>
+</main></div>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div role="status" class="toast">{{toast}}</div></sc-if>
+
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1500}}'>
+class Component extends DCLogic {
+flash(t,extra){this.setState({toast:t,...(extra||{})});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:''}),3200);}
+set(o){return()=>this.setState(o);}
+field(k){return(e)=>this.setState({[k]:e.target.value,err:''});}
+envia(f){return(e)=>{if(e&&e.preventDefault)e.preventDefault();f();};}
+lista(l){return l.length<2?l.join(''):l.slice(0,-1).join(', ')+' e '+l[l.length-1];}
+// diz "Copiado" só quando copiou
+copia(texto,k){const fim=(v)=>{this.setState({copiou:v});clearTimeout(this._c);this._c=setTimeout(()=>this.setState({copiou:''}),2400);};try{navigator.clipboard.writeText(texto).then(()=>fim(k),()=>fim('!'+k));}catch(e){fim('!'+k);}}
+rot(k,t){return this.state.copiou===k?'Copiado':this.state.copiou==='!'+k?'Não copiou: selecione o texto':t;}
+componentDidMount(){this._init=JSON.stringify(this.state);this._k=(e)=>{if(e.key==='Escape')this.setState({scOpen:false});};window.addEventListener('keydown',this._k);if(this.ligar)this.ligar();}
+componentWillUnmount(){window.removeEventListener('keydown',this._k);clearTimeout(this._t);clearTimeout(this._c);clearInterval(this._i);if(this.desligar)this.desligar();}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,'Estados')?{...this.tela(sg),pronto:true}:{};}
+tela(sg){const s=this.state;const cur=s.sc||(this.scens[0]||[''])[0];
+return {...this.vals(s,cur,sg),toast:s.toast||'',hasToast:!!s.toast,scOpen:!!s.scOpen,toggleScen:()=>this.setState({scOpen:!s.scOpen}),
+scens:this.scens.map(x=>({label:x[1],cls:x[0]===cur?'on':'',pick:()=>this.scenario(x[0])}))};}
+scenario(k){this.setState({...JSON.parse(this._init),sc:k,scOpen:false,toast:''});}
+
+scens=[];
+state={g:'Todos',fl:'relatório 2019',t:0,lento:0,erro:0,ped:'',avs:'',on:true};
+ligar(){this._on=()=>this.setState({on:navigator.onLine});window.addEventListener('online',this._on);window.addEventListener('offline',this._on);if(!navigator.onLine)this._on();}
+desligar(){window.removeEventListener('online',this._on);window.removeEventListener('offline',this._on);}
+conta(){clearInterval(this._i);this.setState({t:40});this._i=setInterval(()=>{const t=this.state.t-1;this.setState({t});if(t<=0)clearInterval(this._i);},1000);}
+vals(s,sc,sg){
+const G='#C8F560',W='#7FC8BC',A='#FFC266',R='#FF9C8F',M='#3A646A',open=['M130 6v16','M130 62v16'],shut=['M130 6v30','M130 48v30'],eu=sg.eu;
+const art=(c1,c2,gc,gate,dash)=>({c1,c2,gc,top:gate[0],bot:gate[1],dash:dash||'26 16'});
+const b=(label,go,ghost)=>typeof go==='string'?{label,href:go,go:false,cls:'btn '+(ghost?'ghost':'lime')}:{label,go,href:'',cls:'btn '+(ghost?'ghost':'lime')};
+const sem=(t)=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),arq=sg.arquivos(),ach=arq.filter(a=>sem(a.nome).includes(sem(s.fl.trim()))).length;
+const p=sg.meusPedidos().find(x=>x.tipo==='dados_reais'),quem=sg.pessoas().filter(x=>x.reais&&['admin','owner'].includes(x.papel)&&x.id!==eu.id).map(x=>x.id);
+const av=sg.avisos().find(a=>a.id===s.avs)||sg.avisos().find(a=>!a.arquivado),guardado=!!s.avs&&!!av&&av.arquivado;
+const ret=arq.find(a=>a.id==='fil_25c07d'&&a.sit==='retido')||arq.find(a=>a.sit==='retido');
+const all=[
+['Vazio','Primeira vez','Nada chegou ainda','Crie um link ou envie um arquivo.',art(M,M,G,open),[b('Criar link',sg.url('Links',{novo:1})),b('Enviar arquivo',sg.url('Ingestao'),true)],'Todo vazio diz o que fazer em seguida.'],
+['Vazio','Busca sem resultado',ach?ach+(ach===1?' arquivo encontrado':' arquivos encontrados'):'Nada com esse nome',ach?'Apague o texto para ver todos.':'Há '+arq.length+' arquivos nesta demonstração, nenhum com “'+s.fl+'”.',art(W,ach?W:M,G,open),[b('Limpar',this.set({fl:''}))],'Mostrar o que foi procurado e limpar em um toque.',{busca:true}],
+['Espera','Carregando','Trazendo os dados','As linhas têm a forma do que vem.',art(W,M,G,open),[],'Aparece depois de 200 ms. Para quando a pessoa pede menos movimento.',{loading:true}],
+['Espera','Demorando',s.lento?'Chegou':'Está demorando mais que o normal',s.lento?'A segunda tentativa trouxe os dados.':'Continuamos tentando. Você pode tentar agora.',s.lento?art(G,G,G,open):art(W,M,A,open,'6 18'),[s.lento?b('Ver de novo',this.set({lento:0}),true):b('Tentar agora',this.set({lento:1}))],'Depois de 8 s, dizer que demora e dar uma saída.'],
+['Espera','Fila do antivírus','Espera a vez no antivírus','O arquivo chegou e está guardado. Outros estão na frente.',art(W,M,A,open,'6 18'),[b('Ver um arquivo na fila',sg.url('Arquivo',{id:'fil_327c33'}))],'Fila não é falha: não vira aviso.'],
+['Espera','Nova tentativa marcada','Nova tentativa às 14:11','O antivírus não respondeu. Ninguém precisa agir.',art(W,M,A,open,'6 18'),[b('Ver o arquivo',sg.url('Arquivo',{id:'fil_3291d7'}))],'Dizer a hora da próxima tentativa. Falha só quando elas acabam.'],
+['Espera','Apagando','Apagando conteúdo','O pedido foi aceito. A tela só diz “apagado” quando o apagamento é confirmado.',art(R,M,A,shut),[],'Nome, resumo e auditoria ficam.'],
+['Erro','Erro do servidor',s.erro?'Carregou':'Não conseguimos carregar',s.erro?'Deu certo na segunda vez.':'Nada foi liberado nem perdido. Se repetir, envie o código ao suporte.',s.erro?art(G,G,G,open):art(W,M,R,shut),s.erro?[b('Ver de novo',this.set({erro:0}),true)]:[b('Tentar de novo',this.set({erro:1})),b(this.rot('rq','Copiar req_e57ad002'),()=>this.copia('req_e57ad002','rq'),true)],'Sem texto técnico, só um código que se copia.'],
+['Erro','Sem conexão',s.on?'Você está conectado':'Você está sem internet',s.on?'Desligue a rede do aparelho para ver este cartão mudar.':'O que já estava na tela continua aqui. As ações voltam com a rede.',s.on?art(G,G,G,open):art(W,M,M,shut,'6 18'),[],'Nenhuma ação fica guardada para depois sem a pessoa saber.'],
+['Erro','Não encontrado','Arquivo não encontrado','O endereço pode estar errado, ou o arquivo é de outra organização.',art(M,M,M,shut),[b('Abrir um endereço errado',sg.url('Arquivo',{id:'fil_naoexiste'}))],'A mesma resposta para o que não existe e para o que é de outra organização.'],
+['Permissão','Sem dados reais',eu.reais?'Você vê dado real':'Isto pede dados reais',eu.reais?'Entre como Rafa ou Bia para ver o pedido.':sg.TEXTOS.dadosReais,eu.reais?art(G,G,G,open):art(W,M,A,shut),eu.reais||p&&p.sit==='enviado'?[]:[b('Pedir dados reais',()=>{const r=sg.pedir({tipo:'dados_reais',para:quem,texto:'Preciso conferir um cadastro com o dado real.',sobre:'dados_reais'});if(!r.ok)this.flash(r.erro);})],'Dizer o que falta, quem resolve e em que pé está o pedido.',{vivo:eu.reais||!p?'':p.sit==='enviado'?'Pedido enviado a '+this.lista(p.para.map(sg.nome))+'. Aguardando resposta.':p.sit==='recusado'?'Pedido recusado por '+sg.nome(p.por)+': '+p.resposta:'Pedido atendido por '+sg.nome(p.por)+'.'}],
+['Permissão','Outra pessoa precisa agir','Falta uma segunda pessoa',sg.TEXTOS.umaPessoa+' '+sg.TEXTOS.saidaArquivo,art(W,M,A,shut),[b('Ver os processamentos',sg.url('Falhas'))],'O botão some e a frase diz a saída.'],
+['Permissão','Sessão encerrada','Sua sessão acabou','Entre de novo para continuar. Nada do que é interno fica na tela.',art(W,M,A,shut),[b('Sair desta sessão',()=>sg.sair())],'Vale para todas as abas do navegador.'],
+['Limite','Cota esgotada','O limite do mês acabou','Arquivos novos são recusados até 1º de janeiro. O que já chegou continua disponível.',art(G,M,A,shut),[b('Ver consumo e limites',sg.url('Consumo'))],'Avisar antes de chegar ao limite.'],
+['Limite','Muitas requisições',s.t>0?'Aguarde '+s.t+(s.t===1?' segundo':' segundos'):'Muitas requisições em pouco tempo',s.t>0?'O botão volta quando a contagem terminar.':'Na API, a resposta é 429, com o tempo de espera em Retry-After.',s.t>0?art(W,M,A,shut):art(W,W,G,open),s.t>0?[]:[b('Ver a espera',()=>this.conta())],'Sempre dizer quando dá para tentar de novo.'],
+['Confirmação','Sem volta','Apagar o conteúdo de um arquivo','Pede motivo e código, e mostra o que some e o que fica.',art(G,W,R,open),eu.administra&&ret?[b('Ver a confirmação',sg.url('Revisao',{id:ret.id,acao:'apagar'}))]:[],eu.administra?'O botão diz o que faz, nunca “OK”.':'Só um Administrador ou Proprietário apaga.'],
+['Confirmação','Com volta',guardado?'Aviso arquivado':'Arquivar um aviso',av?'“'+(av.titulo||av.t||'Aviso')+'”':'Não há aviso para arquivar.',art(G,W,G,open),!av?[]:guardado?[b('Desfazer',()=>{sg.guardar(av.id,'caixa');this.setState({avs:''});})]:[b('Arquivar',()=>{const r=sg.guardar(av.id,'arquivado');if(r.ok)this.setState({avs:av.id});})],'O que tem volta acontece na hora e pode ser desfeito.']];
+return {fl:s.fl,setFl:this.field('fl'),
+groups:['Todos','Vazio','Espera','Erro','Permissão','Limite','Confirmação'].map(g=>({label:g,sel:s.g===g,cls:'chip'+(s.g===g?' on':''),pick:this.set({g})})),
+specs:all.filter(x=>s.g==='Todos'||x[0]===s.g).map(x=>({loading:false,busca:false,vivo:'',name:x[1],title:x[2],text:x[3],...x[4],btns:x[5],rule:x[6],...(x[7]||{})}))};}
+}
+</script>
+</body>
+</html>

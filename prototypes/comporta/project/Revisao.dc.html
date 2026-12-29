@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>streamgate, revisão</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+*{box-sizing:border-box}
+a{color:#C8F560}a:hover{color:#E4FFA8}
+button{font:inherit;cursor:pointer;color:inherit}
+input,textarea,select{font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:3px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.app{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.bare{min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.railw{flex:none;display:flex}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+main{padding:22px clamp(14px,3vw,40px) 90px;display:flex;flex-direction:column;gap:20px;min-width:0;flex:1}
+.stage{background:radial-gradient(900px 460px at 70% 40%,#0F3A40 0%,#08232A 46%,#061A1E 100%);border:1px solid rgba(143,179,174,.16);border-radius:24px;padding:clamp(16px,2.4vw,30px);box-shadow:0 30px 70px rgba(0,0,0,.4);position:relative}
+.h1{margin:0;font:800 clamp(23px,2.2vw,31px)/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere}
+.h2{margin:0;font:700 24px/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.h3{margin:0;font:700 17px/1.25 'Bricolage Grotesque',sans-serif}
+.sub{margin:0;color:#9FC0BB;font-size:16px}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px}
+.big{font:700 34px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.dim{color:#9FC0BB}
+.paper{background:#F6F9F7;color:#0C1F22;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);min-width:0}
+.paper a,.drawer a,.modal a{color:#0B5563}
+.paper .dim,.drawer .dim,.modal .dim{color:#4A6366}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.push{margin-left:auto}
+.btn{min-height:42px;border-radius:99px;border:1px solid transparent;padding:6px 18px;font-weight:600;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.sm{min-height:36px;padding:4px 14px;font-size:14px}
+.lime,.paper a.lime,.drawer a.lime,.modal a.lime{background:#C8F560;color:#041316}.lime:hover{background:#E4FFA8;color:#041316}
+.ink,.paper a.ink,.drawer a.ink,.modal a.ink{background:#071A1E;color:#fff}.ink:hover{background:#153238;color:#fff}
+.line{border-color:#B9C9C4;background:#fff;color:#0C1F22}.line:hover{border-color:#0C1F22}
+.paper a.line,.drawer a.line,.modal a.line{color:#0C1F22}
+.ghost,.paper .stage a.ghost{border-color:rgba(143,179,174,.34);color:#E6F2EE}.ghost:hover{background:rgba(200,245,96,.12);color:#fff}
+.danger{background:#8A1F12;color:#fff}
+.btn.off{background:#E2EAE7;color:#5C7174;border-color:#CBD8D4;cursor:not-allowed}
+.txt{background:none;border:0;padding:4px 0;font-weight:600;color:#0B5563;text-decoration:underline;text-underline-offset:3px}
+.stage .txt,.dark .txt{color:#C8F560}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22}
+.tag{display:inline-flex;align-items:center;gap:7px;border-radius:8px;padding:3px 10px;font-weight:600;font-size:14px;white-space:nowrap;background:#E2EAE7;color:#2F4C4F}
+.tag.ok{background:#DDF4E6;color:#0E5B37}.tag.hold{background:#FFEBCB;color:#6B4200}.tag.bad{background:#FFE1DC;color:#8A1F12}.tag.info{background:#E3ECFF;color:#173B8C}
+.tag:before{content:'';width:7px;height:7px;background:currentColor;border-radius:99px}
+.tag.bad:before{border-radius:1px}.tag.info:before{transform:rotate(45deg);border-radius:1px}.tag.ok:before{height:4px;width:9px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #CBD8D4;padding:0 6px;scrollbar-width:thin}
+.tab{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px 10px;color:#3A5052;font-weight:600}
+.tab.on{color:#0C1F22;border-color:#0C1F22}
+.chip{min-height:36px;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22;padding:4px 14px;font-size:14px}
+.chip.on{background:#071A1E;border-color:#071A1E;color:#fff}
+.stage .chip{background:rgba(230,242,238,.06);border-color:rgba(143,179,174,.3);color:#E6F2EE}
+.stage .chip.on{background:#C8F560;border-color:#C8F560;color:#041316}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label{font-weight:600}
+.inp{width:100%;min-height:44px;border:1px solid #B9C9C4;border-radius:10px;padding:8px 12px;background:#fff;color:#0C1F22}
+textarea.inp{min-height:88px;resize:vertical}
+.err{color:#8A1F12;font-weight:600;margin:0}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7;color:#0C1F22;margin:0}
+.note.hold{background:#FFEBCB;color:#4D3000}.note.bad{background:#FFE1DC;color:#6E170C}.note.ok{background:#DDF4E6;color:#0A4429}.note.info{background:#E3ECFF;color:#10275F}
+.code{margin:0;background:#071A1E;color:#D7F5EE;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.overlay{position:fixed;inset:0;background:rgba(2,10,12,.64);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.overlay.side{justify-content:flex-end;padding:0}
+.modal{width:min(480px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#F6F9F7;color:#0C1F22;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px;animation:rise .2s both;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.drawer{width:min(500px,100%);height:100%;overflow:auto;background:#F6F9F7;color:#0C1F22;padding:24px;display:flex;flex-direction:column;gap:16px;animation:slide .25s both}
+.drawer>*,.modal>*{flex:none}
+.pop{position:absolute;z-index:20;background:#fff;color:#0C1F22;border-radius:14px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.45);border:1px solid #CBD8D4;width:min(320px,86vw);display:flex;flex-direction:column;gap:6px;animation:rise .18s both}
+.anchor{position:relative;display:inline-block}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;z-index:70;width:max-content;max-width:calc(100vw - 24px);text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.scen{position:fixed;right:14px;bottom:14px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.scen-btn{min-height:36px;border-radius:99px;border:1px dashed rgba(143,179,174,.6);background:#0E282E;color:#CFE3DE;padding:4px 14px;font-size:14px}
+.scen-pop{background:#0E282E;border:1px solid rgba(143,179,174,.34);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;width:250px;max-height:70vh;overflow:auto;color:#E6F2EE}
+.scen-pop b{padding:4px 8px;font-size:14px;color:#9FC0BB}
+.scen-pop button{flex:none;text-align:left;background:none;border:0;border-radius:8px;padding:8px}
+.scen-pop button:hover{background:rgba(200,245,96,.12)}
+.scen-pop button.on{background:#C8F560;color:#041316;font-weight:600}
+.tbl{overflow-x:auto}
+.tr{display:grid;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #E2EAE7;min-height:56px}
+.tr.th{min-height:40px;border-top:0;color:#4A6366;font-weight:600;font-size:14px}
+.tr:not(.th):hover{background:#EDF1EE}
+.tr>*{min-width:0;overflow-wrap:anywhere}
+.name{background:none;border:0;padding:6px 0;text-align:left;font:500 14px 'IBM Plex Mono',monospace;color:#0C1F22;overflow-wrap:anywhere}
+.name:hover{color:#0B5563;text-decoration:underline}
+.check{width:24px;height:24px;flex:none;border-radius:6px;border:2px solid #6B8083;background:#fff;padding:0;font:700 14px/1 'IBM Plex Sans';color:#fff}
+.check[aria-checked="true"],.check[aria-checked="mixed"]{background:#071A1E;border-color:#071A1E}
+.kv{display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:6px 12px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;overflow-wrap:anywhere}
+.skel{border-radius:10px;background:linear-gradient(90deg,#10343A,#1A4A50,#10343A);background-size:200% 100%;animation:sk 1.4s linear infinite;height:18px}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes sk{to{background-position:-200% 0}}
+@keyframes flow{from{background-position:0 0}to{background-position:36px 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.app main{padding-bottom:96px}
+.app .toast{bottom:80px}
+.hide-sm{display:none!important}
+.drawer,.modal{padding:18px}
+.tag{white-space:normal;overflow-wrap:normal;word-break:normal}
+}
+.form a,.card a,.pop a{color:#0B5563}.card a.ink,.form a.ink{color:#fff}.card a.line,.form a.line{color:#0C1F22}
+.form .dim,.card .dim,.pop .dim{color:#4A6366}
+.form .txt,.card .txt{color:#0B5563}
+.path{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:26px}
+.step{position:relative;padding-top:44px;padding-right:10px}
+.step:before{content:'';position:absolute;top:14px;left:0;right:0;height:4px;background:var(--l)}
+.dot{position:absolute;top:0;left:0;width:32px;height:32px;border-radius:99px;display:flex;align-items:center;justify-content:center;font-weight:700;border:2px solid var(--c);background:var(--f);color:var(--t)}
+.gatebars{position:absolute;left:40px;top:-10px;width:8px;height:52px;border-radius:8px;background:var(--c);box-shadow:0 0 24px 5px var(--c);animation:breathe 3s ease-in-out infinite}
+.kv.origem{grid-template-columns:minmax(104px,auto) 1fr;border-top:1px solid #D5E0DC;padding-top:12px}
+.escolhas{display:flex;flex-direction:column;gap:8px}
+.escolha,.paper a.escolha{display:grid;grid-template-columns:minmax(0,1fr) 22px;gap:2px 10px;align-items:center;text-align:left;width:100%;border:1px solid #B9C9C4;border-radius:14px;background:#fff;color:#0C1F22;padding:11px 14px;text-decoration:none;transition:transform .16s,box-shadow .16s,border-color .16s}
+.escolha b{font-size:16px}.escolha>span{grid-column:1;color:#3A5052;line-height:1.4}.escolha>i{grid-column:2;grid-row:1/3;font-style:normal;font-weight:700;font-size:18px;text-align:right}
+a.escolha:hover,button.escolha:hover{border-color:#0C1F22;box-shadow:0 10px 24px rgba(4,19,22,.16);transform:translateY(-1px)}
+.escolha.mal b{color:#8A1F12}.escolha.nao{background:none;border-style:dashed}
+.sabe{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid #D5E0DC;border-radius:14px;overflow:hidden;background:#fff}
+.sabe>div{padding:12px 14px}.sabe>div+div{border-left:1px solid #D5E0DC;background:#FFF6E5}
+.sabe ul{margin:6px 0 0;padding-left:18px;line-height:1.5}
+.med{position:relative;height:34px;border-radius:10px;background:#E2EAE7;overflow:hidden}
+.med i{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,#E09A2B 0 10px,#F2BC62 10px 18px)}
+.med u{position:absolute;top:0;bottom:0;width:4px;background:#0C1F22}
+@media(max-width:560px){.sabe{grid-template-columns:1fr}.sabe>div+div{border-left:0;border-top:1px solid #D5E0DC}}
+.escolha[aria-pressed=true]{border-color:#0C1F22;box-shadow:inset 0 0 0 1px #0C1F22;background:#EDF3E0}.escolha.mal[aria-pressed=true]{border-color:#8A1F12;box-shadow:inset 0 0 0 1px #8A1F12;background:#FFF1EE}
+@media(max-width:640px){.tabs{flex-wrap:wrap;overflow:visible;gap:0 2px}.tab{padding:12px 10px 8px}}
+.recado{border-left:0;border-radius:12px;background:#E3ECFF;color:#10275F;padding:12px 14px;display:flex;flex-direction:column;gap:8px}.recado q{quotes:none;line-height:1.5}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(380px,430px);gap:18px;align-items:start}
+.decide{position:sticky;top:14px;padding:20px;scroll-margin-top:12px}
+@media(max-width:1040px){.two{grid-template-columns:1fr}.decide{position:static}}
+@media(max-width:700px){.path{grid-template-columns:1fr;gap:8px}.step{padding:4px 0 4px 46px;min-height:36px}.step:before{display:none}.gatebars{display:none}}
+.miss{grid-template-columns:70px 1fr 1fr 1fr}
+@media(max-width:640px){.miss{grid-template-columns:44px minmax(0,1fr) 84px 28px;gap:8px}}
+main>nav .chip{background:rgba(230,242,238,.06);border-color:rgba(143,179,174,.3);color:#E6F2EE}main>nav .chip.on{background:#C8F560;border-color:#C8F560;color:#041316}
+@media (min-width:641px){.app .scen,.scen{left:8px;right:auto;bottom:14px;align-items:flex-start}.scen-btn{width:76px;padding:4px 0}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Revisao" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="app">
+<div class="railw"><dc-import name="Rail" active="retidos" hint-size="92px,100%"></dc-import></div>
+<div class="col"><dc-import name="Topo" hint-size="100%,74px"></dc-import>
+<main>
+  <nav aria-label="Fila de revisão" class="row">
+    <a class="btn sm ghost" href="{{voltaHref}}">Voltar à fila</a>
+    <span class="push"></span>
+    <span class="dim">{{pos}}</span><sc-if value="{{temVizinho}}" hint-placeholder-val="{{true}}"><button class="btn sm ghost" onClick="{{prev}}">Anterior</button><button class="btn sm ghost" onClick="{{next}}">Próximo</button></sc-if>
+  </nav>
+
+  <sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><section class="stage stack" aria-busy="true"><div class="skel" style="width:60%;height:44px"></div><div class="skel" style="width:40%"></div><div class="skel" style="width:100%;height:80px"></div></section></sc-if>
+  <sc-if value="{{failed}}" hint-placeholder-val="{{false}}"><section class="stage stack"><h1 class="h1">Não abrimos a evidência.</h1><p class="sub">Sem evidência não há decisão. O arquivo continua retido. <span class="mono">req_0c4188de</span></p><div class="row"><button class="btn lime" onClick="{{retry}}">Tentar de novo</button><a class="btn ghost" href="{{voltaHref}}">Voltar à fila</a></div></section></sc-if>
+
+  <sc-if value="{{ready}}" hint-placeholder-val="{{false}}">
+  <section class="stage" aria-labelledby="t">
+    <div class="row"><span class="{{c.tag}}">{{c.why}}</span><span class="mono dim">{{c.meta}}</span></div>
+    <h1 id="t" class="h1" style="margin-top:10px">{{headline}}</h1>
+    <p class="sub" style="margin-top:8px">{{c.file}}</p>
+    <div style="margin-top:18px"><dc-import name="Regua" etapas="{{steps}}" hint-size="100%,130px"></dc-import></div>
+  </section>
+
+  <div class="two">
+    <section class="paper" aria-label="Evidência">
+      <div class="tabs" role="tablist"><sc-for list="{{tabs}}" as="tb" hint-placeholder-count="3"><button role="tab" aria-selected="{{tb.sel}}" class="{{tb.cls}}" onClick="{{tb.pick}}">{{tb.label}}</button></sc-for></div>
+      <div class="stack" style="padding:20px">
+        <sc-if value="{{tWhy}}" hint-placeholder-val="{{false}}">
+          <h2 class="h2">{{c.q}}</h2>
+          <p style="margin:0;font-size:16px;line-height:1.55">{{c.plain}}</p>
+          <dl class="kv origem"><sc-for list="{{origem}}" as="o" hint-placeholder-count="2"><dt>{{o.k}}</dt><dd>{{o.v}}</dd></sc-for></dl>
+          <sc-if value="{{temSabe}}" hint-placeholder-val="{{false}}"><div class="sabe"><div><b>O que se sabe</b><ul><sc-for list="{{sabe}}" as="x" hint-placeholder-count="2"><li>{{x.t}}</li></sc-for></ul></div><div><b>O que não se sabe</b><ul><sc-for list="{{naoSabe}}" as="x" hint-placeholder-count="1"><li>{{x.t}}</li></sc-for></ul></div></div></sc-if>
+          <sc-if value="{{isContract}}" hint-placeholder-val="{{false}}">
+            <div role="table" aria-label="Linhas que ferem o contrato" class="tbl" style="border:1px solid #E2EAE7;border-radius:12px">
+              <div role="row" class="tr th miss"><span>Linha</span><span>nome</span><span>cpf</span><span>uf</span></div>
+              <sc-for list="{{bad}}" as="b" hint-placeholder-count="3"><div role="row" class="tr miss mono"><span>{{b.n}}</span><span>{{b.nome}}</span><span><span class="tag hold">vazio</span></span><span>{{b.uf}}</span></div></sc-for>
+            </div>
+            <p class="note">Regra do contrato v3, ativado por Carla Nunes em 12/12: <span class="mono">cpf: required, on_fail: hold</span>. <a href="{{ctrHref}}">Ver contrato</a></p>
+          </sc-if>
+          <sc-if value="{{isSize}}" hint-placeholder-val="{{false}}">
+            <div><div class="med" role="img" aria-label="212 MB descompactado, limite de 50 MB"><i style="width:100%"></i><u style="left:23.6%"></u></div><div class="row" style="justify-content:space-between;margin-top:6px"><span>Limite da conferência: <b>50 MB</b></span><span>Descompactado: <b>212 MB</b></span></div></div>
+            <p class="note hold">O limite não serve de atalho para a regra. Dá para recusar, ou um Administrador muda o limite ou a exigência, e o arquivo é verificado de novo.</p>
+          </sc-if>
+          <sc-if value="{{isInfected}}" hint-placeholder-val="{{false}}"><p class="note bad">Um novo envio do mesmo conteúdo também é barrado.</p></sc-if>
+          <sc-if value="{{isUnverified}}" hint-placeholder-val="{{false}}"><div class="recado"><b>Mensagem para quem enviou</b><q>{{msg}}</q><button class="btn sm ink" style="align-self:flex-start" onClick="{{copyMsg}}">Copiar mensagem</button></div></sc-if>
+          <button class="txt" style="align-self:flex-start" aria-expanded="{{tech}}" onClick="{{togTech}}">{{techLabel}}</button>
+          <sc-if value="{{tech}}" hint-placeholder-val="{{false}}"><pre class="code">{{c.tech}}</pre><button class="btn sm line" style="align-self:flex-start" onClick="{{copyTech}}">Copiar detalhes</button></sc-if>
+        </sc-if>
+        <sc-if value="{{tPrev}}" hint-placeholder-val="{{false}}">
+          <sc-if value="{{canPreview}}" hint-placeholder-val="{{false}}"><p class="note info">Primeiras linhas, como texto. O CPF aparece mascarado para todos.</p><pre class="code">{{c.preview}}</pre></sc-if>
+          <sc-if value="{{noPreview}}" hint-placeholder-val="{{false}}"><h3 class="h3">Sem prévia</h3><p style="margin:0">{{c.noPrev}}</p></sc-if>
+        </sc-if>
+        <sc-if value="{{tHist}}" hint-placeholder-val="{{false}}">
+          <ol style="list-style:none;padding:0;margin:0" class="stack">
+            <sc-for list="{{history}}" as="h" hint-placeholder-count="3"><li class="row" style="align-items:flex-start;flex-wrap:nowrap"><span class="mono" style="width:52px;flex:none">{{h.t}}</span><span>{{h.what}}</span></li></sc-for>
+          </ol>
+        </sc-if>
+      </div>
+    </section>
+
+    <aside id="decisao" class="paper decide stack" aria-label="Decisão">
+      <sc-if value="{{open_}}" hint-placeholder-val="{{false}}">
+        <h2 class="h2">{{tituloDecisao}}</h2>
+        <sc-if value="{{noRelease}}" hint-placeholder-val="{{false}}"><div class="escolha nao"><b>{{naoLibera}}</b><span>{{c.noRelease}}</span></div></sc-if>
+        <sc-if value="{{semNada}}" hint-placeholder-val="{{false}}"><p style="margin:0">Apagar o conteúdo é de Administrador ou Proprietário.</p></sc-if>
+        <sc-if value="{{noRole}}" hint-placeholder-val="{{false}}"><p style="margin:0;font-size:16px">{{quemDecide}}.</p>
+          <sc-if value="{{podePedir}}" hint-placeholder-val="{{true}}"><button class="btn ink" onClick="{{askReview}}">Pedir revisão</button></sc-if>
+          <sc-if value="{{pedido}}" hint-placeholder-val="{{false}}"><p class="note info" role="status">Pedido enviado às 14:06. A resposta chega nos seus avisos.</p></sc-if></sc-if>
+        <sc-if value="{{hasRole}}" hint-placeholder-val="{{false}}">
+          <div class="escolhas" role="group" aria-label="O que fazer com o arquivo"><sc-for list="{{opcoes}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" aria-pressed="{{o.sel}}" onClick="{{o.pick}}"><b>{{o.nome}}</b><span>{{o.efeito}}</span><i aria-hidden="true">{{o.seta}}</i></button></sc-for></div><sc-if value="{{temForm}}" hint-placeholder-val="{{false}}"><button class="txt" style="align-self:flex-start" onClick="{{outra}}">Escolher outra opção</button></sc-if>
+          <sc-if value="{{sizeAdmin}}" hint-placeholder-val="{{false}}"><button class="btn line" data-fora="1">Ajustar e verificar de novo</button></sc-if>
+          <sc-if value="{{sizeReview}}" hint-placeholder-val="{{false}}"><sc-if value="{{podePedirLim}}" hint-placeholder-val="{{true}}"><button class="btn line" onClick="{{askAdmin}}">Pedir a um Administrador que reveja o limite</button></sc-if><sc-if value="{{pedidoLim}}" hint-placeholder-val="{{false}}"><p class="note info" role="status">Pedido enviado a um Administrador às 14:06.</p></sc-if></sc-if>
+          <sc-if value="{{temForm}}" hint-placeholder-val="{{false}}">
+            <sc-if value="{{precisaAtivar}}" hint-placeholder-val="{{false}}"><p class="note hold"><b>Ative o segundo fator para continuar.</b> Leva um minuto. <a href="Acesso.dc.html?aba=seguranca">Ativar agora</a></p></sc-if>
+            <sc-if value="{{formLivre}}" hint-placeholder-val="{{true}}">
+              <sc-if value="{{temAvisoForm}}" hint-placeholder-val="{{false}}"><p class="note {{avisoTom}}">{{avisoForm}}</p></sc-if>
+              <sc-if value="{{temMsg}}" hint-placeholder-val="{{false}}"><div class="recado"><b>O remetente vê só “não aceito”.</b><span>O motivo fica na organização. Se quiser explicar, mande esta mensagem:</span><q>{{msg}}</q><button class="btn sm line" style="align-self:flex-start" onClick="{{copyMsg}}">Copiar mensagem</button></div></sc-if>
+              <sc-if value="{{pedeMotivo}}" hint-placeholder-val="{{true}}"><div class="field"><label for="why">{{rotuloMotivo}}</label><textarea id="why" class="inp" placeholder="Fica na auditoria, com seu nome" value="{{why}}" onInput="{{setWhy}}"></textarea></div></sc-if>
+              <sc-if value="{{pedeCodigo}}" hint-placeholder-val="{{false}}"><div class="field"><label for="mfa">Código de 6 dígitos (demo: 123456)</label><input id="mfa" class="inp mono" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{code}}" onInput="{{setCode}}"></div></sc-if>
+              <sc-if value="{{hasErr}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{err}}</p></sc-if>
+              <button class="{{confCls}}" onClick="{{confirma}}">{{confLabel}}</button>
+            </sc-if>
+          </sc-if>
+        </sc-if>
+      </sc-if>
+      <sc-if value="{{closed}}" hint-placeholder-val="{{false}}">
+        <span class="{{out.tag}}" style="align-self:flex-start">{{out.what}}</span>
+        <p style="margin:0;font-size:16px">{{out.text}}</p>
+        <dl class="kv"><dt>Quem</dt><dd>{{out.who}}</dd><dt>Motivo</dt><dd>{{out.reason}}</dd></dl>
+        <sc-if value="{{temMsgFim}}" hint-placeholder-val="{{false}}"><div class="recado"><b>Avisar quem enviou</b><q>{{msg}}</q><button class="btn sm line" style="align-self:flex-start" onClick="{{copyMsg}}">Copiar mensagem</button></div></sc-if>
+        <sc-if value="{{temProximo}}" hint-placeholder-val="{{true}}"><button class="btn ink" onClick="{{next}}">Próximo retido</button></sc-if>
+        <sc-if value="{{semProximo}}" hint-placeholder-val="{{false}}"><a class="btn ink" href="{{voltaHref}}">Voltar à fila</a></sc-if>
+        <sc-if value="{{temReg}}" hint-placeholder-val="{{false}}"><a class="btn line" href="{{audHref}}">Ver o registro na auditoria</a></sc-if>
+        <a class="btn line" href="{{arqHref}}">Abrir o arquivo</a>
+      </sc-if>
+      <sc-if value="{{scanning}}" hint-placeholder-val="{{false}}"><h2 class="h2">Verificando de novo</h2><div style="height:12px;border-radius:9px;background:repeating-linear-gradient(90deg,#071A1E 0 18px,#7FC8BC 18px 36px);animation:flow 1s linear infinite" role="progressbar" aria-label="Verificação em andamento"></div><p class="dim" style="margin:0">Antivírus e depois regras. Pode sair desta tela.</p></sc-if>
+    </aside>
+  </div>
+  </sc-if>
+  <p class="dim" style="margin:0">Dados fictícios.</p>
+</main>
+
+</div>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div role="status" class="toast">{{toast}}</div></sc-if>
+<div class="scen">
+  <sc-if value="{{scOpen}}" hint-placeholder-val="{{false}}"><div class="scen-pop" role="menu" aria-label="Estados desta tela"><b>Ver esta tela como</b><sc-for list="{{scens}}" as="x" hint-placeholder-count="4"><button role="menuitem" class="{{x.cls}}" onClick="{{x.pick}}">{{x.label}}</button></sc-for></div></sc-if>
+  <button class="scen-btn" onClick="{{toggleScen}}" aria-expanded="{{scOpen}}">Protótipo: estados</button>
+</div>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+// de onde veio: canal, lugar e pessoa ou conta
+origem(sg,a){return sg.origem(a);}
+abrir(sg){const a=sg.q('acao');if(a&&typeof window!=='undefined'&&window.innerWidth<=1040)setTimeout(()=>{const d=document.getElementById('decisao');if(d)d.scrollIntoView({block:'start'});},400);return a?{acao:a}:null;}
+flash(t,extra){this.setState({modal:null,pop:null,toast:t,...(extra||{})});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:''}),3200);}
+open(modal,extra){return()=>this.setState({modal,pop:null,scOpen:false,err:'',why:'',code:'',...(extra||{})});}
+set(o){return()=>this.setState(o);}
+field(k){return(e)=>this.setState({[k]:e.target.value,err:''});}
+pop(k){return()=>this.setState({pop:this.state.pop===k?null:k});}
+copy(text,msg){return()=>{try{navigator.clipboard.writeText(text).catch(()=>{});}catch(e){}this.flash(msg||'Copiado');};}
+componentDidMount(){this._init=JSON.stringify(this.state);this._p=()=>this.setState({});window.addEventListener('sg-persona',this._p);this._k=(e)=>{if(e.key==='Escape')this.setState({modal:null,pop:null,scOpen:false});};window.addEventListener('keydown',this._k);}
+componentWillUnmount(){window.removeEventListener('keydown',this._k);clearTimeout(this._t);clearInterval(this._i);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,'Revisao')?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const s=this.state;const cur=s.sc||this.scens[0][0];
+return {...this.vals(s,cur),toast:s.toast||'',hasToast:!!s.toast,scOpen:!!s.scOpen,toggleScen:()=>this.setState({scOpen:!s.scOpen}),close:this.set({modal:null,pop:null}),
+scens:this.scens.map(x=>({label:x[1],cls:x[0]===cur?'on':'',pick:()=>this.scenario(x[0])}))};
+}
+scenario(k){this.setState({...JSON.parse(this._init||(this._init=JSON.stringify(this.state))),sc:k,modal:null,pop:null,scOpen:false,toast:''});}
+
+scens=[['contrato','Retido pelo contrato'],['macro','Retido por macro'],['tipo','Tipo fora das regras'],['grande','Grande demais para conferir'],['infectado','Infectado'],['naover','Não foi possível verificar'],['decidido','Já decidido por outra pessoa'],['semmfa','Sem segundo fator ativo'],['revisor','Como Revisor'],['negado','Sem permissão (Operador)'],['carregando','Carregando'],['erro','Erro ao carregar']];
+state={acao:'',tab:'why',tech:false,why:'',code:'',err:'',tries:0};
+cases={
+contrato:{short:'clientes_crm',file:'clientes_crm_1224.csv',why:'Contrato: cpf obrigatório',tag:'tag hold',meta:'API, conta etl-erp · 08:40 · 18 MB',headline:'212 linhas chegaram sem CPF.',q:'O contrato manda reter a entrega inteira',plain:'O antivírus não achou nada. O contrato do conjunto clientes_crm exige CPF em todas as linhas, e 212 de 48.110 vieram vazias. Liberar leva essas linhas vazias para quem consome.',rule:'Retido aqui',release:true,reject:true,rescan:true,preview:'id,nome,cpf,uf\n1042,Marina Sa***,***.***.***-**,PE\n1043,Caio Du***,,PE\n1044,Lia Mo***,***.***.***-**,CE',tech:'sha256      77b0e1f4a9…c319\ncontrato    clientes_crm v3\nregra       cpf.required\nfalhas      212 / 48110 (0,44%)\nantivírus   limpo, definições de 24/12 03:00'},
+macro:{short:'ata_reuniao.docm',file:'ata_reuniao.docm',why:'Tem macro',tag:'tag hold',meta:'Google Drive Jurídico · 09:05 · 640 KB',headline:'O documento traz uma macro.',q:'Limpo no antivírus, mas precisa de uma pessoa',plain:'As regras pedem que uma pessoa olhe documentos com macro, porque ela pode executar ao abrir.',sabe:['Tem macro.','O antivírus não achou ameaça.'],naoSabe:['Não analisamos o que a macro faz.'],rule:'Retido aqui',release:true,reject:true,rescan:true,noPrev:'DOCM não tem prévia. O download exige a permissão dados reais, e só depois de liberado.',tech:'sha256      5e9a…1b42\npolítica    macros: hold\nantivírus   limpo'},
+tipo:{short:'planta.dwg',file:'planta_baixa_rev4.dwg',why:'Tipo fora das regras',tag:'tag hold',meta:'S3 obras-filial · 10:18 · 23 MB',headline:'Este tipo não é aceito por padrão.',q:'DWG não está na lista de tipos aceitos',plain:'Liberar vale só para este arquivo. Para aceitar sempre, um Administrador muda as regras de entrada.',sabe:['É mesmo um desenho DWG.','O antivírus não achou ameaça.'],naoSabe:['Não conferimos o conteúdo: DWG não tem prévia nem perfil.'],rule:'Retido aqui',release:true,reject:true,rescan:true,noPrev:'DWG não tem prévia nem perfil.',tech:'sha256      c02f…88aa\ntipo lido   image/vnd.dwg\nantivírus   limpo'},
+grande:{short:'eventos_app',file:'eventos_app_dez.ndjson',why:'Grande demais para conferir',tag:'tag hold',meta:'API · 07:55 · 212 MB descompactado',headline:'Grande demais para conferir as regras.',q:'A conferência era obrigatória',plain:'O arquivo passou no antivírus e parou porque o contrato não pôde ser conferido acima de 50 MB.',rule:'Não conferido',release:false,reject:true,rescan:false,noRelease:'O contrato não pôde ser conferido.',noPrev:'Acima do limite de inspeção não há prévia, perfil, esquema nem variante pseudonimizada.',tech:'sha256      a41c…07de\nmedida      212 MB descompactado\nlimite      50 MB (configurável)'},
+infectado:{short:'curriculo.exe',file:'curriculo_atualizado.pdf.exe',why:'Ameaça detectada',tag:'tag bad',meta:'Link “Vagas 2027” · 14:02 · 1,8 MB',headline:'Programa disfarçado de PDF.',q:'O antivírus reconheceu uma ameaça',plain:'O nome termina em .pdf.exe: parece currículo, mas é um executável.',sabe:['É um executável, não um PDF.','Ninguém baixou o arquivo.'],naoSabe:['Quem enviou.'],rule:'Nem chegou',release:false,reject:false,rescan:false,noRelease:'É uma ameaça confirmada.',noPrev:'Arquivo infectado nunca tem prévia.',tech:'sha256      9f2c81b0…e41a\nassinatura  Win.Trojan.Agent-ficticio\nmotor       ClamAV, definições de 24/12 03:00'},
+naover:{short:'backup.zip',file:'backup_clientes.zip',why:'Não foi possível verificar',tag:'tag',meta:'Envio web, Bia Torres · 11:30 · 96 MB',headline:'O ZIP tem senha. Ninguém olhou dentro.',q:'O que não pode ser varrido falha',plain:'É uma falha de verificação, não um retido. Não há o que aprovar.',sabe:['O ZIP tem senha.','Continua em quarentena.'],naoSabe:['Se há ameaça lá dentro.'],rule:'Nem chegou',release:false,reject:false,rescan:true,noRelease:'Sem veredito do antivírus, não há o que liberar.',noPrev:'Sem veredito limpo não existe prévia.',tech:'sha256      b815…42f7\nerro        ARCHIVE_ENCRYPTED'}
+};
+vals(s,sc){
+// o arquivo aberto vem do endereço; o texto do caso só vale para o arquivo dele
+const sg=window.sg,arq=sg.arquivo(sg.idArquivo);
+const rodando=!!arq.t0;
+const special=['decidido','semmfa','revisor','negado','carregando','erro'];
+const key=arq.caso||(arq.sit==='naover'?'naover':arq.sit==='infectado'||arq.fim==='infectado'?'infectado':'tipo');
+const base=this.cases[key],proprio=base.file===arq.nome;
+const c=Object.assign({},base,{short:arq.nome,file:arq.nome,why:arq.curto||sg.sit(arq)[0],meta:sg.hora(arq.hora)+' · '+(arq.aberto||arq.tam)},proprio?{}:{headline:(arq.curto||sg.sit(arq)[0])+'.',q:'O que se sabe',plain:arq.motivo||'Sem outro dado nesta demonstração.',sabe:null,naoSabe:null,preview:'',noPrev:'Sem dado nesta demonstração.'},{tech:'sha256      '+arq.hash+(proprio?base.tech.slice(base.tech.indexOf('\n')):'')});
+const inf=key==='infectado',nv=key==='naover',size=key==='grande';
+const D=arq.decisao,DT={recusado:['Recusado','tag bad','O arquivo não será liberado.'],liberado:['Liberado com justificativa','tag ok','O arquivo está Disponível'+(arq.versao?' como v'+arq.versao+' de '+arq.conj:'')+'.'],apagado:[arq.sit==='apagando'?'Apagando conteúdo':'Conteúdo apagado','tag bad','Ficam o nome, o resumo e a trilha.']};
+const out=(D?{what:DT[D.tipo][0],tag:DT[D.tipo][1],text:DT[D.tipo][2],who:sg.nome(D.quem)+', '+sg.hora(D.quando),reason:D.motivo}:arq.sit==='disponivel'?{what:'Disponível',tag:'tag ok',text:'Este arquivo não está mais retido.',who:'sistema',reason:'Passou na conferência.'}:null)||(sc==='decidido'?{what:'Recusado',tag:'tag bad',text:'Carla Nunes decidiu há 2 minutos, enquanto esta tela estava aberta. Sua ação não foi aplicada.',who:'Carla Nunes, 14:04',reason:'Exportação incompleta, o CRM vai reenviar.'}:null);
+const step=(nome,info,st)=>({nome,info,e:st==='wait'?'off':st});
+const released=out&&out.what.startsWith('Liberado');
+const agora=D&&D.quando===sg.AGORA?(released?'abriu':D.tipo==='recusado'?'fechou':''):'';
+const ME=[sg.eu.nome,sg.eu.papel];
+const isOp=!sg.eu.decide||sc==='negado'||ME[1]==='operator';
+const isAdmin=!isOp&&(ME[1]==='admin'||ME[1]==='owner')&&sc!=='revisor';
+const recv={contrato:'24/12 08:40',macro:'24/12 09:05',tipo:'24/12 10:18'}[key];
+const steps=[step('Chegou',arq.canal,'ok'),
+inf?step('Antivírus','Ameaça','bad',true):nv?step('Antivírus','Não conseguiu ler','bad',true):step('Antivírus','Limpo','ok'),
+inf||nv?step('Regras',c.rule,'wait'):step('Regras',released?(out.what.includes('conferência')?'Conferidas':'Aceito por pessoa'):c.rule,released?'ok':'stop'),
+Object.assign(step('Decisão',out?out.what:(inf||nv)?'Nada a aprovar':isOp?'Espera um Revisor':'Sua vez',out?(released?'ok':'bad'):'wait'),{agora}),
+step('Disponível',released?'Sim':'Não',released?'ok':'wait')];
+const mfaOk=sc!=='semmfa',k=arq.conj&&sg.conjunto(arq.conj),fila=sg.retidos().map(a=>a.id);
+const MSG={contrato:'212 linhas vieram sem CPF. Pode corrigir e enviar de novo pelo mesmo caminho?',macro:'ele tem macro. Pode enviar uma versão sem macro, em DOCX ou PDF?',tipo:'DWG não está entre os tipos aceitos. Pode enviar o desenho em PDF?',grande:'ele passa do tamanho que conseguimos conferir. Pode dividir em partes de até 50 MB, já descompactadas?',naover:'ele tem senha, e não conseguimos verificar. Pode reenviar sem senha pelo mesmo caminho?'};
+const msg='Olá. O arquivo '+arq.nome+' não foi aceito: '+(proprio&&MSG[key]||'ele não passou nas regras de entrada. Pode falar comigo antes de reenviar?');
+const O={
+liberar:{se:c.release&&arq.sit==='retido',nome:'Liberar com justificativa',efeito:k?'Vira a v'+(k.versao+1)+' de '+k.nome+', a mais recente.':'Passa a Disponível para quem tem acesso.',aviso:key==='contrato'?'As 212 linhas sem CPF vão junto. A v'+(k?k.versao+1:'')+' fica como a mais recente mesmo que outra entrega chegue antes. O contrato continua igual.':'Vale só para este arquivo.',tom:'hold',motivo:'Justificativa',cod:true,btn:'Liberar',cls:'btn lime',faz:()=>sg.liberar(arq.id,s.why,s.code),ok:'Liberado e registrado na auditoria'},
+recusar:{se:c.reject&&arq.sit==='retido',nome:'Recusar',efeito:'Sai da fila. Não tem volta: para mudar, o arquivo precisa chegar de novo.',mal:true,motivo:'Motivo da recusa',btn:'Recusar o arquivo',cls:'btn danger',faz:()=>sg.recusar(arq.id,s.why),ok:'Recusado e registrado na auditoria'},
+verificar:{se:c.rescan,nome:'Passar o antivírus de novo',efeito:'Usa as definições de hoje, 03:00. O arquivo volta para esta fila se nada mudar.',btn:'Verificar de novo',cls:'btn ink',faz:()=>sg.verificarDeNovo(arq.id),ok:'Verificação em andamento'},
+apagar:{se:isAdmin,nome:'Apagar o conteúdo',efeito:'Some para sempre. Ficam o nome, o resumo e a trilha.',mal:true,motivo:'Motivo',cod:true,btn:'Apagar de vez',cls:'btn danger',faz:()=>sg.apagar(arq.id,s.why,s.code),ok:'Apagando conteúdo; o pedido está na auditoria'}};
+const F=O[s.acao]&&O[s.acao].se?O[s.acao]:null;
+const confirma=()=>{if(!F)return;if(s.tries>=5)return this.setState({err:'Muitas tentativas. Aguarde 15 minutos.'});if(F.motivo&&!s.why.trim())return this.setState({err:'Escreva o motivo. Ele fica na auditoria.'});if(F.cod&&s.code!=='123456'){const n=s.tries+1;return this.setState({tries:n,code:'',err:n>=5?'5 tentativas erradas. Segundo fator bloqueado por 15 minutos.':'Código incorreto. Restam '+(5-n)+' tentativas.'});}
+const r=F.faz();if(!r.ok)return this.setState({err:r.erro});this.flash(F.ok,{tries:0,acao:'',why:'',code:'',err:''});};
+const reg=D&&sg.trilha(e=>e.ref===arq.id&&/^file\.(release|reject|purge)$/.test(e.acao))[0];
+const hist=[{t:sg.hora(arq.hora),what:'Recebido, em quarentena'}].concat(sg.trilha(e=>e.ref===arq.id).reverse().map(e=>({t:sg.hora(e.t),what:sg.nome(e.quem)+' '+sg.acao(e)+(e.motivo?'. '+e.motivo:'')})));
+const vai=(d)=>{const i=fila.indexOf(arq.id),j=i<0?0:(i+d+fila.length)%fila.length;if(fila.length)sg.ir('Revisao',{id:fila[j]});else sg.ir('Retidos');};
+const pedR=sg.pedidoAberto(arq.id,'decisao'),pedL=sg.pedidoAberto(arq.id,'limite'),sab=l=>(l||[]).map(x=>({t:x}));
+return {
+loading:sc==='carregando',failed:sc==='erro',ready:sc!=='carregando'&&sc!=='erro',retry:()=>this.scenario('contrato'),
+
+c,headline:out?(released?'O arquivo seguiu.':'Decidido: '+out.what.toLowerCase()+'.'):c.headline,
+steps,
+tabs:[['why','Por que parou'],['prev','Prévia'],['hist','Linha do tempo']].map(x=>({label:x[1],sel:s.tab===x[0],cls:'tab'+(s.tab===x[0]?' on':''),pick:this.set({tab:x[0]})})),
+origem:this.origem(sg,arq).map(x=>({k:x[0],v:x[1]})),temSabe:!!c.sabe,sabe:sab(c.sabe),naoSabe:sab(c.naoSabe),ctrHref:sg.url('Contrato',{c:arq.conj}),voltaHref:sg.url('Retidos',sg.lembrado('retidos',{})),
+tWhy:s.tab==='why',tPrev:s.tab==='prev',tHist:s.tab==='hist',
+isContract:key==='contrato'&&proprio,isSize:size&&proprio,isInfected:inf,isUnverified:nv,
+bad:[{n:'1.043',nome:'Caio Du***',uf:'PE'},{n:'2.210',nome:'Rui Al***',uf:'BA'},{n:'2.211',nome:'Ana Li***',uf:'BA'}],
+msg,copyMsg:this.copy(msg,'Mensagem copiada'),
+tech:s.tech,techLabel:s.tech?'Ocultar detalhes técnicos':'Ver detalhes técnicos',togTech:this.set({tech:!s.tech}),copyTech:this.copy(c.tech),
+canPreview:!!c.preview,noPreview:!c.preview,history:hist,
+open_:!out&&!rodando,closed:!!out&&!rodando,scanning:rodando,out:out||{},
+noRole:isOp&&arq.sit==='retido',hasRole:!isOp,semNada:!isAdmin&&arq.sit!=='retido',sizeAdmin:size&&isAdmin,sizeReview:size&&!isAdmin&&!isOp,
+tituloDecisao:!isAdmin&&arq.sit!=='retido'?'Nada para você decidir':isOp?'Quem libera ou recusa':'Sua decisão',quemDecide:sg.quemDecide().join(', '),naoLibera:'Ninguém pode liberar este arquivo',
+arqHref:sg.url('Arquivo',{id:arq.id,volta:'retidos'}),pos:fila.indexOf(arq.id)>=0?(fila.indexOf(arq.id)+1)+' de '+fila.length:'',
+temVizinho:fila.length>1&&fila.includes(arq.id),temProximo:fila.length>0,semProximo:!fila.length,prev:()=>vai(-1),next:()=>vai(1),
+podePedir:!pedR,pedido:!!pedR,askReview:()=>{const r=sg.pedir({tipo:'decisao',para:['ana','carla'],texto:'O arquivo '+arq.nome+' está retido e espera revisão.',sobre:arq.id});this.flash(r.ok?'Pedido enviado a Ana Reis e Carla Nunes':r.erro);},
+podePedirLim:!pedL,pedidoLim:!!pedL,askAdmin:()=>{const r=sg.pedir({tipo:'limite',para:['rafa','carla'],texto:'O arquivo '+arq.nome+' passa do limite de conferência. Podem rever o limite?',sobre:arq.id});this.flash(r.ok?'Pedido enviado a Rafa Lima e Carla Nunes':r.erro);},
+noRelease:!c.release,opcoes:Object.keys(O).filter(x=>O[x].se&&(!F||F===O[x])).map(x=>({nome:O[x].nome,efeito:O[x].efeito,sel:s.acao===x,seta:F?'':'→',cls:'escolha'+(O[x].mal?' mal':''),pick:()=>{this.setState({acao:x,err:'',code:''});setTimeout(()=>{const e=document.querySelector('#decisao textarea,#decisao .btn');if(e)e.focus({preventScroll:window.innerWidth>1040});},60);}})),outra:()=>this.setState({acao:'',err:'',code:''}),
+temForm:!!F,precisaAtivar:!!F&&!!F.cod&&!mfaOk,formLivre:!!F&&!(F.cod&&!mfaOk),temAvisoForm:!!(F&&F.aviso),avisoForm:F&&F.aviso||'',avisoTom:F&&F.tom||'',temMsg:s.acao==='recusar',pedeMotivo:!!(F&&F.motivo),rotuloMotivo:F&&F.motivo||'',pedeCodigo:!!(F&&F.cod),confCls:F?F.cls:'btn',confLabel:F?F.btn:'',confirma,
+temMsgFim:!!D&&D.tipo==='recusado',temReg:!!reg&&sg.pode('Auditoria'),audHref:reg?sg.url('Auditoria',{reg:reg.n}):'',
+why:s.why,code:s.code,setWhy:this.field('why'),setCode:this.field('code'),err:s.err,hasErr:!!s.err
+};
+}
+
+}
+</script>
+</body>
+</html>

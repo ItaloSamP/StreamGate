@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consumo e limites · streamgate</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+button{font:inherit;cursor:pointer;color:inherit}input,textarea,select{font:inherit}
+a{color:#C8F560}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:2px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.sg{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.railw{flex:none}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{flex:1;display:flex;flex-direction:column;gap:18px;padding:16px clamp(12px,3vw,40px) 96px;background:radial-gradient(1000px 560px at 78% 0%,#0F3A40 0%,#08232A 40%,#041316 80%)}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;animation:rise .45s both}
+.head h1{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(23px,2.2vw,31px);line-height:1.15;letter-spacing:-.025em;min-width:0}
+.h1row{display:flex;gap:10px;align-items:center}
+.head p{margin:0;color:#9FC0BB;font-size:16px;max-width:760px}
+h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;letter-spacing:-.015em;line-height:1.15}
+h3{margin:0;font-size:15px}
+.disp{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px;overflow-wrap:anywhere}
+.muted{color:#9FC0BB}
+.paper,.drawer,.modal{color:#0C1F22}
+.paper{background:#F6F9F7;border-radius:18px;padding:18px;box-shadow:0 24px 50px rgba(0,0,0,.35);min-width:0}
+.paper .muted,.drawer .muted,.modal .muted{color:#4A6366}
+.paper a,.drawer a,.modal a{color:#0B5563;font-weight:600}
+.stage{position:relative;min-width:0;border-radius:22px;padding:20px;background:linear-gradient(180deg,#0C2C32,#061A1E);border:1px solid rgba(143,179,174,.18);box-shadow:inset 0 1px 0 rgba(230,242,238,.07),0 30px 60px rgba(0,0,0,.35)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;padding:0 18px;border:1px solid rgba(143,179,174,.35);background:transparent;font-weight:600;text-decoration:none;box-sizing:border-box;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+a.btn{color:inherit}
+.btn.lime{background:#C8F560;border-color:#C8F560;color:#041316}
+.btn.ink{background:#041316;border-color:#041316;color:#fff}
+.btn.danger{background:#8A1F12;border-color:#8A1F12;color:#fff}
+.btn.off{background:transparent;color:#7A9094;border-style:dashed;cursor:not-allowed}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+.paper .btn:not(.lime):not(.ink):not(.danger),.drawer .btn:not(.lime):not(.ink):not(.danger),.modal .btn:not(.lime):not(.ink):not(.danger){border-color:#B7C8C3}
+.link{background:none;border:0;padding:6px 0;font-weight:600;color:#C8F560;text-decoration:underline;text-underline-offset:3px}
+.paper .link,.drawer .link,.modal .link{color:#0B5563}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.ok{background:#DDF4E6;color:#0E5B37}.chip.warn{background:#FFEBCB;color:#6B4200}.chip.bad{background:#FFE1DC;color:#8A1F12}.chip.info{background:#E3ECFF;color:#173B8C}.chip.dim{background:#E2EAE7;color:#2F4C4F}
+.seg{min-height:40px;border-radius:99px;padding:0 14px;border:1px solid rgba(143,179,174,.3);background:transparent;white-space:nowrap}
+.seg.on{background:#C8F560;border-color:#C8F560;color:#041316;font-weight:600}
+.paper .seg,.drawer .seg,.modal .seg{border-color:#CBD8D4}
+.paper .seg.on,.drawer .seg.on,.modal .seg.on{background:#041316;border-color:#041316;color:#fff}
+.tw{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E2EAE7;vertical-align:middle}
+th{font-size:14px;font-weight:600;color:#4A6366;white-space:nowrap}
+tbody tr:hover{background:#EDF3F0}
+.cell{background:none;border:0;padding:6px 0;text-align:left;font-weight:600;color:#0B5563;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.cell:hover{text-decoration:underline}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:600;min-width:0}
+.field input,.field select,.field textarea,.inp{min-height:44px;border:1px solid #B7C8C3;border-radius:10px;padding:0 12px;background:#fff;color:#0C1F22;font-weight:400;box-sizing:border-box;min-width:0}
+.field textarea{padding:12px;line-height:1.6}
+.code{margin:0;background:#071A1E;color:#DCEBE7;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;word-break:break-word}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7}
+.note.warn{background:#FFEBCB;color:#6B4200}.note.bad{background:#FFE1DC;color:#8A1F12}.note.info{background:#E3ECFF;color:#173B8C}.note.ok{background:#DDF4E6;color:#0E5B37}
+.ck{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:12px}
+.ck i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #5C777A;box-sizing:border-box;margin-top:1px}
+.ck[aria-checked=true]{border-color:#041316}
+.ck[aria-checked=true] i{background:#041316;border-color:#041316;box-shadow:inset 0 0 0 3px #C8F560}
+.kv{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 14px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;min-width:0;word-break:break-word}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(2,10,12,.66);display:flex}
+.scrim.end{justify-content:flex-end}
+.scrim.mid{align-items:center;justify-content:center;padding:16px}
+.scrim.top{z-index:24}
+.drawer{width:min(580px,100%);height:100%;overflow:auto;background:#F6F9F7;padding:22px clamp(16px,3vw,28px) 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;box-shadow:-30px 0 60px rgba(0,0,0,.4);animation:slide .24s both}
+.modal{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#F6F9F7;border-radius:24px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;box-shadow:0 40px 90px rgba(0,0,0,.6);animation:rise .2s both}
+.drawer>*,.modal>*{flex-shrink:0}
+.x{width:44px;height:44px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;font-size:18px;line-height:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.statesbox{width:250px;overflow:auto;background:#0E282E;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:2px;z-index:46}
+.statesbox button{text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px}
+.statesbox button[aria-pressed=true]{background:rgba(200,245,96,.14);color:#C8F560;font-weight:600}
+.blank{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:56px 20px}
+.blank p{margin:0;max-width:520px;color:#9FC0BB;font-size:16px}
+.sk{height:18px;border-radius:9px;background:linear-gradient(90deg,#0E282E 0%,#1B4249 50%,#0E282E 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.toast{bottom:80px}
+
+.sg{flex-direction:column}
+.hide-s{display:none!important}
+.paper{padding:14px}.stage{padding:14px}
+}
+.fx{padding:0!important;gap:0!important;overflow:hidden!important}
+.fx>.dtop{padding:18px clamp(16px,3vw,28px);border-bottom:1px solid #DCE6E2;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.fx>.dbody{flex:1 1 0;min-height:0;overflow:auto;padding:18px clamp(16px,3vw,28px) 24px;display:flex;flex-direction:column;gap:14px}
+.fx>.dbody>*{flex-shrink:0}
+.fx>.dfoot{padding:14px clamp(16px,3vw,28px);border-top:1px solid #DCE6E2;background:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.dtop h2{overflow-wrap:anywhere}
+.err{margin:0;color:#8A1F12;font-weight:600}
+.err:empty,.quiet:empty{display:none}
+.demo{color:#4A6366;font-weight:400}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:12px;min-height:44px;box-sizing:border-box}
+.opt i{flex:none;width:20px;height:20px;border-radius:99px;border:2px solid #5C777A;box-sizing:border-box;margin-top:1px}
+.opt[aria-checked=true]{border-color:#041316;box-shadow:inset 0 0 0 1px #041316}
+.opt[aria-checked=true] i{background:#041316;border-color:#041316;box-shadow:inset 0 0 0 4px #C8F560}
+.opt[aria-disabled=true]{border-style:dashed;background:#EEF3F1;cursor:not-allowed}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.lin{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #DCE6E2}
+.lin>*{min-width:0}
+.modal form,.dbody form{display:flex;flex-direction:column;gap:14px}
+@media (max-width:640px){.btn.sm,.seg{min-height:44px}.modal{padding:18px}}
+
+.res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.res h2{font-size:17px}
+.tank{position:relative;height:230px;margin:10px 0 12px;border:3px solid rgba(230,242,238,.4);border-top:0;border-radius:0 0 26px 26px;overflow:hidden;background:rgba(230,242,238,.03)}
+.water{position:absolute;left:0;right:0;bottom:0;transition:height .6s}
+.water::before{content:"";position:absolute;left:0;right:0;top:0;height:5px;background:rgba(255,255,255,.5)}
+.limitline{position:absolute;left:0;right:0;border-top:3px dashed #FFC266;transition:bottom .6s}
+.limitline>span{position:absolute;right:10px;top:6px;background:#0A262C;color:#FFE3B5;border-radius:8px;padding:2px 8px;white-space:nowrap}
+.hb{height:14px;border-radius:9px;background:#DCE6E2;overflow:hidden}.hb i{display:block;height:100%;border-radius:9px;background:repeating-linear-gradient(90deg,#2F7F79 0 14px,#25696A 14px 28px)}
+.uso{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 72px;gap:12px;align-items:center;min-height:44px;border-bottom:1px solid #DCE6E2}
+.uso span:last-child{text-align:right}
+@media (max-width:760px){.res{grid-template-columns:1fr}.tank{height:130px}}
+@media (max-width:480px){.uso{grid-template-columns:minmax(0,122px) minmax(0,1fr) 62px}}
+
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Consumo" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="sg">
+  <div class="railw"><dc-import name="Rail" active="acesso" hint-size="92px,100%"></dc-import></div>
+  <div class="col">
+    <dc-import name="Topo" hint-size="100%,74px"></dc-import>
+    <main class="main">
+      <dc-import name="Abas" sec="acesso:consumo" hint-size="100%,44px"></dc-import>
+      <header class="head">
+        <div style="flex:1 1 440px;min-width:0"><h1>{{headline}}</h1><p class="quiet">{{sub}}</p></div>
+        <div class="row"><button class="btn lime" onClick="{{ajustar}}">Ajustar limites</button></div>
+      </header>
+      <sc-if value="{{isLive}}" hint-placeholder-val="{{true}}">
+
+<sc-if value="{{cheio}}" hint-placeholder-val="{{false}}"><div class="paper" style="background:#FFE1DC;color:#8A1F12" role="alert"><b>Arquivos novos são recusados na entrada, em todos os canais.</b> O que já entrou continua disponível. Volta a receber em 1º de janeiro, ou se você aumentar o limite.</div></sc-if>
+<section class="stage" aria-label="Uso e limites">
+  <div class="res"><sc-for list="{{tanks}}" as="t" hint-placeholder-count="3"><div>
+    <h2>{{t.name}}</h2>
+    <div class="tank" role="img" aria-label="{{t.aria}}"><div class="water" style="{{t.w}}"></div><div class="limitline" style="{{t.l}}"><span>{{t.lim}}</span></div></div>
+    <div class="disp" style="font-size:36px">{{t.used}}</div><p style="margin:6px 0 0;color:#CFE3DE">{{t.of}}</p>
+  </div></sc-for></div>
+</section>
+<div class="two">
+  <section class="paper stack" aria-label="De onde veio o volume">
+    <div class="between"><h2>O que ocupou o mês</h2><div class="row"><sc-for list="{{by}}" as="t" hint-placeholder-count="2"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div></div>
+    <div><sc-for list="{{usage}}" as="u" hint-placeholder-count="5"><div class="uso"><a href="{{u.href}}" style="overflow-wrap:anywhere">{{u.n}}</a><span class="hb" aria-hidden="true"><i style="{{u.s}}"></i></span><span>{{u.v}}</span></div></sc-for></div>
+    <span class="muted">Conta tudo que chegou, até o que foi barrado.</span>
+  </section>
+  <section class="paper stack" aria-label="Por quanto tempo guardar">
+    <h2>Apagar conteúdo depois de</h2>
+    <div class="row"><sc-for list="{{rets}}" as="t" hint-placeholder-count="4"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+    <p style="margin:0">Todo dia, à meia-noite, sai o conteúdo que chegou antes de <b>{{corte}}</b>. Nome, resumo e auditoria ficam.</p>
+    <span class="muted">Cópias já entregues a um destino seu não são apagadas.</span>
+    <div class="note"><b>Arquivo acima de 50 MB</b> passa pelo antivírus, mas não é conferido por dentro: sem prévia, sem contrato e sem versão pseudonimizada.</div>
+  </section>
+</div>
+      </sc-if>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+        <section class="stage stack" aria-busy="true" aria-label="Carregando">
+          <div class="sk" style="width:36%"></div><div class="sk" style="width:92%;height:54px"></div><div class="sk" style="width:80%;height:54px"></div><div class="sk" style="width:88%;height:54px"></div>
+          <span role="status" class="muted">{{loadingText}}</span>
+        </section>
+      </sc-if>
+      <sc-if value="{{isBlank}}" hint-placeholder-val="{{false}}">
+        <section class="stage blank">
+          <svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h40M76 32h40" stroke="#5E8A85" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/><rect x="55" y="4" width="10" height="56" rx="5" fill="{{blank.color}}"/><path d="M48 6h24M48 58h24" stroke="#E6F2EE" stroke-width="6" stroke-linecap="round"/></svg>
+          <h2>{{blank.title}}</h2><p>{{blank.text}}</p>
+          <button class="btn lime" onClick="{{blank.on}}">{{blank.label}}</button>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+
+<sc-if value="{{hasAj}}" hint-placeholder-val="{{false}}">
+  <div class="scrim end"><aside class="drawer fx" role="dialog" aria-modal="true" aria-label="Ajustar limites">
+    <div class="dtop"><h2>Ajustar limites</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+    <div class="dbody">
+      <p style="margin:0">Ao chegar a um limite, a entrada de arquivos para. Você escolhe o valor até o teto da instalação.</p>
+      <sc-for list="{{campos}}" as="f" hint-placeholder-count="3"><label class="field">{{f.l}}<input id="{{f.id}}" class="mono" inputmode="numeric" maxlength="7" value="{{f.v}}" onInput="{{f.set}}" onChange="{{f.set}}"><span class="muted" style="font-weight:400">{{f.d}}</span><span class="err">{{f.e}}</span></label></sc-for>
+      <div class="note stack"><span><b>Precisa passar do teto?</b> Ele não muda pela tela: quem opera a instalação muda no servidor. Copie o pedido e envie a essa pessoa.</span><div><button class="btn sm" onClick="{{copiaPed}}">{{copiaL}}</button></div></div>
+    </div>
+    <div class="dfoot"><span role="status" style="{{ajS}}">{{ajTx}}</span><button class="btn ink" onClick="{{salvaAj}}">Salvar limites</button></div>
+  </aside></div>
+</sc-if>
+  <sc-if value="{{hasCf}}" hint-placeholder-val="{{false}}">
+    <div class="scrim mid top">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-label="{{cf.title}}">
+        <h2>{{cf.title}}</h2>
+        <p style="margin:0;line-height:1.55;white-space:pre-line">{{cf.body}}</p>
+        <form onSubmit="{{cfGo}}" novalidate>
+          <sc-if value="{{cf.reason}}" hint-placeholder-val="{{false}}"><label class="field">{{cf.reasonL}}<input id="motivo" autocomplete="off" value="{{reason}}" onInput="{{setReason}}" onChange="{{setReason}}"></label></sc-if>
+          <sc-if value="{{cf.mfa}}" hint-placeholder-val="{{false}}"><label class="field"><span>Código do segundo fator <span class="demo">(nesta demonstração, 123456)</span></span><input id="codigo" class="mono" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{code}}" onInput="{{setCode}}" onChange="{{setCode}}"></label></sc-if>
+          <p class="err" role="alert">{{erro}}</p>
+          <div class="row" style="justify-content:flex-end"><button type="button" class="btn" onClick="{{cfBack}}">Voltar</button><button type="submit" class="{{cfCls}}">{{cf.ok}}</button></div>
+        </form>
+      </div>
+    </div>
+  </sc-if>
+  <div class="proto"><button class="statesbtn" onClick="{{toggleModes}}" aria-expanded="{{hasModes}}">Protótipo: estados</button>
+  <sc-if value="{{hasModes}}" hint-placeholder-val="{{false}}">
+    <div class="statesbox" role="group" aria-label="Simular estado"><sc-for list="{{modeBtns}}" as="m" hint-placeholder-count="4"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}">{{m.label}}</button></sc-for></div>
+  </sc-if></div>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status">{{toast}}</div></sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+state=Object.assign({mode:'ok',toast:'',cf:null,reason:'',code:'',erro:'',modes:false,copiou:'',pdAb:false,pdTx:'',pdEr:''},this.init());
+say(t,x){clearTimeout(this.tt);this.setState(Object.assign({toast:t},x||{}));this.tt=setTimeout(()=>this.setState({toast:''}),4200);}
+copia(texto,k){const fim=(v)=>{this.setState({copiou:v});clearTimeout(this.tc);this.tc=setTimeout(()=>this.setState({copiou:''}),2400);};const nao=()=>fim('!'+k);try{navigator.clipboard.writeText(texto).then(()=>fim(k),nao);}catch(e){nao();}}
+rot(k,t){return this.state.copiou===k?'Copiado':this.state.copiou==='!'+k?'Não copiou: selecione o texto':t;}
+// Pergunta antes de agir. go(motivo,codigo) devolve o resultado da ação; se ela recusar, a janela fica e diz por quê.
+ask(c){this.setState({cf:Object.assign({ok:'Confirmar',reasonL:'Motivo (vai para a auditoria)'},c),reason:'',code:'',erro:''});}
+shut(x){this.setState(Object.assign({cf:null,modes:false,erro:'',pdAb:false},this.closed(),x||{}));}
+field(k){return (e)=>this.setState({[k]:e.target.value,erro:'',pdEr:''});}
+segs(key,list,ao){const cur=this.state[key];return list.map(([v,l])=>({label:l,on:cur===v,c:'seg'+(cur===v?' on':''),pick:()=>{this.setState({[key]:v});if(ao)ao(v);}}));}
+lista(l){return l.length<2?l.join(''):l.slice(0,-1).join(', ')+' e '+l[l.length-1];}
+// ação própria desta tela: confere o código como a base confere
+fator(c){if(String(c||'')!==window.sg.MFA)window.sg.nao('Código incorreto. Nesta demonstração, use '+window.sg.MFA+'.');}
+// Pedido de dados reais: o mesmo tipo usado em "Usar este dado", para os dois lugares mostrarem a mesma situação
+pedidoReais(sg){
+const s=this.state,quem=sg.pessoas().filter(p=>p.reais&&['admin','owner'].includes(p.papel)&&p.id!==sg.eu.id),nomes=this.lista(quem.map(p=>p.nome));
+const p=sg.meusPedidos().find(x=>x.tipo==='dados_reais'||x.tipo==='reais'),ab=p&&p.sit==='enviado';
+return {aberto:s.pdAb,quem:nomes,texto:s.pdTx,erro:s.pdEr,set:this.field('pdTx'),fecha:()=>this.setState({pdAb:false,pdEr:''}),
+pode:!sg.eu.reais&&!ab,abre:()=>this.setState({pdAb:true,pdTx:'',pdEr:''}),
+tem:!!p&&!sg.eu.reais,diz:!p?'':ab?'Pedido enviado a '+this.lista(p.para.map(sg.nome))+', '+sg.hora(p.quando)+'. Aguardando resposta.':p.sit==='recusado'?'Pedido recusado por '+sg.nome(p.por)+': '+p.resposta:'Pedido atendido por '+sg.nome(p.por)+', '+sg.hora(p.em)+'.',
+envia:()=>{const r=sg.pedir({tipo:'dados_reais',para:quem.map(x=>x.id),texto:s.pdTx,sobre:'dados_reais'});if(!r.ok){this.setState({pdEr:r.erro==='Escreva o pedido.'?'Diga para que você precisa do dado real.':r.erro});return;}this.say('Pedido enviado a '+nomes,{pdAb:false});}};}
+componentDidMount(){if(typeof document==='undefined')return;
+this.onKey=(e)=>{if(e.key!=='Escape'||document.querySelector('.tp [aria-modal=true]'))return;const s=this.state;if(s.cf)this.setState({cf:null,erro:''});else if(s.pdAb)this.setState({pdAb:false});else if(!this.segura||!this.segura())this.shut();};
+document.addEventListener('keydown',this.onKey);}
+componentWillUnmount(){if(this.onKey)document.removeEventListener('keydown',this.onKey);[this.tt,this.tw,this.tc].forEach(clearTimeout);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,'Consumo')?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const s=this.state,m=this.meta,c=s.cf||{},v=this.view(s,sg);
+const blanks={vazio:m.vazio&&{color:'#C8F560',title:m.vazio[0],text:m.vazio[1],label:m.vazio[2],on:()=>m.vazio[3](this)},
+erro:{color:'#FF9C8F',title:m.erro[0],text:m.erro[1]+' ID da requisição: '+m.erro[2]+'.',label:'Tentar de novo',on:()=>{this.shut({mode:'carregando'});this.tw=setTimeout(()=>this.setState({mode:'ok'}),900);}}};
+const b=blanks[s.mode];
+return Object.assign({
+isLive:!b&&s.mode!=='carregando',isLoading:s.mode==='carregando',isBlank:!!b,blank:b||blanks.erro,loadingText:m.carregando,
+hasCf:!!s.cf,cf:c,reason:s.reason,code:s.code,erro:s.erro,setReason:this.field('reason'),setCode:this.field('code'),cfCls:'btn '+(c.danger?'danger':'ink'),cfBack:()=>this.setState({cf:null,erro:''}),
+cfGo:(e)=>{e.preventDefault();const st=this.state;if(!st.cf)return;const go=st.cf.go,r=go(st.reason,st.code);if(r&&r.ok===false){this.setState({erro:r.erro});return;}if(this.state.cf&&this.state.cf.go===go)this.setState({cf:null,erro:''});},
+closeAll:()=>this.shut(),pd:this.pedidoReais(sg),
+hasModes:s.modes,toggleModes:()=>this.setState({modes:!s.modes}),
+modeBtns:[['ok','Normal'],['carregando','Carregando']].concat(m.vazio?[['vazio','Vazio']]:[],[['erro','Erro']],m.modos||[]).map(x=>({label:x[1],on:s.mode===x[0],pick:()=>this.shut({mode:x[0]})})),
+hasToast:!!s.toast,toast:s.toast},v);}
+
+meta={vazio:['Nada consumido neste mês.','A conta começa no primeiro arquivo recebido, por qualquer canal.','Enviar um arquivo',()=>window.sg.ir('Envio')],erro:['O consumo não pôde ser calculado.','Os limites continuam valendo na entrada.','req_d287b5a3'],carregando:'Somando o que chegou, por canal…',modos:[['quase','Perto do limite'],['limite','Limite atingido']]};
+// uso da ficha, teto da instalação
+FICHA=[{k:'gb',nome:'Recebido no mês',uso:31.4,teto:50,un:' GB'},{k:'guardado',nome:'Guardado agora',uso:11.2,teto:20,un:' GB'},{k:'arquivos',nome:'Arquivos no mês',uso:29180,teto:50000,un:''}];
+init(){return {by:'canal',aj:false,nv:{},ajEr:''};}
+closed(){return {aj:false};}
+view(s,sg){
+const E=sg.dados,org=E.org||{},lim=org.limites||{},fmt=(n)=>n.toLocaleString('pt-BR',{maximumFractionDigits:1}),mbs=(a)=>parseFloat(a.tam.replace(',','.'))*(/KB/.test(a.tam)?.001:/GB/.test(a.tam)?1000:1);
+const novos=E.arquivos.filter(a=>a.visita),gb=novos.reduce((x,a)=>x+mbs(a)/1000,0);
+const T=this.FICHA.map(t=>{const limite=lim[t.k]||t.teto;let uso=t.uso+(t.k==='arquivos'?novos.length:gb);if(s.mode==='quase'&&t.k==='gb')uso=limite*.91;if(s.mode==='limite'&&t.k==='gb')uso=limite;return Object.assign({},t,{uso,limite,p:Math.min(1,uso/limite)});});
+const pior=T.slice().sort((a,b)=>b.p-a.p)[0],vol=T[0],ret=org.retencao||90;
+const dia=(n)=>{const d=new Date(Date.UTC(2026,11,24-n));return String(d.getUTCDate()).padStart(2,'0')+'/'+String(d.getUTCMonth()+1).padStart(2,'0')+(d.getUTCFullYear()===2026?'':'/'+d.getUTCFullYear());};
+const canal=[['Envio web',11.6],['Amazon S3',9.2],['Link de envio',5.9],['Google Drive',3.1],['API e CLI',1.6]].map(d=>{const v=novos.filter(a=>a.canal===d[0]||(d[0]==='API e CLI'&&/^(API|CLI)$/.test(a.canal))).reduce((x,a)=>x+mbs(a)/1000,0);return [d[0],d[1]+v,sg.url({'Amazon S3':'Conectores','Google Drive':'Conectores','Link de envio':'Links','API e CLI':'Chaves'}[d[0]]||'Ingestao')];});
+const conj=[['sensores_frota',14.8],['vendas_filiais',7.1],['notas_fiscais',5.4],['pedidos_erp',2.6],['',1.5]].map(d=>[d[0]||'Sem conjunto',d[1]+novos.filter(a=>(a.conj||'')===d[0]).reduce((x,a)=>x+mbs(a)/1000,0),d[0]?sg.url('Dataset',{c:d[0]}):sg.url('Ingestao')]);
+const data=s.by==='canal'?canal:conj,max=Math.max(...data.map(d=>d[1]));
+const muda=(o,alvo,mudou,extra)=>sg.mudar((D)=>{sg.exige(3,'Mudar limites');if(extra)extra();D.org=Object.assign({},D.org,o);},(r)=>({acao:'setting.change',alvo,motivo:r.m||'',mudou,ref:'organizacao'}));
+const val=(t)=>s.nv[t.k]===undefined?String(t.limite):s.nv[t.k],num=(x)=>+String(x).replace(/\./g,'').replace(',','.'),erro=(t)=>{const v=num(val(t));return !(v>0)?'Escreva um número.':v>t.teto?'O teto da instalação é '+fmt(t.teto)+t.un+'.':v<=t.uso?'Já são '+fmt(t.uso)+t.un+'. Use um valor maior, ou a entrada para agora.':'';};
+const mud=T.filter(t=>num(val(t))!==t.limite),ruins=T.filter(erro);
+return {
+headline:pior.p>=1?'O limite do mês acabou.':pior.p>.85?'Faltam '+fmt(pior.limite-pior.uso)+pior.un+' para o limite de '+pior.nome.toLowerCase()+'.':'Há folga: '+Math.round(vol.p*100)+'% do volume do mês usado.',sub:'O mês recomeça em 1º de janeiro.',cheio:pior.p>=1,
+tanks:T.map(t=>({name:t.nome,used:fmt(t.uso)+t.un,of:Math.round(t.p*100)+'% do limite'+(t.limite<t.teto?'. Teto da instalação: '+fmt(t.teto)+t.un:''),lim:'limite '+fmt(t.limite)+t.un,aria:t.nome+': '+fmt(t.uso)+t.un+' de '+fmt(t.limite)+t.un,w:'height:'+(t.uso/t.teto*88)+'%;background:'+(t.p>=1?'#B23A2A':t.p>.85?'#B7791F':'#2F7F79'),l:'bottom:'+(t.limite/t.teto*88)+'%'})),
+by:this.segs('by',[['canal','Por canal'],['conjunto','Por conjunto']]),usage:data.map(d=>({n:d[0],v:fmt(d[1])+' GB',s:'width:'+(d[1]/max*100)+'%',href:d[2]})),
+corte:dia(ret),rets:[[30,'30 dias'],[90,'90 dias'],[180,'180 dias'],[365,'1 ano']].map(d=>({label:d[1],on:ret===d[0],c:'seg'+(ret===d[0]?' on':''),pick:()=>{if(d[0]===ret)return;const menos=d[0]<ret;this.ask({title:menos?'Apagar depois de '+d[1]+'?':'Guardar por '+d[1]+'?',body:menos?'Hoje à meia-noite some, sem volta, o conteúdo de tudo que chegou entre '+dia(ret)+' e '+dia(d[0])+'. Nome, resumo e auditoria ficam.':'O que ainda existe fica por mais tempo e ocupa mais espaço. O que já foi apagado não volta.',reason:menos,mfa:menos,danger:menos,ok:menos?'Reduzir e apagar':'Guardar por mais tempo',go:(m,c)=>{const r=sg.mudar((D)=>{sg.exige(3,'Mudar a retenção');if(menos){if(!m.trim())sg.nao('Escreva o motivo.');this.fator(c);}D.org=Object.assign({},D.org,{retencao:d[0]});},{acao:'setting.change',alvo:'Retenção de conteúdo',motivo:m.trim(),mudou:'- apagar depois de: '+ret+' dias\n+ apagar depois de: '+d[0]+' dias',ref:'organizacao'});if(r.ok)this.say('Conteúdo guardado por '+d[1]);return r;}});}})),
+ajustar:()=>this.shut({aj:true,nv:{},ajEr:''}),hasAj:s.aj,campos:T.map(t=>({id:'lim-'+t.k,l:t.nome+(t.un?', em GB':''),v:val(t),d:'Em uso: '+fmt(t.uso)+t.un+'. Teto: '+fmt(t.teto)+t.un+'.',e:s.nv[t.k]===undefined?'':erro(t),set:(e)=>this.setState({nv:Object.assign({},s.nv,{[t.k]:e.target.value}),ajEr:''})})),
+ajTx:s.ajEr||(mud.length?mud.length+(mud.length===1?' limite muda':' limites mudam'):'Nada mudou'),ajS:'flex:1 1 160px;'+(s.ajEr?'color:#8A1F12;font-weight:600':'color:#4A6366'),
+salvaAj:()=>{if(ruins.length){this.setState({ajEr:'Corrija: '+this.lista(ruins.map(t=>t.nome.toLowerCase()))+'.',nv:Object.assign(Object.fromEntries(ruins.map(t=>[t.k,val(t)])),s.nv)});return;}if(!mud.length){this.setState({ajEr:'Mude um valor para salvar.'});return;}
+const nl=Object.fromEntries(T.map(t=>[t.k,num(val(t))])),r=muda({limites:nl},'Limites da organização',mud.map(t=>'- '+t.nome.toLowerCase()+': '+fmt(t.limite)+t.un+'\n+ '+t.nome.toLowerCase()+': '+fmt(nl[t.k])+t.un).join('\n'));if(!r.ok){this.setState({ajEr:r.erro});return;}this.say('Limites salvos',{aj:false});},
+copiaPed:()=>this.copia('Olá. A Rede Aurora precisa de um teto maior no streamgate.\n'+T.map(t=>t.nome+': '+fmt(t.uso)+t.un+' em uso, teto de '+fmt(t.teto)+t.un).join('\n')+'\nO teto muda no servidor. Pode rever?','ped'),copiaL:this.rot('ped','Copiar o pedido')
+};}
+}
+</script>
+</body>
+</html>

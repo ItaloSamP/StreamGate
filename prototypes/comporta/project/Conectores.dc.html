@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamGate, conectores</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+button{font:inherit;cursor:pointer;color:inherit}input,textarea,select{font:inherit}
+a{color:#C8F560}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:2px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.sg{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.railw{flex:none}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{flex:1;display:flex;flex-direction:column;gap:18px;padding:16px clamp(12px,3vw,40px) 96px;background:radial-gradient(1000px 560px at 78% 0%,#0F3A40 0%,#08232A 40%,#041316 80%)}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;animation:rise .45s both}
+.head h1{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(23px,2.2vw,31px);line-height:1.15;letter-spacing:-.025em;min-width:0}
+.h1row{display:flex;gap:10px;align-items:center}
+.why{flex:none;width:32px;height:32px;border-radius:99px;border:1px solid rgba(143,179,174,.4);background:transparent;color:#CFE3DE;font-weight:600}
+.head .whybox{margin-top:8px;padding:10px 14px;border-radius:12px;background:#0E282E;border:1px solid rgba(143,179,174,.28);color:#CFE3DE;font-size:14px}
+.head p{margin:0;color:#9FC0BB;font-size:16px;max-width:760px}
+h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;letter-spacing:-.015em;line-height:1.15}
+h3{margin:0;font-size:15px}
+.disp{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px;overflow-wrap:anywhere}
+.muted{color:#9FC0BB}
+.paper,.drawer,.modal{color:#0C1F22}
+.paper{background:#F6F9F7;border-radius:18px;padding:18px;box-shadow:0 24px 50px rgba(0,0,0,.35);min-width:0}
+.paper .muted,.drawer .muted,.modal .muted{color:#4A6366}
+.paper a,.drawer a,.modal a{color:#0B5563;font-weight:600}
+.stage{position:relative;min-width:0;border-radius:22px;padding:20px;background:linear-gradient(180deg,#0C2C32,#061A1E);border:1px solid rgba(143,179,174,.18);box-shadow:inset 0 1px 0 rgba(230,242,238,.07),0 30px 60px rgba(0,0,0,.35)}
+.gate{background:#C8F560;border-radius:9px;box-shadow:0 0 30px 7px rgba(200,245,96,.32),0 0 100px 30px rgba(200,245,96,.1);animation:breathe 4s ease-in-out infinite}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;padding:0 18px;border:1px solid rgba(143,179,174,.35);background:transparent;font-weight:600;text-decoration:none;box-sizing:border-box;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+a.btn{color:inherit}
+.btn.lime{background:#C8F560;border-color:#C8F560;color:#041316}
+.btn.ink{background:#041316;border-color:#041316;color:#fff}
+.btn.danger{background:#8A1F12;border-color:#8A1F12;color:#fff}
+.btn.off{background:transparent;color:#7A9094;border-style:dashed;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.paper .btn:not(.lime):not(.ink):not(.danger),.drawer .btn:not(.lime):not(.ink):not(.danger),.modal .btn:not(.lime):not(.ink):not(.danger){border-color:#B7C8C3}
+.link{background:none;border:0;padding:6px 0;font-weight:600;color:#C8F560;text-decoration:underline;text-underline-offset:3px}
+.paper .link,.drawer .link,.modal .link{color:#0B5563}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.ok{background:#DDF4E6;color:#0E5B37}.chip.warn{background:#FFEBCB;color:#6B4200}.chip.bad{background:#FFE1DC;color:#8A1F12}.chip.info{background:#E3ECFF;color:#173B8C}.chip.dim{background:#E2EAE7;color:#2F4C4F}
+.seg{min-height:36px;border-radius:99px;padding:0 14px;border:1px solid rgba(143,179,174,.3);background:transparent;white-space:nowrap}
+.seg.on{background:#C8F560;border-color:#C8F560;color:#041316;font-weight:600}
+.paper .seg,.drawer .seg,.modal .seg{border-color:#CBD8D4}
+.paper .seg.on,.drawer .seg.on,.modal .seg.on{background:#041316;border-color:#041316;color:#fff}
+.tw{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E2EAE7;vertical-align:middle}
+th{font-size:14px;font-weight:600;color:#4A6366;white-space:nowrap}
+tbody tr:hover{background:#EDF3F0}
+.cell{background:none;border:0;padding:6px 0;text-align:left;font-weight:600;color:#0B5563;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.cell:hover{text-decoration:underline}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:600;min-width:0}
+.field input,.field select,.field textarea,.inp{min-height:44px;border:1px solid #B7C8C3;border-radius:10px;padding:0 12px;background:#fff;color:#0C1F22;font-weight:400;box-sizing:border-box;min-width:0}
+.field textarea{padding:12px;line-height:1.6}
+.sinp{min-height:40px;border:1px solid rgba(143,179,174,.3);background:rgba(230,242,238,.07);color:#E6F2EE;border-radius:99px;padding:0 16px;min-width:0;box-sizing:border-box}
+.sinp::placeholder{color:#8FB3AE}
+.code{margin:0;background:#071A1E;color:#DCEBE7;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;word-break:break-word}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7}
+.note.warn{background:#FFEBCB;color:#6B4200}.note.bad{background:#FFE1DC;color:#8A1F12}.note.info{background:#E3ECFF;color:#173B8C}.note.ok{background:#DDF4E6;color:#0E5B37}
+.ck{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:12px}
+.ck i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #5C777A;box-sizing:border-box;margin-top:1px}
+.ck[aria-checked=true]{border-color:#041316}
+.ck[aria-checked=true] i{background:#041316;border-color:#041316;box-shadow:inset 0 0 0 3px #C8F560}
+.kv{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 14px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;min-width:0;word-break:break-word}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(2,10,12,.66);display:flex}
+.scrim.end{justify-content:flex-end}
+.scrim.mid{align-items:center;justify-content:center;padding:16px}
+.scrim.top{z-index:24}
+.drawer{width:min(580px,100%);height:100%;overflow:auto;background:#F6F9F7;padding:22px clamp(16px,3vw,28px) 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;box-shadow:-30px 0 60px rgba(0,0,0,.4);animation:slide .24s both}
+.modal{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#F6F9F7;border-radius:24px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;box-shadow:0 40px 90px rgba(0,0,0,.6);animation:rise .2s both}
+.drawer>*,.modal>*{flex-shrink:0}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;font-size:18px;line-height:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.statesbox{width:250px;overflow:auto;background:#0E282E;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:2px;z-index:46}
+.statesbox button{text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px}
+.statesbox button[aria-pressed=true]{background:rgba(200,245,96,.14);color:#C8F560;font-weight:600}
+.blank{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:56px 20px}
+.blank p{margin:0;max-width:520px;color:#9FC0BB;font-size:16px}
+.sk{height:18px;border-radius:9px;background:linear-gradient(90deg,#0E282E 0%,#1B4249 50%,#0E282E 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes drift{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.toast{bottom:80px}
+
+.sg{flex-direction:column}
+.hide-s{display:none!important}
+.paper{padding:14px}.stage{padding:14px}
+}
+
+.paper{position:relative}
+.btn{min-height:44px}.btn.sm{min-height:40px}.x{width:44px;height:44px}.seg{min-height:40px}
+.btn.falta{background:#FFF6E6;color:#5A3700;border:1px dashed #8A5A00}
+.err{color:#8A1F12;font-weight:600;margin:0}
+.modal h2,.drawer h2,.paper h2{font:700 22px/1.2 'Bricolage Grotesque',sans-serif;margin:0;overflow-wrap:anywhere}
+.stage h2{font:700 20px/1.2 'Bricolage Grotesque',sans-serif;margin:0}
+.push{margin-left:auto}
+.fluxo{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(60px,1fr) 14px minmax(0,.9fr);align-items:center;margin-top:14px}
+.src{background:rgba(230,242,238,.06);border:1px solid rgba(143,179,174,.25);border-radius:18px;padding:14px 16px;min-width:0;overflow-wrap:anywhere}
+.src b{display:block}
+.tube{position:relative;height:16px;border-top:2px solid rgba(127,200,188,.4);border-bottom:2px solid rgba(127,200,188,.4);overflow:hidden}
+.tube i{position:absolute;top:3px;width:22px;height:6px;border-radius:9px;background:#7FC8BC;animation:drift 1.6s linear 3 both}
+.tube.par{border-style:dashed;border-color:#B98A3C}
+.tube.err{border-style:dashed;border-color:#FF9C8F}.fluxo .gate.err{background:#FF9C8F;box-shadow:0 0 30px 6px rgba(255,156,143,.3);animation:none}
+.caiu{margin-top:10px;border-radius:12px;padding:12px 14px;background:#FFE1DC;color:#6E170C;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.caiu p{margin:0;flex:1 1 320px;line-height:1.5}
+.fluxo .gate{width:14px;height:92px}
+.fluxo .gate.par{background:#FFC266;box-shadow:none;animation:none}
+.src.fim{margin-left:14px}
+.agp{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;color:#CFE3DE}
+.con{border-top:1px solid #CBD8D4;padding:16px 0;display:flex;flex-direction:column;gap:8px}
+.con:last-child{padding-bottom:0}
+.imp{border-top:1px solid #CBD8D4;padding:10px 0;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.obj{display:flex;gap:12px;align-items:center;width:100%;min-height:52px;text-align:left;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:8px 12px}
+.obj>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.obj i{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid #5C777A;box-sizing:border-box;font:700 14px/18px 'IBM Plex Sans';text-align:center;color:#fff}
+.obj[aria-checked=true]{border-color:#041316;background:#EDFBD1}.obj[aria-checked=true] i{background:#041316;border-color:#041316}
+.obj[aria-disabled=true]{background:#E2EAE7;cursor:default}
+.passo{font-weight:600;margin:4px 0 0}
+.mc{font-family:'IBM Plex Mono',monospace;font-size:14px}
+@media (max-width:760px){.fluxo{grid-template-columns:minmax(0,1fr)}.tube{height:12px;margin:6px 0}.fluxo .gate{width:100%;height:10px}.src.fim{margin:10px 0 0}}
+@media (max-width:640px){.btn.sm,.seg,.link{min-height:44px}}
+.toast{pointer-events:none}
+/* trinta buscas em uma faixa: alta trouxe arquivo, baixa não achou nada, coral falhou; a mais nova à direita */
+.fita{display:flex;gap:3px;align-items:flex-end;height:22px;flex:none}
+.fita i{display:block;width:5px;height:6px;border-radius:2px;background:#4F8580}.fita i.t{height:22px;background:#C8F560}.fita i.e{height:22px;background:#FF9C8F}
+.hst{display:inline-flex;flex-wrap:wrap;gap:6px 12px;align-items:center;min-height:44px;background:none;border:0;padding:4px 0;text-align:left;color:#C8F560;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.painel{background:#0B2A30;color:#CFE3DE;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.painel .leg{display:flex;flex-wrap:wrap;gap:4px 16px}.painel .leg span{display:inline-flex;gap:6px;align-items:center}.painel .leg i{display:block;width:8px;height:12px;border-radius:2px;background:#4F8580}.painel .leg i.t{background:#C8F560}.painel .leg i.e{background:#FF9C8F}
+.busca{border-top:1px solid #CBD8D4;padding:12px 0;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}.busca a{display:inline-flex;align-items:center;min-height:24px;align-self:flex-start}@media (max-width:800px){.busca a{min-height:44px}}
+.fx{padding:0!important;gap:0!important;overflow:hidden!important}
+.fx>.dtop{padding:18px clamp(16px,3vw,28px);border-bottom:1px solid #DCE6E2;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.fx>.dbody{flex:1 1 0;min-height:0;overflow:auto;padding:18px clamp(16px,3vw,28px) 24px;display:flex;flex-direction:column;gap:14px}.fx>.dbody>*{flex-shrink:0}
+.fx>.dfoot{padding:14px clamp(16px,3vw,28px);border-top:1px solid #DCE6E2;background:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.drawer .btn.off,.modal .btn.off{color:#4A6366}.stage .btn.off{color:#9FC0BB}
+.migalha{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+.pst{display:flex;gap:10px;align-items:center;width:100%;min-height:44px;text-align:left;background:#fff;border:1px solid #CBD8D4;border-radius:10px;padding:6px 12px;overflow-wrap:anywhere}.pst:hover{border-color:#041316}
+.pst svg{flex:none}
+.lista5{list-style:none;margin:0;padding:0}.lista5 li{display:flex;gap:12px;justify-content:space-between;padding:7px 0;border-top:1px solid #CBD8D4}.lista5 li span:last-child{flex:none}
+.sk.claro{background:linear-gradient(90deg,#DCE6E2 0%,#F6F9F7 50%,#DCE6E2 100%);background-size:200% 100%}
+.sg:has([aria-modal]) .proto{visibility:hidden}
+.modal .seg{max-width:100%;overflow-wrap:anywhere}@media (max-width:360px){.modal{padding:18px}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Conectores" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="sg">
+  <div class="railw"><dc-import name="Rail" active="integracoes" hint-size="92px,100%"></dc-import></div>
+  <div class="col">
+    <dc-import name="Topo" hint-size="100%,74px"></dc-import>
+    <main class="main">
+      <dc-import name="Abas" sec="integrar:conectores" hint-size="100%,44px"></dc-import>
+      <header class="head">
+        <div style="flex:1 1 340px;min-width:0"><h1>{{headline}}</h1><p style="margin-top:6px">{{sub}}</p></div>
+        <sc-if value="{{isLive}}" hint-placeholder-val="{{true}}"><div class="row"><button class="btn lime" onClick="{{abrirImport}}">Importar arquivos</button><button class="btn" onClick="{{openApi}}">Pela CLI ou API</button></div></sc-if>
+      </header>
+
+      <sc-if value="{{isLive}}" hint-placeholder-val="{{true}}">
+      <sc-if value="{{temImp}}" hint-placeholder-val="{{false}}">
+        <section class="paper" aria-labelledby="impt"><div class="between" style="padding-bottom:10px"><h2 id="impt" role="status" tabindex="-1">{{impT}}</h2><a href="{{listaHref}}">Ver na lista de arquivos</a></div>
+          <sc-for list="{{imps}}" as="a" hint-placeholder-count="1"><div class="imp"><div style="flex:1 1 260px;min-width:0"><span class="mono">{{a.nome}}</span><br><span class="muted">{{a.de}} para {{a.para}}</span></div><span class="{{a.c}}">{{a.sit}}</span><a class="btn sm" href="{{a.href}}">{{a.cta}}</a></div></sc-for>
+        </section>
+      </sc-if>
+
+      <section class="stage" aria-labelledby="agt">
+        <div class="between"><h2 id="agt">Importação automática</h2><sc-if value="{{adm}}" hint-placeholder-val="{{true}}"><button class="btn" onClick="{{novaAgenda}}">Importar uma pasta sozinha</button></sc-if></div>
+        <sc-for list="{{agendas}}" as="g" hint-placeholder-count="1">
+          <div style="padding-bottom:14px"><div class="fluxo">
+            <div class="src"><b class="mono">{{g.pasta}}</b><span class="muted">{{g.con}}</span></div>
+            <div class="{{g.tubo}}" aria-hidden="true"><sc-if value="{{g.anda}}" hint-placeholder-val="{{true}}"><i></i></sc-if></div>
+            <div class="{{g.gate}}" aria-hidden="true"></div>
+            <div class="src fim"><b class="mono">{{g.conj}}</b><span class="muted">{{g.cada}}</span></div></div>
+            <sc-if value="{{g.caiu}}" hint-placeholder-val="{{false}}"><div class="caiu" role="status"><p><b>A busca das {{g.falhaHora}} falhou: {{g.falhaErro}}.</b> {{g.falhaDica}}</p><sc-if value="{{adm}}" hint-placeholder-val="{{true}}"><button class="btn sm ink" onClick="{{g.corrigir}}">Corrigir a conexão</button></sc-if></div></sc-if>
+            <div class="agp"><span class="{{g.c}}">{{g.sit}}</span><span>{{g.ultima}}</span><span>{{g.prox}}</span><sc-if value="{{g.temFora}}" hint-placeholder-val="{{true}}"><button class="link" onClick="{{g.verFora}}">{{g.fora}}</button></sc-if></div>
+            <sc-if value="{{adm}}" hint-placeholder-val="{{true}}"><div class="agp"><button class="hst" onClick="{{g.hist}}" aria-label="{{g.histAria}}"><span class="fita" aria-hidden="true"><sc-for list="{{g.fita}}" as="f" hint-placeholder-count="30"><i class="{{f.c}}"></i></sc-for></span><span>{{g.histT}}</span></button><sc-if value="{{g.temPq}}" hint-placeholder-val="{{false}}"><span role="status">{{g.pq}}</span></sc-if><span class="push row"><button class="{{g.buscaC}}" onClick="{{g.busca}}" aria-disabled="{{g.trava}}" aria-label="{{g.buscaAria}}">Buscar agora</button><button class="btn sm" onClick="{{g.edita}}" aria-label="{{g.editaAria}}">Editar</button><button class="btn sm" onClick="{{g.troca}}" aria-label="{{g.trocaAria}}">{{g.trocaT}}</button><button class="btn sm" onClick="{{g.tira}}" aria-label="{{g.tiraAria}}">Encerrar</button></span></div></sc-if>
+          </div></sc-for>
+        <sc-if value="{{semAgenda}}" hint-placeholder-val="{{false}}"><p class="muted" style="margin:12px 0 4px">Nenhuma pasta se importa sozinha. Os arquivos só entram quando alguém importa.</p></sc-if>
+      </section>
+
+      <section class="paper" aria-labelledby="cont">
+        <div class="between" style="padding-bottom:14px"><h2 id="cont">Conexões</h2><sc-if value="{{adm}}" hint-placeholder-val="{{true}}"><button class="btn sm ink" onClick="{{novaCon}}">Criar conexão S3</button></sc-if></div>
+        <sc-for list="{{cons}}" as="p" hint-placeholder-count="2">
+          <div class="con"><div class="row"><b style="font-size:16px">{{p.nome}}</b><span class="{{p.c}}">{{p.st}}</span><span class="muted">{{p.tipo}}</span></div>
+            <span class="mono">{{p.onde}}</span><span class="muted">{{p.obs}}</span>
+            <div class="row"><sc-for list="{{p.acts}}" as="a" hint-placeholder-count="3"><button class="{{a.cls}}" aria-label="{{a.aria}}" onClick="{{a.go}}">{{a.label}}</button></sc-for></div></div>
+        </sc-for>
+        <sc-if value="{{naoAdm}}" hint-placeholder-val="{{false}}"><p class="note">Quem cria e muda conexões: {{quemAdm}}.</p></sc-if>
+      </section>
+      <p class="muted" style="margin:0">Dados fictícios. O S3 como destino se configura em cada <a href="Datasets.dc.html">conjunto</a>.</p>
+      </sc-if>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}"><section class="stage stack" aria-busy="true" aria-label="Carregando"><div class="sk" style="width:36%"></div><div class="sk" style="width:92%;height:54px"></div><div class="sk" style="width:80%;height:54px"></div><span role="status" class="muted">Carregando as conexões...</span></section></sc-if>
+      <sc-if value="{{isBlank}}" hint-placeholder-val="{{false}}">
+        <section class="stage blank">
+          <svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h40M76 32h40" stroke="#5E8A85" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/><rect x="55" y="4" width="10" height="56" rx="5" fill="{{blank.color}}"/><path d="M48 6h24M48 58h24" stroke="#E6F2EE" stroke-width="6" stroke-linecap="round"/></svg>
+          <h2>{{blank.title}}</h2><p>{{blank.text}}</p><sc-if value="{{blank.tem}}" hint-placeholder-val="{{true}}"><button class="btn lime" onClick="{{blank.on}}">{{blank.label}}</button></sc-if>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+
+<sc-if value="{{hasImport}}" hint-placeholder-val="{{false}}"><div class="scrim mid"><div class="modal" role="dialog" aria-modal="true" aria-label="Importar arquivos" style="width:min(680px,100%)">
+  <div class="between" style="flex-wrap:nowrap"><h2>Importar arquivos</h2><button class="x" onClick="{{fecha}}" aria-label="Fechar">✕</button></div>
+  <p class="passo" id="ip">De qual pasta?</p>
+  <div class="row" role="group" aria-labelledby="ip"><sc-for list="{{pastas}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+  <sc-if value="{{driveFora}}" hint-placeholder-val="{{false}}"><div class="note warn">{{driveForaT}} <sc-if value="{{adm}}" hint-placeholder-val="{{true}}"><button class="link" onClick="{{conectar}}">Conectar o Google Drive</button></sc-if></div></sc-if>
+  <sc-if value="{{temPasta}}" hint-placeholder-val="{{false}}">
+    <p class="passo" id="io">Quais arquivos?</p><span class="muted">{{objNota}}</span>
+    <div class="stack" style="gap:8px" role="group" aria-labelledby="io"><sc-for list="{{objs}}" as="o" hint-placeholder-count="3"><button class="obj" role="checkbox" aria-checked="{{o.on}}" aria-disabled="{{o.ja}}" onClick="{{o.pick}}"><i aria-hidden="true">{{o.mark}}</i><span class="mono">{{o.nome}}</span><span class="muted" style="flex:none">{{o.info}}</span></button></sc-for></div>
+  </sc-if>
+  <p class="passo" id="ic">Para qual conjunto de dados?</p>
+  <div class="row" role="group" aria-labelledby="ic"><sc-for list="{{conjs}}" as="t" hint-placeholder-count="5"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+  <sc-if value="{{temErr}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{err}}</p></sc-if>
+  <button class="{{impCls}}" onClick="{{importar}}">{{impL}}</button>
+</div></div></sc-if>
+
+<sc-if value="{{hasAgenda}}" hint-placeholder-val="{{false}}"><div class="scrim mid"><div class="modal" role="dialog" aria-modal="true" aria-label="Importar uma pasta sozinha" style="width:min(620px,100%)">
+  <div class="between" style="flex-wrap:nowrap"><h2>Importar uma pasta sozinha</h2><button class="x" onClick="{{fecha}}" aria-label="Fechar">✕</button></div>
+  <p class="passo" id="aco">De qual conexão?</p>
+  <div class="row" role="group" aria-labelledby="aco"><sc-for list="{{agCons}}" as="t" hint-placeholder-count="2"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+  <sc-if value="{{agSem}}" hint-placeholder-val="{{false}}"><p class="note">Nenhuma conexão ativa. Ligue ou crie uma antes.</p></sc-if>
+  <sc-if value="{{noS3}}" hint-placeholder-val="{{false}}">
+    <label class="field" for="pref">Qual pasta?</label>
+    <form onSubmit="{{olha}}" class="row" novalidate><input id="pref" class="mono inp" style="flex:1 1 260px" autocomplete="off" spellcheck="false" maxlength="300" value="{{cam}}" onInput="{{setCam}}" placeholder="s3://obras-filial/laudos/" aria-describedby="prefd"><button type="submit" class="btn">Ver o que há</button></form>
+    <span class="muted" id="prefd">{{s3Nota}}</span>
+  </sc-if>
+  <sc-if value="{{noDrive}}" hint-placeholder-val="{{false}}">
+    <p class="passo" id="dp">Qual pasta?</p>
+    <nav class="migalha" aria-label="Onde você está no Drive"><sc-for list="{{migalhas}}" as="m" hint-placeholder-count="2"><button class="link" onClick="{{m.go}}">{{m.t}}</button><span aria-hidden="true">/</span></sc-for><b>{{aqui}}</b></nav>
+    <sc-if value="{{temSub}}" hint-placeholder-val="{{true}}"><div class="stack" style="gap:6px" role="group" aria-labelledby="dp"><sc-for list="{{subs}}" as="d" hint-placeholder-count="4"><button class="pst" onClick="{{d.go}}"><svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><path d="M1 2.5A1.5 1.5 0 0 1 2.5 1H7l2 2h6.500A1.500 1.500 0 0 1 17 4.500v7A1.500 1.500 0 0 1 15.500 13h-13A1.500 1.500 0 0 1 1 11.500z" fill="none" stroke="#0B5563" stroke-width="1.600"/></svg><span>{{d.t}}</span></button></sc-for></div></sc-if>
+    <span class="muted">Entram só os arquivos que estão direto na pasta escolhida. Subpastas ficam de fora.</span>
+  </sc-if>
+  <sc-if value="{{olhando}}" hint-placeholder-val="{{false}}"><div class="note stack" aria-busy="true"><span role="status">Olhando a pasta. Nada é baixado.</span><div class="sk claro" style="width:70%"></div><div class="sk claro" style="width:52%"></div></div></sc-if>
+  <sc-if value="{{pastaRuim}}" hint-placeholder-val="{{false}}"><div class="note bad stack" role="alert" style="gap:8px"><span>{{pastaErro}}</span><sc-if value="{{podeTestar}}" hint-placeholder-val="{{false}}"><div><button class="btn sm ink" onClick="{{testaEOlha}}">Testar a conexão e olhar de novo</button></div></sc-if></div></sc-if>
+  <sc-if value="{{temPasta}}" hint-placeholder-val="{{false}}"><section class="note" aria-label="O que há na pasta"><b role="status">{{previaT}}</b><ul class="lista5" style="margin-top:8px"><sc-for list="{{previa}}" as="o" hint-placeholder-count="5"><li><span class="mono">{{o.nome}}</span><span>{{o.tam}}</span></li></sc-for></ul><span class="muted">{{previaD}}</span></section></sc-if>
+  <p class="passo" id="ac">Para qual conjunto de dados?</p>
+  <div class="row" role="group" aria-labelledby="ac"><sc-for list="{{conjs}}" as="t" hint-placeholder-count="5"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+  <p class="passo" id="ai">Procurar arquivo novo a cada</p>
+  <div class="row" role="group" aria-labelledby="ai"><sc-for list="{{cadas}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+  <sc-if value="{{temPasta}}" hint-placeholder-val="{{false}}"><button class="ck" role="checkbox" aria-checked="{{tudo}}" onClick="{{viraTudo}}"><i></i><span><b>{{tudoT}}</b><br><span class="muted">{{foraT}}</span></span></button></sc-if>
+  <sc-if value="{{temErr}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{err}}</p></sc-if>
+  <button class="{{agCls}}" onClick="{{criaAgenda}}">{{agL}}</button>
+</div></div></sc-if>
+
+<sc-if value="{{hasEdita}}" hint-placeholder-val="{{false}}"><div class="scrim mid"><div class="modal" role="dialog" aria-modal="true" aria-label="Editar a importação automática" style="width:min(620px,100%)">
+  <div class="between" style="flex-wrap:nowrap"><h2>Editar a importação automática</h2><button class="x" onClick="{{fecha}}" aria-label="Fechar">✕</button></div>
+  <dl class="kv"><dt>Pasta</dt><dd class="mono">{{ed.pasta}}</dd><dt>Conexão</dt><dd>{{ed.con}}</dd></dl>
+  <span class="muted">Para mudar a pasta ou a conexão, encerre esta e crie outra.</span>
+  <p class="passo" id="ec">Para qual conjunto de dados?</p>
+  <div class="row" role="group" aria-labelledby="ec"><sc-for list="{{conjs}}" as="t" hint-placeholder-count="5"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+  <p class="passo" id="ei">Procurar arquivo novo a cada</p>
+  <div class="row" role="group" aria-labelledby="ei"><sc-for list="{{cadas}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+  <div class="note">{{ed.nota}}</div>
+  <sc-if value="{{temErr}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{err}}</p></sc-if>
+  <button class="{{ed.c}}" onClick="{{ed.salva}}">{{ed.l}}</button>
+</div></div></sc-if>
+
+<sc-if value="{{hasHist}}" hint-placeholder-val="{{false}}"><div class="scrim end"><aside class="drawer fx" role="dialog" aria-modal="true" aria-label="Buscas desta importação">
+  <div class="dtop"><div style="min-width:0"><h2>{{hi.t}}</h2><span class="mono">{{hi.pasta}}</span></div><button class="x" onClick="{{fecha}}" aria-label="Fechar">✕</button></div>
+  <div class="dbody">
+    <sc-if value="{{hi.tem}}" hint-placeholder-val="{{true}}">
+      <div class="painel"><span class="fita" role="img" aria-label="{{hi.resumo}}"><sc-for list="{{hi.fita}}" as="f" hint-placeholder-count="30"><i class="{{f.c}}"></i></sc-for></span><div class="leg"><span><i class="t"></i>trouxe</span><span><i></i>nada novo</span><span><i class="e"></i>falhou</span></div></div>
+      <div class="row" role="group" aria-label="Quais buscas"><sc-for list="{{hi.filtros}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+    </sc-if>
+    <sc-if value="{{hi.roda}}" hint-placeholder-val="{{false}}"><div class="note info" role="status">{{hi.rodaT}}</div></sc-if>
+    <sc-if value="{{hi.vazio}}" hint-placeholder-val="{{false}}"><p class="note" style="margin:0">{{hi.vazioT}}</p></sc-if>
+    <div><sc-for list="{{hi.linhas}}" as="b" hint-placeholder-count="6"><div class="busca"><div class="between"><b>{{b.quando}}</b><span class="{{b.c}}">{{b.res}}</span></div><span class="muted">{{b.quem}}</span>
+      <sc-if value="{{b.ruim}}" hint-placeholder-val="{{false}}"><span>{{b.erro}}</span></sc-if>
+      <sc-for list="{{b.arqs}}" as="a" hint-placeholder-count="1"><a class="mono" href="{{a.href}}">{{a.n}}</a></sc-for>
+      <sc-for list="{{b.nomes}}" as="a" hint-placeholder-count="0"><span class="mono">{{a.n}}</span></sc-for>
+      <sc-for list="{{b.fora}}" as="a" hint-placeholder-count="0"><span><span class="mono">{{a.n}}</span> ficou de fora. {{a.m}}</span></sc-for></div></sc-for></div>
+  </div>
+  <div class="dfoot"><button class="{{hi.buscaC}}" onClick="{{hi.busca}}" aria-disabled="{{hi.trava}}">Buscar agora</button><button class="btn" onClick="{{hi.edita}}">Editar</button><span class="muted" style="flex:1 1 160px" role="status">{{hi.pe}}</span></div>
+</aside></div></sc-if>
+
+<sc-if value="{{hasForm}}" hint-placeholder-val="{{false}}"><div class="scrim end"><aside class="drawer" role="dialog" aria-modal="true" aria-label="Conexão S3">
+  <div class="between" style="flex-wrap:nowrap"><h2>{{formTitle}}</h2><button class="x" onClick="{{fecha}}" aria-label="Fechar">✕</button></div>
+  <sc-if value="{{nova}}" hint-placeholder-val="{{true}}"><label class="field">Nome<input class="mono" id="cn" maxlength="40" value="{{cNome}}" onInput="{{setCNome}}" placeholder="s3-parceiros"></label></sc-if>
+  <label class="field">Bucket<input class="mono" id="cb" maxlength="63" value="{{cBucket}}" onInput="{{setCBucket}}" placeholder="parceiros-entrada"></label>
+  <label class="field">Região<select onChange="{{setReg}}"><sc-for list="{{regs}}" as="r" hint-placeholder-count="2"><option value="{{r.v}}" selected="{{r.on}}">{{r.v}}</option></sc-for></select></label>
+  <label class="field">ARN do papel de leitura<input class="mono" id="ca" value="{{cArn}}" onInput="{{setCArn}}" placeholder="arn:aws:iam::000000000000:role/leitura"></label>
+  <div class="note"><b>ID externo para a política do papel</b><br><span class="mono">sg-ext-aurora-7Qm2</span><br><button class="link" onClick="{{copyPolicy}}">Copiar política de confiança</button></div>
+  <p class="muted" style="margin:0">Só leitura, e só no S3 da região escolhida. Chaves de acesso ficam fora desta demonstração: não digite chaves reais.</p>
+  <sc-if value="{{temErr}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{err}}</p></sc-if>
+  <button class="btn ink" style="margin-top:auto" onClick="{{salvar}}">{{salvarT}}</button>
+</aside></div></sc-if>
+
+<sc-if value="{{consent}}" hint-placeholder-val="{{false}}"><div class="scrim mid"><div class="modal" role="dialog" aria-modal="true" aria-label="Conectar o Google Drive">
+  <div class="between" style="flex-wrap:nowrap"><h2>Conectar o Google Drive</h2><button class="x" onClick="{{fecha}}" aria-label="Fechar">✕</button></div>
+  <div class="note ok">Pode: listar pastas e ler os arquivos que você importar.</div><div class="note">Não pode: criar, alterar, apagar ou compartilhar nada.</div>
+  <p class="muted" style="margin:0">Na demonstração, a autorização do Google é simulada, sem conta real.</p>
+  <button class="btn ink" onClick="{{autorizar}}">Autorizar e conectar</button>
+</div></div></sc-if>
+
+<sc-if value="{{hasApi}}" hint-placeholder-val="{{false}}"><div class="scrim end"><aside class="drawer" role="dialog" aria-modal="true" aria-label="O que veio dos conectores, por código">
+  <div class="between" style="flex-wrap:nowrap"><h2>O que veio dos conectores, por código</h2><button class="x" onClick="{{fecha}}" aria-label="Fechar">✕</button></div>
+  <p style="margin:0">A importação começa nesta tela. Por código, você acompanha o que chegou.</p>
+  <div class="row"><sc-for list="{{apiTabs}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+  <pre class="code">{{apiCode}}</pre>
+  <div class="row"><button class="btn ink" onClick="{{copyApi}}">Copiar trecho</button><a href="Desenvolvedor.dc.html">Abrir Desenvolvedor</a></div>
+</aside></div></sc-if>
+
+<sc-if value="{{hasConfirm}}" hint-placeholder-val="{{false}}"><div class="scrim mid top"><div class="modal" role="alertdialog" aria-modal="true" aria-label="{{cf.title}}">
+  <h2>{{cf.title}}</h2><p style="margin:0;line-height:1.55">{{cf.body}}</p>
+  <div class="row" style="justify-content:flex-end"><button class="btn" onClick="{{fecha}}">Voltar</button><button class="{{cf.cls}}" onClick="{{cf.go}}">{{cf.ok}}</button></div>
+</div></div></sc-if>
+
+  <div class="proto"><button class="statesbtn" onClick="{{toggleModes}}" aria-expanded="{{hasModes}}">Protótipo: estados</button></div>
+  <sc-if value="{{hasModes}}" hint-placeholder-val="{{false}}"><div class="statesbox" role="group" aria-label="Ver esta tela como"><sc-for list="{{modeBtns}}" as="m" hint-placeholder-count="5"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}">{{m.label}}</button></sc-for></div></sc-if>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status">{{toast}}</div></sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+flash(t,extra){this.setState({modal:null,toast:t,...(extra||{})});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:''}),3600);}
+open(modal,extra){return()=>this.setState({modal,scOpen:false,err:'',...(extra||{})});}
+set(o){return()=>this.setState(o);}
+field(k){return(e)=>this.setState({[k]:e.target.value,err:''});}
+// diz "copiado" só quando copiou
+copy(text,msg,extra){const nao=()=>this.flash('Não deu para copiar. Selecione o texto na tela.',extra);try{navigator.clipboard.writeText(text).then(()=>this.flash(msg,extra),nao);}catch(e){nao();}}
+tam(mb){return mb<1?Math.max(1,Math.round(mb*1000))+' KB':String(Math.round(mb*10)/10).replace('.',',')+' MB';}
+componentDidMount(){this._k=(e)=>{if(e.key==='Escape')this.setState({modal:null,modes:false});};window.addEventListener('keydown',this._k);}
+componentWillUnmount(){window.removeEventListener('keydown',this._k);[this._t,this._b,this._o].forEach(clearTimeout);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,'Conectores')?{...this.vals(sg,this.state),pronto:true}:{};}
+MODOS=[['ok','Normal'],['expirado','Autorização do Drive expirada'],['vazio','Nenhuma conexão'],['carregando','Carregando'],['erro','Erro']];
+LIMPO={con:'',cam:'',visto:null,olhando:false,pErro:'',pTesta:false,hf:'todas',pasta:'',sel:[],conj:null,cada:'1 h',tudo:false,err:''};
+state={mode:'ok',modal:null,modes:false,toast:'',alvo:'',lang:'CLI',cNome:'',cBucket:'',cReg:'sa-east-1',cArn:'',...this.LIMPO};
+API={CLI:'sg wait --dataset vendas_filiais --since 2026-12-24T00:00:00-03:00',Python:'import streamgate as sg\n\nfor f in sg.files(channel="s3", limit=10):\n    print(f.id, f.status)',HTTP:'GET /api/v1/files?channel=s3&limit=10'};
+// amostra do que já está em cada pasta; a contagem vem de sg.pastas()
+OBJ={pas_filiais:[['recife_ajuste_1223.csv',3.1],['natal_devolucoes_1223.csv',1.4],['fortaleza_1222.csv',2.6]],pas_obras:[['medicao_obra_17.xlsx',2.2],['fotos_obra_17.zip',44],['planta_terreo.dwg',18]],pas_fiscal:[['notas_lote_83.xlsx',8.4],['xml_dezembro.zip',18],['resumo_fiscal_dezembro.pdf',1.2],['notas_lote_81.xlsx',7.9],['darf_novembro.pdf',.3]]};
+// o que chega à pasta depois da última busca, e que "Buscar agora" encontra
+NOVOS={pas_filiais:[['salvador_1224.csv',2.9]],pas_obras:[['medicao_obra_18.xlsx',2.3],['instalador_medidor.exe',9]]};
+// pastas que ninguém importa ainda. No S3 o prefixo termina em "/" e traz o que há abaixo; no Drive, só o que está direto na pasta. A contagem para em 10.000.
+S3P={'s3://obras-filial/laudos/':{n:23,o:[['laudo_obra_12.pdf',3.8],['laudo_obra_14.pdf',4.1],['laudo_obra_15.pdf',2.9],['anexos/fotos_obra_15.zip',38],['resumo_laudos.xlsx',.6]]},'s3://obras-filial/sensores/':{n:10000,mais:true,o:[['2024/01/leituras_0101.csv',1.1],['2024/01/leituras_0102.csv',1.1],['2024/01/leituras_0103.csv',1.2],['2024/01/leituras_0104.csv',1.1],['2024/01/leituras_0105.csv',1.1]]}};
+DRV={'':['Comercial','Fiscal','Jurídico'],Fiscal:['2025','Guias pagas'],Comercial:[],'Jurídico':[],'Fiscal/2025':[],'Fiscal/Guias pagas':[]};
+DRF={Comercial:{n:9,o:[['metas_2027_filiais.xlsx',2.1],['tabela_precos_dez.xlsx',1.4],['campanha_verao.pdf',5.2],['comissoes_nov.csv',.4],['ranking_lojas.csv',.2]]},'Jurídico':{n:4,o:[['ata_dezembro.docx',.5],['contrato_locacao.pdf',1.8],['procuracao.pdf',.7],['parecer_frota.pdf',.9]]},'Fiscal/2025':{n:1,o:[['fechamento_2025.xlsx',6.4]]},'Fiscal/Guias pagas':{n:0,o:[]}};
+objsDe(p){return p?p.objs||this.OBJ[p.id]||[]:[];}
+proxDe(cada){return {'15 min':'14:21','1 h':'15:06','24 h':'amanhã 14:06'}[cada];}
+// buscas anteriores à visita: 30 por importação da ficha. As da visita ficam em agenda.buscas, no mesmo formato.
+antigas(sg,id){const L=[],dm=(d)=>d.slice(5,7)+d.slice(8,10);
+if(id==='ag_filiais')for(let i=0;i<30;i++){const d=sg.diaEm(-i),um='vendas_filiais_'+dm(d)+'.csv',b={q:d+'T'+(i===1?'11:01':'11:02'),por:null,ach:1,tra:[[um,{0:'fil_2f8a91',1:'fil_1d80a7'}[i]||'']],fora:[]};
+if(i===4)Object.assign(b,{ach:3,fora:[['natal_devolucoes_1219.csv','Já tinha entrado, com o mesmo conteúdo.'],['teste_envio.bat','Arquivo .bat é sempre recusado pelas regras de entrada.']]});
+if(i===11)Object.assign(b,{ach:2,tra:[[um,''],['vendas_filiais_1212.csv','']]});
+if(i===12)Object.assign(b,{ach:0,tra:[],erro:'O S3 não respondeu, em 3 tentativas. O arquivo entrou na busca seguinte.'});
+if(i===19)Object.assign(b,{ach:0,tra:[],por:'carla'});L.push(b);}
+if(id==='ag_obras')for(let i=0;i<30;i++){const h=14-i,d=h>=0?sg.diaEm(0):sg.diaEm(-1),b={q:d+'T'+String((h+24)%24).padStart(2,'0')+':00',por:null,ach:0,tra:[],fora:[]};if(i===0)b.erro='O S3 recusou a leitura, em 3 tentativas. Os arquivos continuam na pasta.';if(i===5||i===22)Object.assign(b,{ach:1,tra:[['medicao_obra_'+(i===5?16:15)+'.xlsx','']]});L.push(b);}
+return L;}
+buscasDe(sg,g){return (g.buscas||[]).concat(this.antigas(sg,g.id)).slice(0,30);}
+fita(l){return l.slice().reverse().map(b=>({c:b.erro?'e':b.tra.length?'t':''}));}
+// confere a pasta escolhida: dentro do que a conexão lê, sem cruzar com outra importação; devolve a pasta ou o motivo da recusa
+acha(sg,D,c,cam,P){
+const s3=c.tipo==='s3',nome=s3?cam:'Drive, pasta '+cam,usada=D.agendas.map(g=>P.find(q=>q.id===g.pasta)).find(q=>q&&q.con===c.id&&(s3?q.nome.startsWith(cam)||cam.startsWith(q.nome):q.nome===nome));
+if(s3){const b=c.onde.split(', ').map(x=>x.replace(/\/$/,'')+'/');
+if(!/^s3:\/\/[a-z0-9][a-z0-9.-]+\/([^\/\s][^\/]*\/)*$/.test(cam))return {erro:'Escreva o endereço completo da pasta, como '+b[b.length-1]+'laudos/.'};
+if(!b.some(x=>cam.startsWith(x)))return {erro:'Esta conexão não lê '+cam+'. Ela lê: '+b.join(' e ')+'. Para outro bucket, crie uma conexão.'};}
+if(usada)return {erro:usada.nome===nome?'Esta pasta já entra sozinha.':usada.nome+' já entra sozinha e cruza com esta pasta. O mesmo arquivo entraria duas vezes.'};
+if(s3&&D.agendas.some(g=>{const q=P.find(x=>x.id===g.pasta);return g.falha&&q&&q.con===c.id&&cam.split('/')[2]===q.nome.split('/')[2];}))return {erro:'O S3 recusou a leitura desta pasta. Confira o papel de leitura na conexão.',testa:true};
+const tem=P.find(q=>q.con===c.id&&q.nome===nome);if(tem)return {p:tem};
+const f=(s3?this.S3P[cam]:this.DRF[cam])||{n:0,o:[]};return {p:{id:'pas_v_'+cam,nova:true,s3,con:c.id,nome,cam,n:f.n,mais:!!f.mais,objs:f.o}};}
+// a busca pedida corre mesmo com a gaveta fechada; ao terminar, grava o resultado no histórico
+termina(){const sg=window.sg;sg.dados.agendas.filter(g=>g.buscando&&Date.now()-g.buscando>=2300).forEach(g=>{
+const p=this.pastas(sg,sg.dados.conexoes).find(x=>x.id===g.pasta);if(!p)return;const b={q:sg.AGORA,por:g.pediu,ach:0,tra:[],fora:[]};
+if(g.falha)b.erro='O S3 recusou a leitura, em 3 tentativas. Os arquivos continuam na pasta.';
+else (this.NOVOS[g.pasta]||[]).filter(o=>!(g.buscas||[]).some(x=>x.tra.concat(x.fora).some(y=>y[0]===o[0]))).forEach(o=>{b.ach++;const r=sg.receber({nome:o[0],conj:g.conj,canal:p.s3?'Amazon S3':'Google Drive',origem:p.nome,mb:o[1],tam:this.tam(o[1]),por:g.pediu});if(r.ok)b.tra.push([o[0],r.id]);else b.fora.push([o[0],r.erro]);});
+const n=b.tra.length;sg.mudar(E=>{const x=E.agendas.find(y=>y.id===g.id);if(!x||!x.buscando)sg.nao('A busca já terminou.');delete x.buscando;delete x.pediu;x.buscas=[b].concat(x.buscas||[]).slice(0,30);x.ultima='14:06, '+(b.erro?'a busca falhou':n?n+(n===1?' arquivo trazido':' arquivos trazidos'):'nada novo');if(b.erro)x.falha.hora='14:06';},b.erro?{quem:'sistema',acao:'schedule.fail',alvo:'importação automática de '+p.nome,motivo:'Acesso negado no S3, 3 tentativas.',mudou:'+ busca: falhou',ref:g.id}:null);});}
+le(sg){const E=sg.dados;return {conexoes:E.conexoes,agendas:E.agendas};}
+// toda mudança desta tela é de Administrador ou acima e deixa um registro
+grava(oque,fn,ev){const sg=window.sg;return sg.mudar((E)=>{sg.exige(3,oque);return fn(E);},ev&&((r)=>({acao:'setting.change',...ev(r)})));}
+pastas(sg,cons){return sg.pastas().map(p=>({id:p.id,s3:p.fonte==='Amazon S3',con:p.fonte==='Amazon S3'?p.conexao:'drive',nome:p.fonte==='Amazon S3'?p.caminho:'Drive, pasta '+p.caminho,n:p.existentes,mais:p.mais,objs:p.objs})).concat(cons.filter(c=>c.nova).map(c=>({id:'b_'+c.id,s3:true,con:c.id,nome:c.onde,n:0})));}
+abrir(sg){const c=sg.q('conj')||sg.q('c');return sg.q('importar')?{modal:'import',conj:c&&sg.conjunto(c)?c:null}:null;}
+seg(k,v,label,mono){const on=this.state[k]===v;return {label:label||v,on,c:'seg'+(mono?' mc':'')+(on?' on':''),pick:()=>this.setState({[k]:v,err:'',...(k==='pasta'?{sel:[]}:{})})};}
+// conexão testada com sucesso: as importações automáticas que falhavam por ela voltam a valer
+curou(sg,E,cid){E.agendas.forEach(g=>{const q=this.pastas(sg,E.conexoes).find(x=>x.id===g.pasta);if(q&&q.con===cid&&g.falha){delete g.falha;g.ultima='14:06, pasta lida no teste';}});}
+traz(sg,p,nomes,conj){let n=0,erro='';for(const o of this.objsDe(p).filter(x=>nomes.includes(x[0]))){const r=sg.receber({nome:o[0],conj,canal:p.s3?'Amazon S3':'Google Drive',origem:p.nome,mb:o[1],tam:this.tam(o[1])});if(r.ok)n++;else erro=r.erro;}return {n,erro};}
+vals(sg,s){
+const adm=sg.eu.administra,D=this.le(sg),cons=D.conexoes.map(c=>c.tipo==='drive'&&s.mode==='expirado'?{...c,sit:'expirada'}:c),con=id=>cons.find(c=>c.id===id)||{};
+const P=this.pastas(sg,cons),pst=id=>P.find(p=>p.id===id),vivas=P.filter(p=>con(p.con).sit==='ativa'),agC=s.modal==='agenda'&&cons.find(c=>c.id===s.con&&c.sit==='ativa'),p=s.modal==='agenda'?(agC&&s.visto!==null?this.acha(sg,D,agC,s.visto,P).p:undefined):vivas.find(x=>x.id===s.pasta);
+const buscando=D.agendas.filter(g=>g.buscando);if(buscando.length){clearTimeout(this._b);this._b=setTimeout(()=>this.termina(),Math.max(60,2400-(Date.now()-Math.min(...buscando.map(g=>g.buscando)))));}
+const olha=(cid,cam)=>{clearTimeout(this._o);const c=cons.find(x=>x.id===cid);let k=cam.trim();if(c.tipo==='s3'&&k){if(!/^s3:\/\//.test(k))k='s3://'+k;if(!k.endsWith('/'))k+='/';}const r=this.acha(sg,this.le(sg),c,k,P);
+if(r.erro&&!r.testa)return this.setState({con:cid,cam:k,visto:null,olhando:false,pErro:r.erro,pTesta:false,err:''});
+this.setState({con:cid,cam:k,visto:null,olhando:true,pErro:'',pTesta:false,err:''});this._o=setTimeout(()=>this.setState(r.erro?{olhando:false,pErro:r.erro,pTesta:adm}:{olhando:false,visto:k}),700);};
+const vis=sg.arquivos().filter(a=>a.visita&&(a.canal==='Amazon S3'||a.canal==='Google Drive')),ja=(q,n)=>vis.some(a=>a.nome===n&&a.origem===q.nome),resta=q=>Math.max(0,q.n-vis.filter(a=>a.origem===q.nome&&!(this.NOVOS[q.id]||[]).some(o=>o[0]===a.nome)).length),qtd=q=>q.mais?'Mais de 10.000':String(resta(q));
+const vivo=s.mode==='ok'||s.mode==='expirado',drive=cons.find(c=>c.tipo==='drive'),ativas=cons.filter(c=>c.sit==='ativa').length,agOn=D.agendas.filter(g=>g.sit==='ativa'&&con((pst(g.pasta)||{}).con).sit==='ativa'),agAt=agOn.filter(g=>!g.falha).length,agRuim=agOn.length-agAt;
+const fim=(r,t,x)=>r.ok?this.flash(t,x):this.setState({err:r.erro,...(s.modal?{}:{toast:r.erro})});
+const falta=[s.modal==='agenda'&&!agC?'a conexão':!p&&'a pasta',s.modal==='import'&&p&&!s.sel.length&&'os arquivos',s.conj===null&&'o conjunto'].filter(Boolean),fT='Escolha '+falta.join(' e ');
+const pausa=(E,cid)=>{let n=0;E.agendas.forEach(g=>{const q=this.pastas(sg,E.conexoes).find(x=>x.id===g.pasta);if(q&&q.con===cid&&g.sit==='ativa'){g.sit='pausada';n++;}});return n;};
+const nAg=c=>D.agendas.filter(g=>g.sit==='ativa'&&(pst(g.pasta)||{}).con===c.id).length;
+const btn=(label,go,nome,cls)=>({label,go,aria:label+': '+nome,cls:'btn sm'+(cls||'')});
+const alvo=cons.find(c=>c.id===s.alvo),ag=D.agendas.find(g=>g.id===s.alvo);
+const cf={desliga:alvo&&{title:alvo.tipo==='drive'?'Revogar o acesso ao Drive?':'Desativar '+alvo.nome+'?',body:'Ninguém mais importa por esta conexão'+(nAg(alvo)?', e '+(nAg(alvo)===1?'1 importação automática para':nAg(alvo)+' importações automáticas param'):'')+'. O que já entrou continua aqui.',ok:alvo.tipo==='drive'?'Revogar acesso':'Desativar',cls:'btn danger',go:()=>fim(this.grava('Desligar uma conexão',E=>{const c=E.conexoes.find(x=>x.id===alvo.id);c.sit='desligada';c.teste='';return {n:pausa(E,alvo.id)};},r=>({acao:'connection.disable',alvo:'conexão '+alvo.nome,mudou:'- conexão: ativa\n+ conexão: desligada'+(r.n?'\n+ importações automáticas pausadas: '+r.n:''),ref:alvo.id})),alvo.tipo==='drive'?'Acesso revogado e registrado na auditoria':'Conexão desativada e registrada na auditoria')},
+encerra:ag&&{title:'Encerrar esta importação automática?',body:'O sistema para de olhar '+(pst(ag.pasta)||{}).nome+'. Nada é apagado, nem lá nem aqui.',ok:'Encerrar',cls:'btn danger',go:()=>fim(this.grava('Encerrar a importação automática',E=>{E.agendas=E.agendas.filter(g=>g.id!==ag.id);},()=>({acao:'schedule.remove',alvo:'importação automática de '+(pst(ag.pasta)||{}).nome,mudou:'- importação automática',ref:ag.pasta})),'Importação automática encerrada')}}[s.modal];
+const nova=!s.alvo,bl={vazio:{color:'#C8F560',title:'Nenhuma conexão ainda.',text:adm?'Conecte um bucket do S3 ou o Google Drive para importar arquivos.':'Quem cria uma conexão é um Administrador ou Proprietário.',label:'Criar conexão S3',tem:adm,on:()=>this.setState({mode:'ok',modal:'form',alvo:'',cNome:'',cBucket:'',cArn:'',err:''})},erro:{color:'#FF9C8F',title:'As conexões não carregaram.',text:'As importações já iniciadas continuam.',label:'Tentar de novo',tem:true,on:()=>this.setState({mode:'ok'})}}[s.mode];
+// buscar agora e editar: os mesmos no cartão e no histórico
+const nomeG=(g)=>(pst(g.pasta)||{nome:'pasta removida'}).nome,porque=(g)=>g.buscando?'Buscando agora, a pedido de '+sg.nome(g.pediu)+'.':con((pst(g.pasta)||{}).con).sit!=='ativa'?'Ligue a conexão para buscar.':g.sit!=='ativa'?'Retome para buscar.':'';
+const buscar=(g)=>()=>{const q=porque(g);if(q)return this.setState({toast:q},()=>{clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:''}),3600);});const pr=this.proxDe(g.cada),r=this.grava('Buscar agora',E=>{const x=E.agendas.find(y=>y.id===g.id);if(x.buscando)sg.nao('Já há uma busca em curso.');x.buscando=Date.now();x.pediu=sg.eu.id;x.prox=pr;},()=>({acao:'schedule.run',alvo:'importação automática de '+nomeG(g),mudou:'- próxima: '+g.prox+'\n+ próxima: '+pr,ref:g.id}));if(!r.ok)this.flash(r.erro);};
+const editar=(g)=>()=>this.setState({...this.LIMPO,modal:'edita',alvo:g.id,conj:g.conj,cada:g.cada});
+const mudaC=ag&&s.conj!==ag.conj,mudaI=ag&&s.cada!==ag.cada,cN=(c)=>c||'nenhum conjunto';
+const ed=ag&&s.modal==='edita'?{pasta:nomeG(ag),con:con((pst(ag.pasta)||{}).con).nome,nota:'Vale para os arquivos novos. O que já entrou não muda e não entra de novo.'+(mudaI?' Próxima busca: '+this.proxDe(s.cada)+'.':''),c:'btn '+(mudaC||mudaI?'ink':'off'),l:mudaC||mudaI?'Salvar':'Nada mudou ainda',
+salva:()=>{if(!mudaC&&!mudaI)return;fim(this.grava('Editar a importação automática',E=>{const x=E.agendas.find(y=>y.id===ag.id);x.conj=s.conj;if(mudaI){x.cada=s.cada;x.prox=this.proxDe(s.cada);}},()=>({acao:'schedule.update',alvo:'importação automática de '+nomeG(ag),mudou:[mudaC&&'- conjunto: '+cN(ag.conj)+'\n+ conjunto: '+cN(s.conj),mudaI&&'- a cada '+ag.cada+'\n+ a cada '+s.cada].filter(Boolean).join('\n'),ref:ag.pasta})),'Importação automática alterada');}}:{};
+let hi={};if(ag&&s.modal==='hist'){const L=this.buscasDe(sg,ag),ruins=L.filter(b=>b.erro).length,com=L.filter(b=>b.tra.length).length,F={todas:()=>true,com:b=>b.tra.length>0,falha:b=>!!b.erro},V=L.filter(F[s.hf]),q=porque(ag),Nn=(n,a,b)=>n+(n===1?a:b);
+hi={t:L.length?L.length===1?'1 busca':'Últimas '+L.length+' buscas':'Nenhuma busca ainda',pasta:nomeG(ag),tem:L.length>0,fita:this.fita(L),resumo:Nn(L.length,' busca: ',' buscas: ')+com+' com arquivo, '+Nn(ruins,' falhou',' falharam'),
+filtros:[['todas','Todas '+L.length],['com','Com arquivo '+com],['falha','Com falha '+ruins]].map(x=>this.seg('hf',x[0],x[1])),
+roda:!!ag.buscando,rodaT:q,vazio:!V.length&&!ag.buscando,vazioT:L.length?'Nenhuma busca assim entre as últimas '+L.length+'.':'A primeira busca é às '+ag.prox+'. Para não esperar, busque agora.',
+linhas:V.map(b=>{const d=b.q.slice(0,10),n=b.tra.length;return {quando:(d===sg.diaEm(0)?'Hoje':d===sg.diaEm(-1)?'Ontem':d.slice(8,10)+'/'+d.slice(5,7))+', '+b.q.slice(11,16),quem:b.por?'Pedida por '+sg.nome(b.por):'Agendada',ruim:!!b.erro,erro:b.erro||'',c:'chip '+(b.erro?'bad':n?'ok':'dim'),res:b.erro?'Falhou':!b.ach?'Nada novo':Nn(b.ach,' achado, ',' achados, ')+Nn(n,' trazido',' trazidos')+(b.fora.length?', '+b.fora.length+' de fora':''),
+arqs:b.tra.filter(x=>x[1]&&sg.arquivo(x[1])).map(x=>({n:x[0],href:sg.destinoDe(x[1])})),nomes:b.tra.filter(x=>!(x[1]&&sg.arquivo(x[1]))).map(x=>({n:x[0]})),fora:b.fora.map(x=>({n:x[0],m:x[1]}))};}),
+busca:buscar(ag),trava:!!q,buscaC:'btn '+(q?'off':'ink'),edita:editar(ag),pe:ag.buscando?'':q||'Próxima: '+ag.prox+'.'};}
+return {
+adm,naoAdm:!adm,quemAdm:sg.pessoas().filter(x=>x.papel==='admin'||x.papel==='owner').map(x=>x.nome).join(', '),
+headline:s.mode==='carregando'?'Procurando as conexões...':bl?bl.title:drive&&drive.sit==='expirada'?'O Drive parou de entregar.':ativas===0?'Nenhuma conexão ativa.':agRuim?(agRuim===1?'1 pasta parou de entrar sozinha.':agRuim+' pastas pararam de entrar sozinhas.'):agAt?agAt+(agAt===1?' pasta entra sozinha.':' pastas entram sozinhas.'):'Os arquivos entram quando você importa.',
+sub:!vivo?'':ativas+(ativas===1?' conexão ativa':' conexões ativas')+'. Tudo passa pelo antivírus e pelas regras de entrada.',
+isLive:vivo,isLoading:s.mode==='carregando',isBlank:!!bl,blank:bl||{},
+abrirImport:()=>this.setState({modal:'import',...this.LIMPO}),
+temImp:vis.length>0,impT:vis.length===1?'1 arquivo importado nesta visita':vis.length+' arquivos importados nesta visita',listaHref:sg.url('Ingestao'),
+imps:vis.slice(0,6).map(a=>{const t=sg.sit(a);return {nome:a.nome,de:a.origem,para:a.conj||'nenhum conjunto',sit:t[0],c:'chip '+({ok:'ok',hold:'warn',bad:'bad',info:'info'}[t[1]]||'dim'),href:sg.destinoDe(a.id),cta:a.sit==='retido'||a.sit==='infectado'?'Ver o motivo':'Abrir o arquivo'};}),
+agendas:D.agendas.map(g=>{const q=pst(g.pasta)||{nome:'pasta removida',n:0},lig=con(q.con).sit==='ativa',on=g.sit==='ativa'&&lig,ruim=on&&!!g.falha&&!g.buscando,n=g.tudo?0:resta(q),L=this.buscasDe(sg,g),lr=L.filter(b=>b.erro).length,pq=porque(g);return {
+hist:this.open('hist',{alvo:g.id,hf:'todas'}),fita:this.fita(L),histT:!L.length?'Nenhuma busca ainda':(L.length===1?'1 busca':'Últimas '+L.length+' buscas')+(lr?', '+lr+(lr===1?' falhou':' falharam'):''),histAria:'Ver as buscas de '+q.nome,temPq:!!pq,pq,trava:!!pq,busca:buscar(g),buscaC:'btn sm'+(pq?' off':''),buscaAria:'Buscar agora em '+q.nome,edita:editar(g),editaAria:'Editar a importação de '+q.nome,
+caiu:ruim,falhaHora:ruim?g.falha.hora:'',falhaErro:ruim?g.falha.erro.replace(/^Acesso negado no S3$/,'o S3 recusou a leitura'):'',falhaDica:ruim?g.falha.tent+' tentativas. Nada se perdeu: os arquivos continuam na pasta, e a próxima busca é às '+g.prox+'. '+(adm?'Confira o papel de leitura na conexão e teste.':'Quem corrige a conexão é um Administrador ou Proprietário.'):'',corrigir:()=>{const c=con(q.con);this.setState({modal:'form',alvo:c.id,cBucket:c.onde.split(',')[0].replace('s3://','').replace(/\/$/,''),cReg:c.reg,cArn:c.arn||'arn:aws:iam::000000000000:role/streamgate-leitura',err:''});},pasta:q.nome,con:'Conexão '+(con(q.con).nome||''),conj:g.conj||'Sem conjunto',cada:'a cada '+g.cada,tubo:'tube'+(ruim?' err':on?'':' par'),gate:'gate'+(ruim?' err':on?'':' par'),anda:on&&!ruim,sit:ruim?'Falhando':on&&g.buscando?'Buscando':on?'Ativa':lig?'Pausada':'Parada: conexão desligada',c:'chip '+(ruim?'bad':on&&g.buscando?'info':on?'ok':'warn'),ultima:g.ultima?'Última busca: '+g.ultima+'.':'Ainda não buscou.',prox:on?'Próxima: '+g.prox+'.':'',temFora:n>0&&lig,fora:qtd(q)+(n===1?' arquivo ficou de fora':' arquivos ficaram de fora'),verFora:()=>this.setState({...this.LIMPO,modal:'import',pasta:g.pasta}),
+trocaT:g.sit==='ativa'?'Pausar':'Retomar',trocaAria:(g.sit==='ativa'?'Pausar ':'Retomar ')+q.nome,tiraAria:'Encerrar '+q.nome,tira:this.open('encerra',{alvo:g.id}),
+troca:()=>{const vai=g.sit==='ativa'?'pausada':'ativa';if(vai==='ativa'&&!lig)return this.flash('Ligue a conexão '+con(q.con).nome+' antes de retomar.');fim(this.grava('Pausar ou retomar',E=>{E.agendas.find(x=>x.id===g.id).sit=vai;},()=>({acao:'schedule.update',alvo:'importação automática de '+q.nome,mudou:'- situação: '+g.sit+'\n+ situação: '+vai,ref:g.pasta})),vai==='ativa'?'Importação automática retomada':'Importação automática pausada');}};}),semAgenda:!D.agendas.length,
+cons:cons.map(c=>{const on=c.sit==='ativa',dr=c.tipo==='drive';return {nome:c.nome,tipo:dr?'Google Drive':'Amazon S3, '+c.reg,onde:c.onde,st:on?'Ativa':c.sit==='expirada'?'Autorização expirada':'Desligada',c:'chip '+(on?'ok':c.sit==='expirada'?'bad':'dim'),
+obs:c.sit==='expirada'?'O Google encerrou o acesso às 08:00 de hoje. Nada é importado até alguém reconectar.':'Só leitura. Criada por '+sg.nome(c.por)+'.'+(c.teste?' Testada às '+c.teste+': listou a pasta e leu um arquivo.':''),
+acts:[on&&btn('Importar',()=>this.setState({...this.LIMPO,modal:'import',pasta:(vivas.find(q=>q.con===c.id)||{}).id||''}),c.nome,' ink'),on&&adm&&btn('Testar',()=>fim(this.grava('Testar',E=>{E.conexoes.find(x=>x.id===c.id).teste=sg.AGORA.slice(11,16);this.curou(sg,E,c.id);}),'A conexão respondeu: listou a pasta e leu um arquivo'),c.nome),
+adm&&!dr&&btn('Editar',()=>this.setState({modal:'form',alvo:c.id,cBucket:c.onde.split(',')[0].replace('s3://','').replace(/\/$/,''),cReg:c.reg,cArn:c.arn||'arn:aws:iam::000000000000:role/streamgate-leitura',err:''}),c.nome),
+adm&&(on?btn(dr?'Revogar acesso':'Desativar',this.open('desliga',{alvo:c.id}),c.nome):dr?btn('Reconectar',this.open('consent'),c.nome,' ink'):btn('Ativar',()=>fim(this.grava('Ativar uma conexão',E=>{E.conexoes.find(x=>x.id===c.id).sit='ativa';},()=>({acao:'connection.enable',alvo:'conexão '+c.nome,mudou:'- conexão: desligada\n+ conexão: ativa',ref:c.id})),'Conexão ativada. As importações automáticas seguem pausadas.'),c.nome,' ink'))].filter(Boolean)};}),
+// importar à mão: um só diálogo, aberto daqui, de Arquivos e de Adicionar arquivos
+hasImport:s.modal==='import',pastas:vivas.map(q=>this.seg('pasta',q.id,q.nome,q.s3)),driveFora:!!(drive&&drive.sit!=='ativa'),driveForaT:drive&&drive.sit==='expirada'?'A autorização do Drive expirou.':'O Google Drive está desconectado.',conectar:this.open('consent'),
+temPasta:!!p,objNota:p?(p.n?qtd(p)+(resta(p)===1?' arquivo está':' arquivos estão')+' nesta pasta e não entraram. A demonstração lista '+this.objsDe(p).length+'.':'Esta pasta está vazia.'):'',
+objs:p?this.objsDe(p).map(o=>{const f=ja(p,o[0]),on=s.sel.includes(o[0]);return {nome:o[0],info:f?'já importado':this.tam(o[1]),ja:f,on,mark:on?'✓':'',pick:()=>{if(!f)this.setState({sel:on?s.sel.filter(x=>x!==o[0]):[...s.sel,o[0]],err:''});}};}):[],
+conjs:[...sg.conjuntos().map(c=>this.seg('conj',c.nome,'',true)),this.seg('conj','','Sem conjunto')],
+err:s.err,temErr:!!s.err,impCls:'btn '+(falta.length?'falta':'ink'),impL:falta.length?fT:'Importar '+s.sel.length+(s.sel.length===1?' arquivo':' arquivos')+(s.conj?' para '+s.conj:', sem conjunto'),
+importar:()=>{if(falta.length)return this.setState({err:fT+(s.conj===null?'. “Sem conjunto” também é uma escolha.':'.')});const r=this.traz(sg,p,s.sel,s.conj);if(!r.n)return this.setState({err:r.erro});this.setState({modal:null,...this.LIMPO},()=>setTimeout(()=>{const h=document.querySelector('#impt');if(h)h.focus();},80));},
+novaAgenda:()=>this.setState({modal:'agenda',...this.LIMPO}),hasAgenda:s.modal==='agenda',hasEdita:s.modal==='edita'&&!!ag&&adm,ed,hasHist:s.modal==='hist'&&!!ag&&adm,hi,
+agCons:cons.filter(c=>c.sit==='ativa').map(c=>({label:c.nome,on:s.con===c.id,c:'seg'+(c.tipo==='s3'?' mc':'')+(s.con===c.id?' on':''),pick:()=>{clearTimeout(this._o);this.setState({con:c.id,cam:'',visto:null,olhando:false,pErro:'',pTesta:false,err:''});}})),agSem:!ativas,
+noS3:!!agC&&agC.tipo==='s3',noDrive:!!agC&&agC.tipo==='drive',cam:s.cam,setCam:(e)=>{clearTimeout(this._o);this.setState({cam:e.target.value,visto:null,olhando:false,pErro:'',pTesta:false,err:''});},olha:(e)=>{e.preventDefault();olha(s.con,this.state.cam);},
+s3Nota:agC?'Entra tudo o que está abaixo dela. Esta conexão lê '+agC.onde.split(', ').map(x=>x.replace(/\/$/,'')+'/').join(' e ')+'.'+(agC.nova?'':' Nesta demonstração, s3://obras-filial/laudos/ tem arquivos.'):'',
+migalhas:s.cam?[{t:'Drive da Rede Aurora',go:()=>{clearTimeout(this._o);this.setState({cam:'',visto:null,olhando:false,pErro:'',err:''});}}].concat(s.cam.split('/').slice(0,-1).map((t,i,l)=>({t,go:()=>olha(s.con,l.slice(0,i+1).join('/'))}))):[],aqui:s.cam?s.cam.split('/').pop():'Drive da Rede Aurora',
+subs:(this.DRV[s.cam]||[]).map(t=>({t,go:()=>olha(s.con,(s.cam?s.cam+'/':'')+t)})),temSub:(this.DRV[s.cam]||[]).length>0,
+olhando:s.olhando,pastaRuim:!!s.pErro,pastaErro:s.pErro,podeTestar:s.pTesta,testaEOlha:()=>{const r=this.grava('Testar',E=>{E.conexoes.find(x=>x.id===s.con).teste=sg.AGORA.slice(11,16);this.curou(sg,E,s.con);});if(!r.ok)return this.setState({err:r.erro});olha(s.con,s.cam);},
+previaT:!p?'':p.mais?'Mais de 10.000 arquivos':!p.n?'Nenhum arquivo aqui':p.n===1?'1 arquivo':p.n+' arquivos',previa:this.objsDe(p).slice(0,5).map(o=>({nome:o[0],tam:this.tam(o[1])})),previaD:!p?'':p.mais?'Paramos de contar em 10.000. Estes são os cinco primeiros; nada foi baixado.':!p.n?(p.s3?'Confira o endereço: maiúsculas contam. Se está certo, entra o que chegar depois.':'Entra o que chegar depois.'):p.n>5?'Estes são os cinco primeiros. Nada foi baixado.':'Nada foi baixado.',cadas:['15 min','1 h','24 h'].map(v=>this.seg('cada',v)),
+tudo:s.tudo,viraTudo:()=>this.setState({tudo:!s.tudo}),tudoT:sg.TEXTOS.agendaTudo,foraT:p?!resta(p)?'A pasta está vazia: entra o que chegar depois.':s.tudo?(p.mais?'Todos entram, aos poucos':resta(p)===1?'Ele entra agora':'Os '+resta(p)+' entram agora')+'. A demonstração traz '+this.objsDe(p).length+'.':p.mais?'Mais de 10.000 arquivos já estão na pasta e ficam de fora. Você ainda pode importar à mão.':sg.TEXTOS.agendaFora(resta(p)):'',
+agCls:'btn '+(falta.length?'falta':'ink'),agL:falta.length?fT:'Começar a importar sozinho',
+criaAgenda:()=>{if(falta.length)return this.setState({err:fT+(s.conj===null?'. “Sem conjunto” também é uma escolha.':'.')});const pr=this.proxDe(s.cada),n=resta(p);
+const r=this.grava('Criar importação automática',E=>{if(E.agendas.some(g=>g.pasta===p.id))sg.nao('Esta pasta já se importa sozinha.');if(p.nova&&!E.pastas.some(x=>x.id===p.id))E.pastas.push({id:p.id,fonte:p.s3?'Amazon S3':'Google Drive',conexao:p.con,caminho:p.cam,existentes:p.n,mais:p.mais,objs:p.objs});E.agendas.push({id:'ag_'+p.id,pasta:p.id,conj:s.conj,cada:s.cada,sit:'ativa',por:sg.eu.id,ultima:'',prox:pr,tudo:s.tudo});},()=>({acao:'schedule.create',alvo:'importação automática de '+p.nome,mudou:'+ para '+(s.conj||'nenhum conjunto')+', a cada '+s.cada+(n?'\n'+(s.tudo?'+ traz os que já estavam lá: '+qtd(p).toLowerCase():'  ficam de fora: '+qtd(p).toLowerCase()):''),ref:p.id}));
+if(!r.ok)return this.setState({err:r.erro});if(s.tudo)this.traz(sg,p,this.objsDe(p).map(o=>o[0]).filter(x=>!ja(p,x)),s.conj);this.flash('Importação automática criada. Próxima busca: '+pr,this.LIMPO);},
+novaCon:()=>this.setState({modal:'form',toast:'',alvo:'',cNome:'',cBucket:'',cReg:'sa-east-1',cArn:'',err:''}),hasForm:s.modal==='form',nova,formTitle:nova?'Criar conexão S3':'Editar '+s.alvo,cNome:s.cNome,setCNome:this.field('cNome'),cBucket:s.cBucket,setCBucket:this.field('cBucket'),cArn:s.cArn,setCArn:this.field('cArn'),regs:['sa-east-1','us-east-1'].map(v=>({v,on:v===s.cReg})),setReg:(e)=>this.setState({cReg:e.target.value}),salvarT:nova?'Testar e criar':'Testar e salvar',
+copyPolicy:()=>{const t='{"Effect":"Allow","Action":"sts:AssumeRole","Condition":{"StringEquals":{"sts:ExternalId":"sg-ext-aurora-7Qm2"}}}';try{navigator.clipboard.writeText(t).then(()=>this.setState({toast:'Política copiada'}),()=>this.setState({toast:'Não deu para copiar.'}));}catch(e){this.setState({toast:'Não deu para copiar.'});}clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:''}),3600);},
+salvar:()=>{const n=s.cNome.trim(),b=s.cBucket.trim();const e=nova&&!/^[a-z0-9-]{3,40}$/.test(n)?'Nome: minúsculas, números e hífen, de 3 a 40.':!/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/.test(b)?'Bucket: de 3 a 63, com minúsculas, números, ponto e hífen.':!/^arn:aws:iam::\d{12}:role\/[\w+=,.@\/-]+$/.test(s.cArn.trim())?'ARN: use o formato arn:aws:iam::000000000000:role/nome.':'';if(e)return this.setState({err:e});
+fim(this.grava(nova?'Criar conexão':'Editar conexão',E=>{const h=sg.AGORA.slice(11,16);if(nova){if(E.conexoes.some(c=>c.id===n))sg.nao('Já existe uma conexão com este nome.');E.conexoes.splice(E.conexoes.length-1,0,{id:n,tipo:'s3',nome:n,onde:'s3://'+b+'/',reg:s.cReg,arn:s.cArn.trim(),por:sg.eu.id,sit:'ativa',teste:h,nova:true});return {de:''};}
+const c=E.conexoes.find(x=>x.id===s.alvo),de=c.onde+', '+c.reg;if(c.nova)c.onde='s3://'+b+'/';else{const l=c.onde.split(', ');l[0]='s3://'+b;c.onde=l.join(', ');}c.reg=s.cReg;c.arn=s.cArn.trim();c.teste=h;this.curou(sg,E,c.id);return {de,para:c.onde+', '+c.reg};},r=>({acao:nova?'connection.create':'connection.update',alvo:'conexão '+(n&&nova?n:s.alvo),mudou:nova?'+ conexão com s3://'+b+', '+s.cReg:'- '+r.de+'\n+ '+r.para,ref:nova?n:s.alvo})),nova?'Conexão '+n+' criada e testada':'Conexão salva e testada');},
+consent:s.modal==='consent',autorizar:()=>fim(this.grava('Conectar o Drive',E=>{const c=E.conexoes.find(x=>x.tipo==='drive');c.sit='ativa';c.por=sg.eu.id;c.teste=sg.AGORA.slice(11,16);},()=>({acao:'connection.enable',alvo:'conexão Drive da Rede Aurora',mudou:'+ autorização de leitura',ref:'drive'})),'Drive conectado',{mode:'ok'}),
+hasApi:s.modal==='api',openApi:this.open('api'),apiTabs:Object.keys(this.API).map(k=>this.seg('lang',k)),apiCode:this.API[s.lang],copyApi:()=>this.copy(this.API[s.lang],'Trecho copiado'),
+hasConfirm:!!cf,cf:cf||{},fecha:this.set({modal:null,err:''}),hasModes:s.modes,toggleModes:()=>this.setState({modes:!s.modes}),modeBtns:this.MODOS.map(x=>({label:x[1],on:s.mode===x[0],pick:()=>this.setState({mode:x[0],modes:false,modal:null})})),hasToast:!!s.toast,toast:s.toast
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estado e ficha da demonstração</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#041316}
+.bs{display:flex;min-height:100vh;background:radial-gradient(900px 620px at 18% 42%,#0F3A41 0%,rgba(15,58,65,0) 70%),#071A1E;color:#E6F2EE;font:16px/1.55 'IBM Plex Sans',system-ui,sans-serif}
+.bs-col{flex:1;min-width:0;display:flex;flex-direction:column}
+.bs-main{flex:1;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:32px clamp(16px,6vw,96px) 120px;box-sizing:border-box;max-width:920px}
+.bs-main h1{margin:0;font:800 clamp(32px,4.4vw,56px)/1.04 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere}
+.bs-main p{margin:0;max-width:60ch;color:#CFE3DE}
+.bs-main code{font:14px 'IBM Plex Mono',monospace;color:#A9C9C4;overflow-wrap:anywhere}
+.bs-main .bs-ir{align-self:flex-start;display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:99px;background:#C8F560;color:#041316;font-weight:600;text-decoration:none}
+.bs-main .bs-ir:hover{background:#D8FF7A}
+.bs-main .bs-ir:focus-visible{outline:2px solid #C8F560;outline-offset:3px}
+@media (max-width:640px){.bs{flex-direction:column}}
+</style>
+</helmet>
+<sc-if value="{{mostra}}" hint-placeholder-val="{{false}}">
+<div class="bs">
+  <sc-if value="{{dentro}}" hint-placeholder-val="{{false}}"><div class="railw" style="flex:none"><dc-import name="Rail" hint-size="92px,100%"></dc-import></div></sc-if>
+  <div class="bs-col">
+    <sc-if value="{{dentro}}" hint-placeholder-val="{{false}}"><dc-import name="Topo" hint-size="100%,74px"></dc-import></sc-if>
+    <main class="bs-main">
+      <sc-if value="{{abas}}" hint-placeholder-val="{{false}}"><dc-import name="Abas" hint-size="100%,44px"></dc-import></sc-if>
+      <svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h40M76 32h40" stroke="#5E8A85" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/><rect x="55" y="4" width="10" height="56" rx="5" fill="#FFC266"/><path d="M48 6h24M48 58h24" stroke="#E6F2EE" stroke-width="6" stroke-linecap="round"/></svg>
+      <h1>{{titulo}}</h1>
+      <p>{{texto}}</p>
+      <sc-if value="{{temDetalhe}}" hint-placeholder-val="{{false}}"><code>{{detalhe}}</code></sc-if>
+      <a class="bs-ir" href="{{href}}" onClick="{{ao}}">{{rotulo}}</a>
+    </main>
+  </div>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tela":{"editor":"text","default":""},"$preview":{"width":360,"height":60}}'>
+// ---------------------------------------------------------------------------
+// Base da demonstração: ficha, estado da visita, sessão, permissões e trilha.
+// Instala window.sg uma vez por página. Como usar: ../README.md
+// ---------------------------------------------------------------------------
+if(typeof window!=='undefined'&&!window.sg)(function(){
+const FICHA=4,CHAVE='sg.visita',VALE=12*3600e3,AGORA='2026-12-24T14:06',HOJE='2026-12-24T',MFA='123456';
+const NIVEL={operator:1,reviewer:2,admin:3,owner:4},PAPEL={operator:'Operador',reviewer:'Revisor',admin:'Administrador',owner:'Proprietário'};
+const FORA='Fora desta demonstração';
+const semAcento=(t)=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+
+// ---- telas: nome, área, papel mínimo e ajuda. O menu, as abas, a busca e a recusa leem daqui.
+const TELAS={
+Palco:{r:'Início',area:'inicio',min:1,serve:'Mostra o que está entrando agora e o que ficou parado.',papel:{1:'Você acompanha. Quem libera ou recusa é um Revisor ou acima.',2:'Você decide os arquivos retidos.',3:'Você decide os retidos e cuida de regras, contratos e acessos.'},termos:'Retido: arquivo parado à espera de uma pessoa.'},
+Retidos:{r:'Retidos',area:'retidos',min:1,serve:'Reúne os arquivos que não seguiram e o motivo de cada um.',papel:{1:'Você vê a fila. Quem libera ou recusa é um Revisor ou acima.',2:'Você libera ou recusa, sempre com motivo.',3:'Você libera, recusa e apaga conteúdo, sempre com motivo.'},termos:'Registro em quarentena: linha separada por não cumprir o contrato; o resto do arquivo segue.'},
+Revisao:{r:'Revisão',area:'retidos',min:1,obj:'arquivo',serve:'Mostra por que um arquivo parou e o que muda se ele seguir.',papel:{1:'Você lê o motivo. Quem libera ou recusa é um Revisor ou acima.',2:'Você libera ou recusa. A decisão não tem volta.',3:'Você libera, recusa ou apaga o conteúdo. A decisão não tem volta.'},termos:'Trilha: o registro de quem fez o quê, quando e por quê.'},
+Ingestao:{r:'Lista',area:'arquivos',aba:'lista',min:1,serve:'Lista tudo que chegou, por qualquer canal, com a situação de cada arquivo.',papel:{1:'Você envia, importa e acompanha.',2:'Você acompanha e abre os retidos para decidir.',3:'Você acompanha, decide e apaga conteúdo.'},termos:'Situação: em que etapa da conferência o arquivo está.'},
+Arquivo:{r:'Arquivo',area:'arquivos',min:1,obj:'arquivo',serve:'Conta a história de um arquivo, da chegada ao destino.',papel:{1:'Você vê o que aconteceu e usa o dado pseudonimizado.',2:'Você vê o que aconteceu e decide se ele estiver retido.',3:'Você vê, decide e apaga o conteúdo.'},termos:'Resumo (SHA-256): número que prova que o arquivo não mudou.'},
+Envio:{r:'Enviar',area:'arquivos',aba:'enviar',min:1,serve:'Envia arquivos do seu computador para um conjunto.',papel:{1:'Você escolhe o conjunto e acompanha a conferência.'},termos:'Limites: 200 MB por arquivo; acima de 50 MB não há conferência de conteúdo.'},
+Links:{r:'Links de envio',area:'arquivos',aba:'links',min:1,serve:'Pede arquivos a quem está fora, sem criar conta para a pessoa.',papel:{1:'Você cria links e revoga os seus.',2:'Você cria links e revoga qualquer um.'},termos:'Link de envio: endereço que só recebe. Quem o tem não vê nada daqui.'},
+Datasets:{r:'Conjuntos',area:'conjuntos',min:1,serve:'Lista os conjuntos de dados e se a última entrega chegou como esperado.',papel:{1:'Você escolhe o conjunto e a versão que vai usar.'},termos:'Conjunto de dados: as entregas do mesmo dado, em versões numeradas.'},
+Dataset:{r:'Dados',area:'conjuntos',aba:'dados',min:1,obj:'conjunto',serve:'Mostra uma versão do conjunto: linhas, colunas, qualidade e destinos.',papel:{1:'Você confere e usa o dado pseudonimizado.'},termos:'Versão: número dado a cada entrega disponível. Nunca é reutilizado.'},
+Comparar:{r:'Comparar',area:'conjuntos',aba:'comparar',min:1,obj:'conjunto',serve:'Mostra o que mudou entre duas versões do conjunto.',papel:{1:'Você vê o efeito da mudança antes de usar.'},termos:'Incompatível: mudança que pode quebrar o código de quem lê.'},
+Contrato:{r:'Contrato e regras',area:'conjuntos',aba:'contrato',min:1,obj:'conjunto',serve:'Diz o que cada entrega do conjunto precisa cumprir.',papel:{1:'Você lê. Quem muda é um Administrador ou Proprietário.',3:'Você testa, ativa ou recusa propostas.'},termos:'Contrato de dados: colunas, tipos e regras. Proposta: contrato que ainda não vale.'},
+Analytics:{r:'Análises',area:'analises',min:1,serve:'Resume volume, tempo e motivos de parada por período.',papel:{1:'Você acompanha tendências e abre o que as explica.'},termos:'Veredito: o resultado da conferência de um arquivo.'},
+Operacoes:{r:'Processamentos',area:'operacao',aba:'proc',min:1,serve:'Mostra cada etapa de cada arquivo e onde uma falhou.',papel:{1:'Você reprocessa o que falhou.'},termos:'Reprocessar: tentar de novo com o mesmo arquivo. Não duplica registros.'},
+Falhas:{r:'Fila de falhas',area:'operacao',aba:'falhas',min:3,serve:'Guarda o que falhou em todas as tentativas automáticas.',papel:{3:'Você corrige a causa e manda reprocessar.'},termos:'Fila de falhas: tentativas esgotadas. Nada volta a rodar sozinho.'},
+Conectores:{r:'Conectores',area:'integrar',aba:'conectores',min:1,serve:'Liga o Drive e o S3 para trazer arquivos.',papel:{1:'Você importa pelas conexões prontas. Quem cria uma é um Administrador ou Proprietário.',3:'Você cria conexões e importa.'},termos:'Conexão: acesso guardado a uma pasta do Drive ou do S3.'},
+Webhooks:{r:'Webhooks',area:'integrar',aba:'webhooks',min:3,serve:'Avisa outros sistemas quando algo acontece com um arquivo.',papel:{3:'Você cria destinos e reenvia o que falhou.'},termos:'Webhook: chamada automática para o endereço de outro sistema.'},
+Desenvolvedor:{r:'Desenvolvedor',area:'integrar',aba:'dev',min:1,serve:'Reúne CLI, SDK e API para enviar e ler por código.',papel:{1:'Você copia exemplos prontos. O acesso usa uma conta de serviço.'},termos:'Conta de serviço: acesso de um programa, só com as permissões marcadas.'},
+Acesso:{r:'Membros',area:'gestao',aba:'membros',min:3,livre:'seguranca',serve:'Diz quem entra na organização e o que cada pessoa pode fazer.',papel:{1:'Aqui você cuida só da sua própria segurança.',3:'Você convida, muda papéis e remove pessoas.'},termos:'Dados reais: permissão à parte do papel. Marina Costa e Carla Nunes concedem.'},
+Chaves:{r:'Contas de serviço',area:'gestao',aba:'chaves',min:3,serve:'Dá acesso a programas, sem usar a senha de uma pessoa.',papel:{3:'Você cria, troca a chave e revoga.'},termos:'Permissão: cada coisa que a conta pode fazer. Nenhuma vem marcada.'},
+Auditoria:{r:'Auditoria',area:'gestao',aba:'auditoria',min:2,serve:'Guarda quem fez o quê, quando e por quê.',papel:{2:'Você consulta, filtra e exporta. Ninguém altera.'},termos:'Trilha íntegra: nenhum registro foi mudado desde a última verificação.'},
+Regras:{r:'Regras de entrada',area:'gestao',aba:'regras',min:1,serve:'Define que tipos de arquivo passam, esperam revisão ou são recusados.',papel:{1:'Você lê. Quem muda é um Administrador ou Proprietário.',3:'Você muda. Vale só para arquivos novos.'},termos:'Retém: o arquivo entra, mas espera uma pessoa.'},
+Consumo:{r:'Consumo e limites',area:'gestao',aba:'consumo',min:3,serve:'Mostra quanto a organização usou e os tetos do mês.',papel:{3:'Você acompanha o uso e ajusta limites.'},termos:'Teto: ao ser atingido, a entrada de arquivos para.'},
+Avisos:{r:'Avisos',area:'inicio',min:1,serve:'Junta o que aconteceu e os pedidos entre pessoas.',papel:{1:'Você lê, arquiva e acompanha os seus pedidos.',2:'Você lê, responde a pedidos e resolve alertas.'},termos:'Ler não resolve: o alerta fecha quando alguém marca como resolvido.'},
+Estados:{r:'Estados',area:'inicio',min:1,solto:true,serve:'Reúne os estados vazios, de erro e de espera usados nas telas.',papel:{1:'Página de referência do protótipo.'},termos:''},
+Entrar:{r:'Entrar',publica:true},Cadastro:{r:'Cadastro',publica:true},EnvioPublico:{r:'Enviar arquivo',publica:true}};
+const AREAS=[['inicio','Início',['Palco']],['retidos','Retidos',['Retidos']],['arquivos','Arquivos',['Ingestao','Envio','Links']],['conjuntos','Conjuntos',['Datasets']],['analises','Análises',['Analytics']],['operacao','Operação',['Operacoes','Falhas']],['integrar','Integrar',['Conectores','Webhooks','Desenvolvedor']],['gestao','Gestão',['Acesso','Chaves','Auditoria','Regras','Consumo']]];
+const GLOSSARIO=[['Retido','Arquivo parado à espera de uma pessoa. O motivo está sempre escrito.'],['Infectado','O antivírus achou uma ameaça. Ninguém pode liberar nem baixar.'],['Conjunto de dados','As entregas do mesmo dado, em versões numeradas.'],['Contrato de dados','Colunas, tipos e regras que cada entrega precisa cumprir.'],['Registro em quarentena','Linha separada por não cumprir o contrato. O resto do arquivo segue.'],['Pseudonimizado','Dado pessoal trocado por um código estável. Não é anonimizado.'],['Dados reais','Permissão à parte do papel. Marina Costa e Carla Nunes concedem.'],['Reprocessar','Tentar de novo com o mesmo arquivo. Não duplica registros.'],['Trilha','O registro de quem fez o quê, quando e por quê.']];
+// Textos que duas ou mais telas repetem
+const TEXTOS={umaPessoa:'Reexecutar exige uma segunda pessoa, Proprietário ou Administrador.',saidaArquivo:'Para resolver agora, reprocesse o arquivo.',saidaEntrega:'Para resolver agora, reenvie a entrega.',linkPublico:'Público: quem abrir o link lê o nome do pedido, quem está pedindo e o contato.',linkErrado:'Mandou o arquivo errado? Envie o certo e avise quem pediu. O primeiro não é apagado por aqui.',linkInvalido:'Este link não vale mais. Peça um novo a quem mandou este.',recusaRemetente:'O remetente vê só “não aceito”. O motivo fica na organização.',agendaFora:(n)=>n+(n===1?' arquivo já está na pasta e fica':' arquivos já estão na pasta e ficam')+' de fora. Você ainda pode importar à mão.',agendaTudo:'Importar também os que já estão lá',dadosReais:'Quem concede dados reais: Marina Costa ou Carla Nunes, com segundo fator.'};
+const PRODUTO='O streamgate confere cada arquivo que chega, retém o que não deve passar e entrega dados prontos para usar.';
+
+// ---- ficha original (tudo fictício)
+function ficha(){
+const A=(id,nome,sit,conj,canal,origem,hora,tam,hash,x)=>Object.assign({id,nome,sit,conj,canal,origem,hora:hora.includes('T')?hora:HOJE+hora,tam,hash},x||{});
+const J=(id,arq,nome,etapa,sit,canal,tent)=>({id,arq,nome,etapa,sit,canal,tent:tent.map(t=>({hora:t[0].includes('T')?t[0]:HOJE+t[0],ok:!t[1],erro:t[1]||''}))});
+const V=(n,quando,linhas,colunas,quarentena,arq)=>({n,quando,linhas,colunas,quarentena,arq:arq||null});
+const Ev=(t,quem,acao,alvo,motivo,mudou,ref)=>({t:t.includes('T')?t:HOJE+t,quem,acao,alvo,motivo:motivo||'',mudou:mudou||'',ref:ref||null});
+const eventos=[
+Ev('2026-12-22T23:59:59','sistema','member.real_data.expire','Davi Melo','Prazo de 30 dias, concedido por Marina Costa.','- dados reais: até 22/12\n+ dados reais: não','davi'),
+Ev('2026-12-23T11:02:18','carla','file.release','fotos_vistoria.zip','Tipo conferido com a equipe de obras.','- situação: retido\n+ situação: disponível','fil_1d72c4'),
+Ev('2026-12-23T17:20:41','ana','file.reject','relatorio_parceiro.xlsm','Origem não reconhecida pelo parceiro.','- situação: retido\n+ situação: recusado','fil_1e05b9'),
+Ev('07:32:09','ana','file.reject','fornecedores_ativos.csv','Planilha antiga; o fornecedor vai mandar a atual.','- situação: retido\n+ situação: recusado','fil_249ab6'),
+Ev('07:55:48','sistema','file.hold','eventos_app_dez.ndjson','Regra: grande demais para conferir o contrato.','+ situação: retido','fil_24b1e7'),
+Ev('08:40:33','sistema','file.hold','clientes_crm_1224.csv','Regra: CPF obrigatório, 212 linhas sem CPF.','+ situação: retido','fil_25c07d'),
+Ev('09:05:11','sistema','file.hold','ata_reuniao.docm','Regra: documento com macro.','+ situação: retido','fil_2607aa'),
+Ev('10:18:27','sistema','file.hold','planta_baixa_rev4.dwg','Regra: tipo fora da lista aceita.','+ situação: retido','fil_27e3d0'),
+Ev('10:40:02','ci-contratos','contract.propose','vendas_filiais, contrato v4','Proposto pelo CI.','  ativo: v3\n+ proposta: v4','vendas_filiais'),
+Ev('10:47:19','sistema','job.fail','clientes_export.parquet','Memória insuficiente, 3 tentativas.','+ situação: falhou','fil_28b46f'),
+Ev('11:02:39','sistema','file.publish','vendas_filiais v48','Passou pelo antivírus e pelo contrato.','- situação: conferindo\n+ situação: disponível','fil_2f8a91'),
+Ev('11:03:02','sistema','delivery.s3','s3://data-lake/vendas/filiais/','Variante pseudonimizada.','+ entregue, resumo conferido','fil_2f8a91'),
+Ev('11:30:52','sistema','scan.fail','backup_clientes.zip','ZIP com senha: o antivírus não abre.','+ situação: não foi possível verificar','fil_2fc318'),
+Ev('13:05:40','ana','job.retry.request','clientes_export.parquet','Limite de memória aumentado.','+ pedido: enviado','fil_28b46f'),
+Ev('13:20:13','marina','member.real_data.grant','Carla Nunes','Acesso à auditoria fiscal.','- dados reais: não\n+ dados reais: até 31/12','carla'),
+Ev('13:47:21','sistema','file.infected','fatura_dezembro.xlsm','Antivírus: macro maliciosa.','+ situação: infectado','fil_31f7e5'),
+Ev('13:58:58','bia','artifact.issue','vendas_filiais v48, Parquet','Variante pseudonimizada.','+ endereço emitido, 5 min','fil_2f8a91'),
+Ev('14:00:12','sistema','schedule.fail','importação automática de s3://obras-filial/entrada/','Acesso negado no S3, 3 tentativas.','+ busca: falhou','ag_obras'),
+Ev('14:02:16','sistema','file.infected','curriculo_atualizado.pdf.exe','Antivírus: programa disfarçado de PDF.','+ situação: infectado','fil_32a04c')];
+eventos.forEach((e,i)=>{e.n=4816-(eventos.length-1-i);});
+return {v:FICHA,visto:Date.now(),seq:1,
+sessao:{pessoa:'rafa',aberta:true},
+pessoas:{
+marina:{id:'marina',nome:'Marina Costa',papel:'owner',reais:true,mfa:true,visto:'há 2 h'},
+rafa:{id:'rafa',nome:'Rafa Lima',papel:'admin',reais:false,mfa:true,visto:'agora'},
+carla:{id:'carla',nome:'Carla Nunes',papel:'admin',reais:true,reaisAte:'2026-12-31',reaisDe:'2026-12-24',reaisPor:'marina',mfa:true,visto:'há 20 min'},
+ana:{id:'ana',nome:'Ana Reis',papel:'reviewer',reais:true,reaisAte:'2026-12-27',reaisDe:'2026-11-27',reaisPor:'marina',mfa:true,visto:'há 5 min'},
+bia:{id:'bia',nome:'Bia Torres',papel:'operator',reais:false,mfa:true,visto:'há 1 h'},
+davi:{id:'davi',nome:'Davi Melo',papel:'operator',reais:false,reaisVenceu:'2026-12-22',reaisPor:'marina',mfa:false,visto:'ontem 17:02'}},
+pastas:[{id:'pas_filiais',fonte:'Amazon S3',conexao:'s3-data-lake',caminho:'s3://filiais/',existentes:41},{id:'pas_obras',fonte:'Amazon S3',conexao:'s3-data-lake',caminho:'s3://obras-filial/entrada/',existentes:7},{id:'pas_fiscal',fonte:'Google Drive',conexao:'Drive da Rede Aurora',caminho:'Fiscal',existentes:12}],
+conexoes:[{id:'s3-data-lake',tipo:'s3',nome:'s3-data-lake',onde:'s3://filiais, s3://obras-filial',reg:'sa-east-1',por:'carla',sit:'ativa',teste:''},{id:'drive',tipo:'drive',nome:'Drive da Rede Aurora',onde:'financeiro@empresa.example',por:'carla',sit:'ativa',teste:''}],
+agendas:[{id:'ag_filiais',pasta:'pas_filiais',conj:'vendas_filiais',cada:'24 h',sit:'ativa',por:'rafa',ultima:'11:02, 1 arquivo trazido',prox:'amanhã 11:02'},{id:'ag_obras',pasta:'pas_obras',conj:'',cada:'1 h',sit:'ativa',por:'rafa',ultima:'14:00, a busca falhou',prox:'15:00',falha:{hora:'14:00',erro:'Acesso negado no S3',tent:3}}],
+convites:[{mail:'joao@empresa.example',papel:'operator',sit:'Enviado'},{mail:'parceiro@fornecedor.example',papel:'operator',sit:'Expirado'}],
+arquivos:[
+A('fil_32a04c','curriculo_atualizado.pdf.exe','infectado','','Link de envio','Link Vagas 2027','14:02','1,8 MB','9f2c81b0…e41a',{link:'lnk_vagas',curto:'Ameaça detectada',motivo:'É um programa disfarçado de PDF.'}),
+A('fil_3291d7','estoque_recife.csv','verificando','estoque_diario','Amazon S3','s3://estoque/recife/','13:59','12 MB','07be53d2…4c10',{proxima:'14:11',motivo:'O antivírus não respondeu a tempo. A nova tentativa já está marcada; você não precisa fazer nada.'}),
+A('fil_327c33','notas_lote_82.xlsx','verificando','','Google Drive','Drive, pasta Fiscal','13:58','6 MB','82d9e6a7…0b95',{fila:true,motivo:'Espera a vez no antivírus, atrás de outros arquivos. Esperar não é falha.'}),
+A('fil_326b08','pedidos_avulsos_1224.json','conferindo','','API','Conta etl-erp','13:57','9 MB','c6e2740f…91d3'),
+A('fil_325e1f','obras_medicoes_q4.zip','conferindo','','Amazon S3','s3://obras-filial/entrada/','13:55','44 MB','31a80c5e…7f26'),
+A('fil_31f7e5','fatura_dezembro.xlsm','infectado','','Link de envio','Link Filiais do Nordeste','13:47','412 KB','31dd2b94…9a0c',{link:'lnk_nordeste',curto:'Ameaça detectada',motivo:'A planilha traz uma macro maliciosa.'}),
+A('fil_314a62','metas_2027.xlsx','disponivel','','Google Drive','Drive, pasta Comercial','13:12','2,1 MB','a9f0c37d…28be'),
+A('fil_2fc318','backup_clientes.zip','naover','','Envio web','Bia Torres','11:30','96 MB','b8154ae9…42f7',{curto:'Não foi possível verificar',motivo:'O ZIP tem senha e o antivírus não consegue olhar dentro.'}),
+A('fil_2f8a91','vendas_filiais_1224.csv','disponivel','vendas_filiais','Amazon S3','s3://filiais/2026-12-24/','11:02','31,4 MB','d41a9c0f…7f02',{por:'rafa',versao:48,linhas:214886,quarentena:312}),
+A('fil_28b46f','clientes_export.parquet','falhou','','Envio web','Bia Torres','10:41','48 MB','4be7d18c…3f60',{curto:'Processamento falhou',motivo:'Memória insuficiente ao ler o Parquet. O arquivo segue em quarentena.'}),
+A('fil_285d0a','laudo_vistoria.pdf','disponivel','','Link de envio','Link Auditoria externa','10:41','4 MB','44c1f05b…a87e',{seminsp:true,link:'lnk_auditoria'}),
+A('fil_27e3d0','planta_baixa_rev4.dwg','retido','','Amazon S3','s3://obras-filial/entrada/','10:18','23 MB','c02f6d17…88aa',{por:'bia',caso:'tipo',libera:true,curto:'Tipo fora das regras',motivo:'O antivírus não achou nada, mas DWG não está na lista de tipos aceitos.'}),
+A('fil_279f14','telemetria_bruta.ndjson','disponivel','','CLI','Conta notebook-ds','10:00','118 MB','1f7be842…5d09',{seminsp:true}),
+A('fil_276a50','estoque_antigo.zip','falhou','','Amazon S3','s3://estoque/legado/','09:52','71 MB','5c08a3f1…d4b2',{curto:'Processamento falhou',motivo:'O S3 recusou a leitura. Confira o papel na conexão.'}),
+A('fil_26f8c9','pedidos_1224.json','disponivel','pedidos_erp','API','Conta etl-erp','09:40','14 MB','e6b1974d…6a3c',{versao:112,linhas:88410}),
+A('fil_26a3e2','vendas_2612.csv','disponivel','','Amazon S3','s3://filiais/avulsos/','09:30','3 MB','70d5bc26…e18f'),
+A('fil_2607aa','ata_reuniao.docm','retido','','Google Drive','Drive, pasta Jurídico','09:05','640 KB','5e9a02c8…1b42',{por:'davi',caso:'macro',libera:true,curto:'Tem macro',motivo:'O antivírus não achou ameaça. O documento tem macro, e as regras pedem uma pessoa antes de seguir.'}),
+A('fil_25c07d','clientes_crm_1224.csv','retido','clientes_crm','API','Conta etl-erp','08:40','18 MB','77b0e1f4…c319',{caso:'contrato',libera:true,linhas:48110,curto:'212 linhas sem CPF',motivo:'O contrato v3 de clientes_crm exige CPF, e 212 de 48.110 linhas vieram sem.'}),
+A('fil_24b1e7','eventos_app_dez.ndjson','retido','eventos_app','API','Conta etl-erp','07:55','38 MB','a41c5f93…07de',{caso:'grande',libera:false,aberto:'212 MB descompactado',curto:'Grande demais para conferir',motivo:'O contrato v2 de eventos_app precisa ser conferido, e o arquivo passa de 50 MB descompactado.'}),
+A('fil_249ab6','fornecedores_ativos.csv','recusado','','Link de envio','Link Fornecedores','07:31','900 KB','0b6d8e57…c2a4',{link:'lnk_fornecedores',decisao:{tipo:'recusado',quem:'ana',quando:HOJE+'07:32',motivo:'Planilha antiga; o fornecedor vai mandar a atual.'}}),
+A('fil_2411bd','estoque_1224.csv','disponivel','estoque_diario','Amazon S3','s3://estoque/diario/','06:00','2 MB','93fa610e…b7d8',{versao:365,linhas:12090}),
+A('fil_1e05b9','relatorio_parceiro.xlsm','recusado','','Link de envio','Link Fornecedores','2026-12-23T16:48','1,1 MB','d80c43ea…5e71',{link:'lnk_fornecedores',decisao:{tipo:'recusado',quem:'ana',quando:'2026-12-23T17:20',motivo:'Origem não reconhecida pelo parceiro.'}}),
+A('fil_1da9f6','nordeste_1223.xlsx','disponivel','','Link de envio','Link Filiais do Nordeste','2026-12-23T12:20','2,6 MB','6a27d9b3…f014',{link:'lnk_nordeste'}),
+A('fil_1d8830','notas_fiscais_1223.csv','disponivel','notas_fiscais','Google Drive','Drive, pasta Fiscal','2026-12-23T12:15','7 MB','2e94ca70…83d6',{versao:201,linhas:41207}),
+A('fil_1d80a7','vendas_filiais_1223.csv','disponivel','vendas_filiais','Amazon S3','s3://filiais/2026-12-23/','2026-12-23T11:01','31,2 MB','8c3f7e19…d5a0',{versao:47,linhas:213682,quarentena:0}),
+A('fil_1d72c4','fotos_vistoria.zip','disponivel','','Envio web','Davi Melo','2026-12-23T10:31','37 MB','f51e08bd…2c97',{decisao:{tipo:'liberado',quem:'carla',quando:'2026-12-23T11:02',motivo:'Tipo conferido com a equipe de obras.'}})],
+conjuntos:[
+{nome:'vendas_filiais',area:'comercial',versao:48,linhas:214886,ultima:HOJE+'11:02',canal:'Amazon S3',cadencia:'Diária até 12:00',contrato:3,destino:'S3 data-lake',sit:'mudou',titulo:'Esquema mudou',detalhe:'desconto virou texto; canal_venda é nova',mudou:'desconto virou texto; canal_venda é nova',politica:'avisar',
+versoes:[V(48,HOJE+'11:02',214886,11,312,'fil_2f8a91'),V(47,'2026-12-23T11:01',213682,10,0,'fil_1d80a7'),V(46,'2026-12-22T11:02',211930,10,0),V(45,'2026-12-21T11:03',212488,10,0),V(44,'2026-12-20T11:02',209117,10,0)]},
+{nome:'pedidos_erp',area:'operações',versao:112,linhas:88410,ultima:HOJE+'09:40',canal:'API',cadencia:'Diária até 10:00',contrato:0,destino:'Webhook ERP',sit:'destino',titulo:'Destino falhando',detalhe:'webhook do ERP com eventos pendentes',mudou:'coluna nova origem_pedido',politica:'avisar',versoes:[V(112,HOJE+'09:40',88410,null,0,'fil_26f8c9'),V(111,'2026-12-23T09:40',null,null,0)]},
+{nome:'clientes_crm',area:'marketing',versao:30,linhas:48092,ultima:'2026-12-23T08:41',canal:'API',cadencia:'Diária até 11:00',contrato:3,destino:'',sit:'ok',titulo:'Em dia',detalhe:'última entrega ontem',politica:'reter',versoes:[V(30,'2026-12-23T08:41',48092,null,0)]},
+{nome:'eventos_app',area:'produto',versao:19,linhas:null,ultima:'2026-12-23T07:54',canal:'API',cadencia:'Diária até 09:00',contrato:2,destino:'',sit:'ok',titulo:'Em dia',detalhe:'última entrega ontem',politica:'reter',versoes:[V(19,'2026-12-23T07:54',null,null,0)]},
+{nome:'notas_fiscais',area:'fiscal',versao:201,linhas:41207,ultima:'2026-12-23T12:15',canal:'Google Drive',cadencia:'Diária até 13:00',contrato:2,destino:'S3 fiscal',sit:'atraso',titulo:'Atrasado',detalhe:'esperada até 13:00',politica:'avisar',versoes:[V(201,'2026-12-23T12:15',41207,null,0,'fil_1d8830')]},
+{nome:'estoque_diario',area:'logística',versao:365,linhas:12090,ultima:HOJE+'06:00',canal:'Amazon S3',cadencia:'Diária até 07:00',contrato:1,destino:'S3 data-lake',sit:'ok',titulo:'Em dia',detalhe:'dentro da faixa de linhas',politica:'avisar',versoes:[V(365,HOJE+'06:00',12090,null,0,'fil_2411bd')]},
+{nome:'sensores_frota',area:'logística',versao:57,linhas:null,ultima:'2026-12-21T22:00',canal:'CLI',cadencia:'Semanal, segunda até 23:00',contrato:0,destino:'',sit:'ok',titulo:'Em dia',detalhe:'não inspecionado: acima de 50 MB',politica:'aceitar',versoes:[V(57,'2026-12-21T22:00',null,null,0)]}],
+propostas:[{id:'prop_vendas_4',conj:'vendas_filiais',versao:4,conta:'ci-contratos',por:'rafa',quando:HOJE+'10:40',sit:'aberta',motivo:'',quem:null}],
+links:[
+{id:'lnk_nordeste',nome:'Filiais do Nordeste',conj:'',usado:14,max:20,mbUsado:212,mb:500,vence:'31/12, 18:00',falta:'vence em 7 dias',ultimo:'13:47',por:'bia',tipos:'CSV, XLSX, Parquet',sit:'ativo',chave:'k7Qm-2fXa',quem:'Operação das filiais',contato:'filiais@empresa.example'},
+{id:'lnk_vagas',nome:'Vagas 2027',conj:'',usado:47,max:50,mbUsado:91,mb:200,vence:'26/12, 23:59',falta:'vence em 2 dias',ultimo:'14:02',por:'carla',tipos:'PDF, DOCX',sit:'ativo',chave:'p3Wd-9hRt',quem:'Seleção da Rede Aurora',contato:''},
+{id:'lnk_fornecedores',nome:'Fornecedores',conj:'',usado:3,max:100,mbUsado:4,mb:1000,vence:'22/01',falta:'vence em 29 dias',ultimo:'07:31',por:'rafa',tipos:'CSV, XLSX',sit:'ativo',chave:'t5Nc-6vJe',quem:'Compras da Rede Aurora',contato:'compras@empresa.example'},
+{id:'lnk_auditoria',nome:'Auditoria externa',conj:'',usado:2,max:5,mbUsado:18,mb:100,vence:'24/12, 12:00',falta:'',ultimo:'10:41',por:'ana',tipos:'PDF, ZIP',sit:'vencido',chave:'y8Bz-4mKs',quem:'Controladoria da Rede Aurora',contato:''}],
+contas:[
+{nome:'etl-erp',escopos:['arquivos:enviar','arquivos:ler'],dias:61,de:90,uso:'há 2 min, 10.0.4.18',por:'rafa',sit:'ativa'},
+{nome:'ci-contratos',escopos:['arquivos:ler','contratos:propor'],dias:312,de:365,uso:'hoje 10:40, CI',por:'rafa',sit:'ativa'},
+{nome:'notebook-ds',escopos:['arquivos:enviar','arquivos:ler','dados:baixar'],dias:9,de:90,uso:'hoje 10:00',por:'carla',sit:'ativa'},
+{nome:'etl-legado',escopos:['arquivos:enviar','arquivos:ler','dados:baixar'],dias:38,de:180,uso:'18/12 03:00',por:'',antes:'Paulo Sá (removido)',sit:'ativa'}],
+regras:{versao:6,tipos:{csv:'passa',xlsx:'passa',json:'passa',ndjson:'passa',parquet:'passa',zip:'passa',pdf:'passa',docx:'passa',png:'passa',docm:'retem',xlsm:'retem',dwg:'retem',exe:'recusa',js:'recusa',bat:'recusa'},revisao:{link:false,drive:false,s3:false,api:false,web:false},mb:200,
+historico:[{v:6,quem:'carla',quando:'02/12',que:'.dwg passou a reter'},{v:5,quem:'marina',quando:'18/11',que:'macros passaram a reter'},{v:4,quem:'carla',quando:'03/11',que:'tamanho para 200 MB'}]},
+processos:[
+J('job_7744','fil_32a04c','curriculo_atualizado.pdf.exe','Vírus','infectado','Link de envio',[['14:02','Ameaça detectada']]),
+J('job_7743','fil_3291d7','estoque_recife.csv','Vírus','rodando','Amazon S3',[['13:59']]),
+J('job_7742','fil_327c33','notas_lote_82.xlsx','Vírus','rodando','Google Drive',[['13:58']]),
+J('job_7741','fil_326b08','pedidos_avulsos_1224.json','Conferir regras','rodando','API',[['13:57']]),
+J('job_7731','fil_2f8a91','vendas_filiais_1224.csv','Liberar','concluido','Amazon S3',[['11:02']]),
+J('job_7726','fil_28b46f','clientes_export.parquet','Conferir regras','falhou','Envio web',[['10:41','Memória insuficiente'],['10:43','Memória insuficiente'],['10:47','Memória insuficiente']]),
+J('job_7721','fil_276a50','estoque_antigo.zip','Receber','falhou','Amazon S3',[['09:52','Acesso negado no S3'],['09:54','Acesso negado no S3'],['09:58','Acesso negado no S3']]),
+J('job_7719','fil_26a3e2','vendas_2612.csv','Liberar','relatorio','Amazon S3',[['09:30','O relatório de qualidade não foi gerado']]),
+J('job_7702',null,'lote_fiscal_77.xlsx','Conferir regras','falhou','Google Drive',[['2026-12-23T18:12','Memória insuficiente'],['2026-12-23T18:15','Memória insuficiente'],['2026-12-23T18:20','Memória insuficiente']])],
+destinos:[
+{id:'wh_orq',nome:'Orquestrador',url:'https://airflow.empresa.example/hooks/streamgate',sit:'ativo',eventos:['file.available','dataset.schema_changed'],entregas:[
+{id:'evt_01JD8',tipo:'file.available',sobre:'vendas_filiais v48',tent:[[HOJE+'11:03',200,180,'']]},{id:'evt_01JD5',tipo:'dataset.schema_changed',sobre:'vendas_filiais v48',tent:[[HOJE+'11:03',200,164,'']]}]},
+{id:'wh_erp',nome:'ERP',url:'https://erp.empresa.example/inbound',sit:'ativo',eventos:['file.available'],entregas:[
+{id:'evt_01JC9',tipo:'file.available',sobre:'pedidos_erp v112',tent:[[HOJE+'09:41',503,2104,'Serviço indisponível'],[HOJE+'10:11',503,2087,'Serviço indisponível'],[HOJE+'11:26',503,2130,'Serviço indisponível']]},
+{id:'evt_01JD9',tipo:'file.available',sobre:'vendas_filiais v48',tent:[[HOJE+'11:03',503,2098,'Serviço indisponível'],[HOJE+'13:24',503,2115,'Serviço indisponível']]},
+{id:'evt_01J9K',tipo:'file.available',sobre:'pedidos_erp v111',tent:[['2026-12-23T09:41',200,212,'']]}]},
+{id:'wh_sec',nome:'Canal de segurança',url:'https://soc.empresa.example/alerts',sit:'ativo',eventos:['file.infected','file.held'],entregas:[
+{id:'evt_01JF2',tipo:'file.infected',sobre:'curriculo_atualizado.pdf.exe',tent:[[HOJE+'14:02',200,95,'']]}]}],
+avisos:[
+{id:'av_1',tipo:'Ameaça',tom:'bad',hora:HOJE+'14:02',titulo:'curriculo_atualizado.pdf.exe foi barrado',texto:'Chegou pelo link Vagas 2027. Ninguém consegue baixar.',ref:'fil_32a04c',alerta:true},
+{id:'av_2',tipo:'Entrega',tom:'hold',hora:HOJE+'13:24',titulo:'ERP não responde',texto:'2 eventos pendentes, 5 tentativas falhas seguidas.',ref:'wh_erp',alerta:true},
+{id:'av_3',tipo:'Conjunto',tom:'hold',hora:HOJE+'13:05',titulo:'notas_fiscais está atrasado',texto:'Esperado até 13:00, não chegou.',ref:'notas_fiscais',alerta:true},
+{id:'av_5',tipo:'Conjunto',tom:'info',hora:HOJE+'11:02',titulo:'vendas_filiais mudou de esquema',texto:'desconto virou texto. Mudança incompatível.',ref:'vendas_filiais'},
+{id:'av_4',tipo:'Retido',tom:'hold',hora:HOJE+'08:40',titulo:'clientes_crm_1224.csv parou no contrato',texto:'212 linhas sem CPF.',ref:'fil_25c07d'},
+{id:'av_6',tipo:'Entrega',tom:'info',hora:'2026-12-23T16:10',titulo:'Exportação de auditoria pronta',texto:'O arquivo ficou disponível por 24 h.',ref:'auditoria',nivel:2,arq:true},
+{id:'av_7',tipo:'Processamento',tom:'bad',hora:HOJE+'10:47',titulo:'clientes_export.parquet não foi processado',texto:'Memória insuficiente, 3 tentativas. Nada roda de novo sozinho.',ref:'job_7726'},
+{id:'av_8',tipo:'Importação',tom:'bad',hora:HOJE+'14:00',titulo:'A importação automática de obras-filial falhou',texto:'O S3 recusou a leitura de s3://obras-filial/entrada/. Os arquivos continuam na pasta.',ref:'ag_obras',alerta:true},
+// prazo do dado real: avisa a pessoa e quem concedeu, três dias antes; vencido, avisa a pessoa
+{id:'av_9',tipo:'Acesso',tom:'hold',hora:HOJE+'08:00',titulo:'Seu acesso a dados reais vence em 27/12',texto:'Faltam 3 dias. Se ainda precisa, peça a renovação.',ref:'reais_ana',para:'ana'},
+{id:'av_10',tipo:'Acesso',tom:'hold',hora:HOJE+'08:00',titulo:'O acesso de Ana Reis a dados reais vence em 27/12',texto:'Você concedeu. Sem renovação, ela volta ao pseudonimizado.',ref:'reais_ana',para:'marina'},
+{id:'av_11',tipo:'Acesso',tom:'hold',hora:'2026-12-23T00:00',titulo:'Seu acesso a dados reais venceu em 22/12',texto:'Você vê o dado pseudonimizado. Para voltar a ver o real, peça de novo.',ref:'reais_davi',para:'davi'}],
+lidos:{},guardados:{},pedidos:[{id:'ped_1',tipo:'reprocessar',de:'ana',para:['rafa','carla','marina'],texto:'O limite de memória já foi aumentado. Pode reprocessar o clientes_export.parquet?',sobre:'job_7726',quando:HOJE+'13:05',sit:'enviado',resposta:'',por:null,em:null}],
+eventos,memoria:{},destino:null};
+}
+
+// ---- guarda da visita: localStorage, senão sessionStorage, senão window.name, senão só memória
+const cofres=[['local',()=>window.localStorage],['sessao',()=>window.sessionStorage]].map(([modo,s])=>({modo,ler:()=>s().getItem(CHAVE),por:(t)=>s().setItem(CHAVE,t)}));
+cofres.push({modo:'janela',ler:()=>{const n=String(window.name||'');return n.startsWith(CHAVE+'=')?n.slice(CHAVE.length+1):null;},por:(t)=>{window.name=CHAVE+'='+t;if(!String(window.name).endsWith(t))throw new Error('sem window.name');}});
+let cofre=null;
+for(const c of cofres){try{const k='sg.teste';if(c.modo!=='janela'){const s=c.modo==='local'?window.localStorage:window.sessionStorage;s.setItem(k,'1');s.removeItem(k);}else{const a=window.name;window.name=k;const foi=window.name===k;window.name=a;if(!foi)throw new Error('sem window.name');}cofre=c;break;}catch(e){}}
+let E=null;
+const ler=()=>{if(!cofre)return null;try{const o=JSON.parse(cofre.ler()||'null');return o&&o.v===FICHA&&Date.now()-o.visto<VALE?o:null;}catch(e){return null;}};
+const gravar=()=>{E.visto=Date.now();if(!cofre)return false;try{cofre.por(JSON.stringify(E));return true;}catch(e){return false;}};
+const sincronizar=()=>{const o=ler();if(o)E=o;};
+E=ler()||ficha();gravar();
+
+// ---- quem está ouvindo
+const vivos=new Set();let marcado=false;
+const avisar=()=>{if(marcado)return;marcado=true;setTimeout(()=>{marcado=false;vivos.forEach(c=>{try{c.setState({});}catch(e){vivos.delete(c);}});},0);};
+const eu=()=>E.pessoas[E.sessao.pessoa]||E.pessoas.rafa||Object.values(E.pessoas)[0],nivel=(p)=>NIVEL[(p||eu()).papel];
+const nome=(id)=>id==='sistema'?'sistema':E.pessoas[id]?E.pessoas[id].nome:(E.saidos&&E.saidos[id])||String(id||'');
+
+// ---- toda ação passa por aqui: confere, muda, grava e deixa exatamente um registro na trilha
+class Nao extends Error{}
+const nao=(t)=>{throw new Nao(t);};
+const registrar=(e)=>{const n=(E.eventos.length?Math.max(...E.eventos.map(x=>x.n)):0)+1;E.eventos.push({n,t:AGORA+':'+String(Math.min(59,20+E.seq%40)).padStart(2,'0'),quem:e.quem||eu().id,acao:e.acao,alvo:e.alvo,motivo:e.motivo||'',mudou:e.mudou||'',ref:e.ref||null,visita:true});return n;};
+function mudar(fn,evento,semSessao){
+if(!cofre)return {ok:false,erro:FORA};
+sincronizar();
+if(!E.sessao.aberta&&!(semSessao&&semSessao()))return {ok:false,erro:'Sua sessão terminou. Entre de novo.'};
+const antes=JSON.stringify(E);
+try{E.seq++;const r=fn(E)||{};const ev=typeof evento==='function'?evento(r):evento;if(ev)r.registro=registrar(ev);
+if(!gravar()){E=JSON.parse(antes);return {ok:false,erro:FORA};}
+avisar();return Object.assign({ok:true},r);}
+catch(e){E=JSON.parse(antes);if(e instanceof Nao)return {ok:false,erro:e.message};throw e;}}
+const exige=(n,oque)=>{if(nivel()<n)nao(oque+' é de '+(n===2?'Revisor':n===3?'Administrador':'Proprietário')+(n<4?' ou acima.':'.'));};
+const texto=(t,m)=>{if(!String(t||'').trim())nao(m||'Escreva o motivo.');return String(t).trim();};
+const fator=(c)=>{if(String(c||'')!==MFA)nao('Código incorreto. Nesta demonstração, use '+MFA+'.');};
+const achar=(l,k,v,q)=>l.find(x=>x[k]===v)||nao(q+' não encontrado.');
+const novoId=(p)=>p+E.seq.toString(16).padStart(2,'0')+Math.random().toString(16).slice(2,6);
+const novoHash=()=>{let h='';while(h.length<12)h+=Math.floor(Math.random()*16).toString(16);return h.slice(0,8)+'…'+h.slice(8);};
+
+// ---- regras de entrada: o que acontece com um arquivo que chega (Enviar, link, Conectores e receber usam a mesma)
+const CANAL={'Envio web':'web','Link de envio':'link','Amazon S3':'s3','Google Drive':'drive','API':'api','CLI':'api'};
+const mbDe=(t)=>parseFloat(String(t||'0').replace(',','.'))*(/KB/.test(t)?.001:/GB/.test(t)?1000:1)||0;
+function julgar(nomeArq,mb,conj,canal){
+const R=E.regras,e=((/\.([a-z0-9]+)$/i.exec(nomeArq)||[])[1]||'').toLowerCase(),r=R.tipos[e],c=conj&&E.conjuntos.find(x=>x.nome===conj),macro=e==='docm'||e==='xlsm';
+if(mb>R.mb)return {nega:'Passa do limite de '+R.mb+' MB.'};
+if(r==='recusa')return {nega:'Arquivo .'+e+' é sempre recusado pelas regras de entrada.'};
+if(/^teste_antivirus/.test(nomeArq))return {fim:'infectado',libera:false};
+if(r!=='passa')return {fim:'retido',libera:true,caso:macro?'macro':'tipo',curto:macro?'Tem macro':'Tipo fora das regras',motivo:macro?'O antivírus não achou ameaça. O documento tem macro, e as regras pedem uma pessoa antes de seguir.':'O antivírus não achou nada, mas '+(e?e.toUpperCase():'arquivo sem extensão')+' não está na lista de tipos aceitos.'};
+if(mb>50&&c&&c.contrato)return {fim:'retido',libera:false,caso:'grande',curto:'Grande demais para conferir',motivo:'O contrato v'+c.contrato+' de '+conj+' precisa ser conferido, e o arquivo passa de 50 MB.'};
+if(R.revisao[canal])return {fim:'retido',libera:true,caso:'tipo',curto:'Revisão pedida para este canal',motivo:'As regras pedem uma pessoa em todo arquivo que chega por este canal.'};
+return {fim:'disponivel',seminsp:mb>50};}
+// limites ajustados em Consumo (o uso de base é o da ficha)
+function estourou(mb){const lim=(E.org&&E.org.limites)||{},v=E.arquivos.filter(a=>a.visita);
+if(lim.arquivos&&29180+v.length>=lim.arquivos)return 'O limite de arquivos do mês acabou. Quem aumenta é um Administrador.';
+if(lim.gb&&31.4+v.reduce((s,a)=>s+mbDe(a.tam)/1000,0)+mb/1000>lim.gb)return 'O limite de volume do mês acabou. Quem aumenta é um Administrador.';
+return '';}
+
+// ---- tempo da conferência: corre mesmo se a pessoa sair da tela
+let relogio=0;
+function maturar(){
+let mudou=false,falta=0;const agora=Date.now();
+E.arquivos.forEach(a=>{if(a.ap){if(agora-a.ap>=3000){delete a.ap;a.sit='apagado';registrar({quem:'sistema',acao:'file.purged',alvo:a.nome,motivo:'Apagamento confirmado.',mudou:'- situação: apagando conteúdo\n+ situação: conteúdo apagado',ref:a.id});mudou=true;}else falta=1;return;}if(!a.t0)return;const d=agora-a.t0;
+if(d>=5200){delete a.t0;mudou=true;const f=a.fim||'disponivel';delete a.fim;a.sit=f;const semInsp=a.depoisSemInsp;delete a.depoisSemInsp;if(semInsp&&f==='disponivel')a.seminsp=true;
+if(f==='infectado'){a.curto='Ameaça detectada';a.motivo='O antivírus reconheceu uma ameaça.';registrar({quem:'sistema',acao:'file.infected',alvo:a.nome,motivo:'Antivírus: ameaça reconhecida.',mudou:'+ situação: infectado',ref:a.id});}
+else if(f==='retido'){registrar({quem:'sistema',acao:'file.hold',alvo:a.nome,motivo:a.motivo||'Regra de entrada.',mudou:'+ situação: retido',ref:a.id});}
+else if(f==='naover'){a.curto='Não foi possível verificar';a.motivo=a.motivo||'O antivírus não conseguiu olhar o arquivo.';registrar({quem:'sistema',acao:'scan.fail',alvo:a.nome,motivo:a.motivo,mudou:'+ situação: não foi possível verificar',ref:a.id});}
+else{publicar(a);registrar({quem:'sistema',acao:'file.publish',alvo:a.nome,motivo:a.quarentena?a.quarentena+' registros em quarentena.':'Passou pelo antivírus e pelas regras.',mudou:'+ situação: disponível',ref:a.id});}}
+else{const s=d>=2600?'conferindo':'verificando';if(a.sit!==s){a.sit=s;mudou=true;}falta=Math.max(falta,1);}});
+E.processos.forEach(p=>{if(!p.t0)return;if(agora-p.t0>=3000){delete p.t0;p.sit='concluido';const u=p.tent[p.tent.length-1];u.ok=true;delete u.roda;const a=E.arquivos.find(x=>x.id===p.arq);if(a&&a.sit==='falhou'){a.sit='disponivel';a.curto='';a.motivo='';a.reproc=true;publicar(a);}
+E.pedidos.forEach(q=>{if(q.sobre===p.id&&q.sit==='enviado'){q.sit='atendido';q.por=p.por||'sistema';q.em=AGORA;}});
+registrar({quem:'sistema',acao:'job.done',alvo:p.nome,motivo:'Tentativa '+p.tent.length+' concluída.',mudou:'- situação: falhou\n+ situação: concluído',ref:p.id});mudou=true;}else falta=1;});
+if(mudou){gravar();avisar();}
+clearTimeout(relogio);if(falta)relogio=setTimeout(()=>{sincronizar();maturar();},400);}
+function publicar(a){const c=a.conj&&E.conjuntos.find(x=>x.nome===a.conj);if(!c)return;c.versao=(c.versao||0)+1;a.versao=c.versao;c.linhas=a.linhas||null;c.ultima=AGORA;c.canal=a.canal;c.sit='ok';c.titulo='Em dia';c.detalhe='recebida agora';c.versoes.unshift({n:c.versao,quando:AGORA,linhas:a.linhas||null,colunas:null,quarentena:a.quarentena||0,arq:a.id});}
+
+// ---- endereço do objeto aberto
+const tela=()=>{let p=(window.location.pathname||'').split('/').pop()||'';if(!/\.dc\.html$/.test(p)){try{p=new URL(document.baseURI).pathname.split('/').pop()||'';}catch(e){}}return decodeURIComponent(p).replace(/\.dc\.html$/,'');};
+let params={},veio=false;
+(function(){try{new URLSearchParams(window.location.search).forEach((v,k)=>{params[k]=v;});}catch(e){}
+const d=E.destino;if(d){const novo=Date.now()-d.t<10000&&(d.tela===tela()||!tela());if(novo){veio=true;if(!Object.keys(params).length)params=d.params||{};}E.destino=null;gravar();}})();
+const url=(t,p)=>{const q=Object.keys(p||{}).filter(k=>p[k]!==undefined&&p[k]!==null&&p[k]!=='').map(k=>k+'='+encodeURIComponent(p[k])).join('&');return t+'.dc.html'+(q?'?'+q:'');};
+const anotar=(href)=>{const m=/(?:^|\/)(\w+)\.dc\.html(?:\?([^#]*))?/.exec(href||'');if(!m)return;const p={};try{new URLSearchParams(m[2]||'').forEach((v,k)=>{p[k]=v;});}catch(e){}sincronizar();E.destino={tela:m[1],params:p,t:Date.now()};gravar();};
+const dentroDoQuadro=(()=>{try{return window.self!==window.top;}catch(e){return true;}})();
+
+// ---- permissão e porta de cada tela
+const pode=(t,p)=>{const T=TELAS[t];if(!T)return true;if(T.publica)return true;if(nivel()>=T.min)return true;return !!(T.livre&&(p||{}).aba===T.livre);};
+const EXEMPLO={arquivo:{Arquivo:'fil_2f8a91',Revisao:'fil_25c07d'},conjunto:'vendas_filiais'};
+let saiuAqui=false;const semDetalhe={};
+function estadoDe(t){
+const T=TELAS[t]||{};
+if(T.publica)return 'ok';
+if(!E.sessao.aberta||(E.pessoas[E.sessao.pessoa]||{}).suspensa)return 'fora';
+if(!pode(t,params))return 'negado';
+if(T.obj==='arquivo'){const id=params.id||(dentroDoQuadro&&!veio?EXEMPLO.arquivo[t]:'');return E.arquivos.some(a=>a.id===id)?'ok':'semarquivo';}
+if(T.obj==='conjunto'){const c=params.c||(dentroDoQuadro&&!veio?EXEMPLO.conjunto:'');const k=E.conjuntos.find(x=>x.nome===c);if(!k)return 'semconjunto';if(params.v&&!k.versoes.some(x=>String(x.n)===String(params.v)))return 'semversao';return semDetalhe[t]===c?'semdetalhe':'ok';}
+return 'ok';}
+const abertos=new WeakSet();
+function porta(c,t){
+vivos.add(c);if(!TELAS[t])return true;
+if(c.cobre){const k=TELAS[t].obj==='conjunto'?sg.nomeConjunto:sg.idArquivo,x=k&&!c.cobre(sg)?k:null;if((semDetalhe[t]||null)!==x){semDetalhe[t]=x;avisar();}}
+if(sg.tela!==t){sg.tela=t;avisar();}const e=estadoDe(t);
+if(e==='fora'&&!saiuAqui&&!dentroDoQuadro){document.documentElement.style.visibility='hidden';window.location.replace(url('Entrar'));return false;}
+if(typeof document!=='undefined'&&document.title!==undefined){const T=TELAS[t];const ttl=(e==='ok'?T.r:e==='negado'?'Sem acesso':e==='fora'?'Sessão encerrada':'Não encontrado')+' · streamgate';if(document.title!==ttl)document.title=ttl;}
+if(e!=='ok')return false;
+if(!abertos.has(c)){abertos.add(c);if(c.abrir){const p=c.abrir(sg);if(p){c.state=Object.assign({},c.state,p);if(c._init)c._init=JSON.stringify(c.state);}}}
+return true;}
+
+// ---- números e listas: sempre calculados
+const comMaturacao=(f)=>(...a)=>{maturar();return f(...a);};
+const porHora=(a,b)=>b.hora.localeCompare(a.hora);
+const pendentesDe=(d)=>d.sit!=='ativo'?[]:d.entregas.filter(e=>e.tent.length&&e.tent[e.tent.length-1][1]!==200);
+const situacaoDoDestino=(d)=>{if(d.sit!=='ativo')return {t:'Desativado',ok:true,n:0};const n=pendentesDe(d).length;return n?{t:'Falhando, '+n+(n===1?' pendente':' pendentes'),ok:false,n}:d.entregas.length?{t:'Entregando',ok:true,n:0}:{t:'Sem entregas',ok:true,n:0};};
+// “destino falhando” é uma regra só: evento pendente, em destino ativo, de uma versão do conjunto.
+// Lista, filtro, contagem, Início e detalhe leem daqui.
+const falhasDoConjunto=(n)=>{let q=0;const quem=[];E.destinos.forEach(d=>{const k=pendentesDe(d).filter(e=>e.sobre.startsWith(n+' v')).length;if(k){q+=k;quem.push({id:d.id,nome:d.nome,n:k});}});return {n:q,quem};};
+const textoFalha=(f)=>f.quem.map(x=>'webhook do '+x.nome+': '+x.n+(x.n===1?' evento pendente':' eventos pendentes')).join('; ');
+const doConjunto=(c)=>{const f=falhasDoConjunto(c.nome),base={falhando:f.n,falhandoEm:f.quem,falhandoT:textoFalha(f)},ret=E.arquivos.find(a=>a.sit==='retido'&&a.conj===c.nome);
+if(ret)return Object.assign({},c,base,{sit:'retido',titulo:'Retido',detalhe:'entrega de '+hora(ret.hora)+': '+ret.curto.charAt(0).toLowerCase()+ret.curto.slice(1),arq:ret.id});
+// quando o destino é o único problema (ou o conjunto já nasce falhando), ele é a situação
+if(f.n&&(c.sit==='destino'||c.sit==='ok'))return Object.assign({},c,base,{sit:'destino',titulo:'Destino falhando',detalhe:textoFalha(f)});
+if(c.sit==='destino')return Object.assign({},c,base,{sit:c.mudou?'mudou':'ok',titulo:c.mudou?'Esquema mudou':'Em dia',detalhe:c.mudou||'dentro da faixa de linhas'});
+return Object.assign({},c,base);};
+const SIT={disponivel:['Disponível','ok'],retido:['Retido','hold'],infectado:['Infectado','bad'],naover:['Não foi possível verificar',''],verificando:['Verificando vírus','info'],conferindo:['Conferindo regras','info'],recusado:['Recusado','bad'],apagando:['Apagando conteúdo','info'],apagado:['Conteúdo apagado',''],falhou:['Falhou','bad']};
+function hora(t){if(!t)return '';if(t.startsWith(HOJE))return t.slice(11,16);if(t.startsWith('2026-12-23'))return 'ontem '+t.slice(11,16);return t.slice(8,10)+'/'+t.slice(5,7)+' '+t.slice(11,16);}
+const ACOES={'file.receive':'enviou o arquivo','file.release':'liberou o arquivo','file.reject':'recusou o arquivo','file.purge':'mandou apagar o conteúdo','file.purged':'confirmou o apagamento','file.rescan':'pediu nova verificação','file.hold':'reteve o arquivo','file.infected':'barrou uma ameaça','file.publish':'publicou o arquivo','scan.fail':'não conseguiu verificar','job.fail':'esgotou as tentativas','job.done':'concluiu o processamento','job.retry':'mandou reprocessar','job.retry.request':'pediu para reprocessar','delivery.s3':'entregou no S3','webhook.resend':'reenviou eventos','webhook.create':'criou um webhook','contract.propose':'propôs um contrato','contract.activate':'ativou o contrato','contract.refuse':'recusou a proposta de contrato','dataset.create':'criou o conjunto','dataset.policy':'mudou a política de esquema','link.create':'criou o link','link.copy':'copiou o endereço do link','link.rotate':'trocou o endereço do link','link.revoke':'revogou o link','account.create':'criou a conta de serviço','account.rotate':'trocou a chave','account.revoke':'revogou a conta de serviço','account.adopt':'assumiu a conta de serviço','member.invite':'convidou','member.invite.resend':'reenviou o convite','member.invite.remove':'removeu o convite','member.role':'mudou o papel','member.remove':'removeu da organização','member.real_data.grant':'concedeu dados reais','member.real_data.revoke':'retirou dados reais','member.real_data.expire':'encerrou por prazo os dados reais','schedule.run':'pediu uma busca agora','rules.change':'mudou as regras de entrada','request.create':'enviou um pedido','request.answer':'respondeu um pedido','alert.resolve':'marcou como resolvido','artifact.issue':'emitiu um endereço de download','audit.export':'exportou','setting.change':'mudou uma configuração','record.reveal':'revelou uma linha','request.cancel':'cancelou o pedido','webhook.test':'enviou um teste ao webhook','member.invite.accept':'aceitou o convite','member.suspend':'suspendeu','member.reactivate':'reativou','connection.create':'criou uma conexão','connection.update':'mudou uma conexão','connection.enable':'ligou uma conexão','connection.disable':'desligou uma conexão','schedule.create':'criou uma importação automática','schedule.fail':'não conseguiu buscar na pasta','schedule.update':'mudou uma importação automática','schedule.remove':'encerrou uma importação automática'};
+
+function procurar(q){
+const p=semAcento(q).trim(),r=[],por=(tipo,rot,href,dica)=>r.push({tipo,rotulo:rot,href,dica:dica||''});
+AREAS.forEach(a=>{const ts=a[2].filter(t=>pode(t));if(!ts.length)return;por('Área',a[1],url(ts[0]));if(a[2].length>1)ts.forEach(t=>{if(TELAS[t].r!==a[1])por('Aba',TELAS[t].r,url(t),a[1]);});});
+por('Área','Avisos',url('Avisos'));por('Conta','Segurança e segundo fator',url('Acesso',{aba:'seguranca'}));por('Conta','Ajuda','#ajuda');
+[['Enviar do computador','Envio',{}],['Pedir por link','Links',{novo:1}],['Importar do Drive ou S3','Conectores',{importar:1}]].forEach(x=>por('Ação',x[0],url(x[1],x[2]),'Adicionar arquivos'));
+E.conjuntos.forEach(c=>{por('Conjunto',c.nome,url('Dataset',{c:c.nome}),doConjunto(c).titulo);});
+E.arquivos.slice().sort(porHora).forEach(a=>por('Arquivo',a.nome,url(a.sit==='retido'?'Revisao':'Arquivo',{id:a.id}),SIT[a.sit][0]+', '+hora(a.hora)));
+E.links.forEach(l=>por('Link de envio',l.nome,url('Links',{id:l.id}),{ativo:'Ativo',vencido:'Vencido',revogado:'Revogado'}[l.sit]));
+if(pode('Chaves'))E.contas.forEach(k=>por('Conta de serviço',k.nome,url('Chaves',{conta:k.nome})));
+if(pode('Acesso')){Object.values(E.pessoas).forEach(x=>por('Pessoa',x.nome,url('Acesso',{pessoa:x.id}),PAPEL[x.papel]));E.convites.forEach(x=>por('Convite',x.mail,url('Acesso',{aba:'convites'}),x.sit));}
+if(!p)return r.filter(x=>x.tipo==='Ação').concat(r.filter(x=>x.tipo==='Área').slice(0,4));
+const peso=(x)=>{const n=semAcento(x.rotulo);return n===p?0:n.startsWith(p)?1:n.includes(p)?2:semAcento(x.tipo+' '+x.dica).includes(p)?3:9;};
+return r.map((x,i)=>[peso(x),i,x]).filter(x=>x[0]<9).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]).slice(0,40);}
+
+const sg=window.sg={
+FORA,AGORA,MFA,PAPEL,TELAS,AREAS,GLOSSARIO,PRODUTO,SIT,TEXTOS,
+tela:null,ajuda:null,get telaFora(){return saiuAqui||dentroDoQuadro;},get modo(){return cofre?cofre.modo:'memoria';},get dura(){return !!cofre;},get veio(){return veio;},
+porta,estadoDe,usar:(c)=>{vivos.add(c);},atualizar:avisar,mudar,nao,exige,
+get dados(){maturar();return E;},
+// sessão
+get eu(){const p=eu();return {id:p.id,nome:p.nome,primeiro:p.nome.split(' ')[0],ini:p.nome.split(' ').map(x=>x[0]).join('').slice(0,2),papel:p.papel,papelNome:PAPEL[p.papel],nivel:nivel(),reais:p.reais,mfa:p.mfa,decide:nivel()>=2,administra:nivel()>=3,concedeReais:nivel()>=3&&p.reais};},
+nome,pode,quemConcede:'Marina Costa ou Carla Nunes',
+quemDecide:()=>Object.values(E.pessoas).filter(p=>NIVEL[p.papel]>=2&&p.id!==eu().id&&!p.suspensa).sort((a,b)=>NIVEL[a.papel]-NIVEL[b.papel]).map(p=>p.nome),
+entrar:(id)=>{sincronizar();const vale=(p)=>p&&!p.suspensa,P=Object.values(E.pessoas);const p=vale(E.pessoas[id])?E.pessoas[id]:vale(E.pessoas.rafa)?E.pessoas.rafa:P.find(x=>vale(x)&&NIVEL[x.papel]>=3)||P.find(vale);E.sessao={pessoa:p.id,aberta:true};gravar();avisar();},
+trocarPessoa:(id)=>{if(!E.pessoas[id]||E.pessoas[id].suspensa)return false;sincronizar();E.sessao.pessoa=id;gravar();avisar();},
+sair:()=>{sincronizar();E.sessao.aberta=false;E.destino=null;gravar();document.documentElement.style.visibility='hidden';window.location.replace(url('Entrar'));},
+reiniciar:()=>{const p=E.sessao.pessoa;E=ficha();if(E.pessoas[p])E.sessao.pessoa=p;gravar();try{['sg.persona','sg.caso','sg.arquivo'].forEach(k=>window.localStorage.removeItem(k));}catch(e){}params={};anotar(url('Palco'));window.location.href=url('Palco');},
+// endereço
+q:(k)=>params[k]||'',url,ir:(t,p)=>{const u=url(t,p);anotar(u);window.location.href=u;},anotar,
+endereco:(p)=>{Object.keys(p).forEach(k=>{if(p[k]===null||p[k]==='')delete params[k];else params[k]=String(p[k]);});try{window.history.replaceState(null,'',window.location.pathname+url('',params).replace('.dc.html',''));}catch(e){}avisar();},
+get idArquivo(){return params.id||(dentroDoQuadro&&!veio?EXEMPLO.arquivo[sg.tela]||'':'');},
+get nomeConjunto(){return params.c||(dentroDoQuadro&&!veio?EXEMPLO.conjunto:'');},
+// para onde um item leva; vazio quando o papel não abre a tela
+destinoDe:(ref)=>{const r=String(ref||'');let t='',p={};if(r.startsWith('fil_')){const a=E.arquivos.find(x=>x.id===r);if(!a)return '';t=a.sit==='retido'?'Revisao':'Arquivo';p={id:r};}else if(r.startsWith('wh_')){t='Webhooks';p={id:r};}else if(r.startsWith('job_')){t='Operacoes';p={id:r};}else if(r.startsWith('lnk_')){t='Links';p={id:r};}else if(r.startsWith('ag_'))t='Conectores';else if(r==='auditoria')t='Auditoria';else if(E.conjuntos.some(c=>c.nome===r)){t='Dataset';p={c:r};}return t&&pode(t)?url(t,p):'';},
+// leitura
+hora,sit:(a)=>a.sit==='verificando'&&a.proxima?['Verificando vírus, nova tentativa às '+a.proxima,'info']:SIT[a.sit]||['',''],
+reexecutar:()=>{const n=Object.values(E.pessoas).filter(p=>NIVEL[p.papel]>=3).length;return n>1?{ok:true}:{ok:false,erro:TEXTOS.umaPessoa+' '+TEXTOS.saidaArquivo};},acao:(e)=>ACOES[e.acao]||e.acao,
+arquivos:comMaturacao(()=>E.arquivos.slice().sort(porHora)),
+arquivo:comMaturacao((id)=>E.arquivos.find(a=>a.id===id)||null),
+retidos:comMaturacao(()=>E.arquivos.filter(a=>a.sit==='retido').sort((a,b)=>a.hora.localeCompare(b.hora))),
+// passaram hoje: uma conta só (Início, Retidos, Arquivos e Análises). 1.249 da ficha mais o que ficou disponível na visita
+passaram:comMaturacao(()=>1249+E.arquivos.filter(a=>a.sit==='disponivel'&&(a.visita||a.reproc||(a.decisao&&a.decisao.quando===AGORA))).length),
+// de onde veio: canal, lugar e pessoa ou conta
+origem:(a)=>{const L=a.link&&sg.link(a.link),falta='sem dado nesta demonstração';
+if(L)return [['Veio por','Link de envio “'+L.nome+'”, criado por '+nome(L.por)],['Quem enviou','Remetente não identificado']];
+if(a.canal==='API'||a.canal==='CLI'){const c=E.contas.find(k=>(a.origem||'').includes(k.nome));return [['Veio por',a.canal],['Quem enviou',c?'Conta de serviço '+c.nome+(c.por?', criada por '+nome(c.por):', sem responsável'):a.origem||falta]];}
+if(a.canal==='Google Drive'||a.canal==='Amazon S3')return [['Veio por',a.canal+', '+(a.origem||'').replace(/^Drive, /,'')],['Quem importou',a.por?nome(a.por):falta]];
+return [['Veio por',a.canal],['Quem enviou',a.origem||falta]];},
+julgar,
+barrados:()=>E.arquivos.filter(a=>a.sit==='infectado'||a.sit==='naover').sort(porHora),
+decididos:()=>E.arquivos.filter(a=>a.decisao).sort((a,b)=>b.decisao.quando.localeCompare(a.decisao.quando)),
+conjuntos:comMaturacao(()=>E.conjuntos.map(doConjunto)),
+conjunto:comMaturacao((n)=>{const c=E.conjuntos.find(x=>x.nome===n);return c?doConjunto(c):null;}),
+versao:(n,v)=>{const c=E.conjuntos.find(x=>x.nome===n);return c?c.versoes.find(x=>String(x.n)===String(v||c.versao))||null:null;},
+mudaram:()=>E.conjuntos.filter(c=>c.mudou),
+pastas:()=>E.pastas,propostas:()=>E.propostas,links:()=>E.links,link:(id)=>E.links.find(l=>l.id===id||l.chave===id)||null,
+contas:()=>E.contas,convites:()=>E.convites,pessoas:()=>Object.values(E.pessoas),regras:()=>E.regras,
+processos:comMaturacao(()=>E.processos),processo:comMaturacao((id)=>E.processos.find(p=>p.id===id)||null),
+destinos:()=>E.destinos,pendentesDe,situacaoDoDestino,
+// a régua da comporta de um processamento ou entrega: fecha na etapa onde parou (k: bad, stop, aviso, run ou ok)
+regua:(etapa,k,info,entrega)=>{const l=['Receber','Vírus','Conferir regras','Liberar'].concat(entrega?['Entregar']:[]),i=Math.max(0,l.indexOf(etapa));return l.map((n,j)=>({nome:n,info:j===i?info:j<i||k==='ok'?'passou':'não chegou',e:k==='ok'||j<i?'ok':j>i?'off':k}));},
+trilha:comMaturacao((f)=>E.eventos.filter(f||(()=>true)).slice().sort((a,b)=>b.n-a.n)),
+totalDaTrilha:()=>E.eventos.reduce((m,e)=>Math.max(m,e.n),0),
+avisos:()=>{const l=E.lidos[eu().id]||[],g=E.guardados[eu().id]||{};const agora=(a)=>{if(!a.ref.startsWith('wh_'))return a.texto;const d=E.destinos.find(x=>x.id===a.ref),n=d?pendentesDe(d):[];return n.length?n.length+(n.length===1?' evento pendente, ':' eventos pendentes, ')+n.reduce((s,e)=>s+e.tent.length,0)+' tentativas com erro.':'Nenhum evento pendente agora.';};
+return E.avisos.filter(a=>nivel()>=(a.nivel||1)&&(!a.para||a.para===eu().id)&&g[a.id]!=='excluido').map(a=>Object.assign({},a,{texto:agora(a),lido:l.includes(a.id)||(a.id in g?g[a.id]==='arquivado':!!a.arq),arquivado:a.id in g?g[a.id]==='arquivado':!!a.arq}));},
+naoLidos:()=>sg.avisos().filter(a=>!a.lido&&!a.arquivado).length+sg.pedidosParaMim().length,
+pedidosParaMim:()=>E.pedidos.filter(p=>p.sit==='enviado'&&p.para.includes(eu().id)),meusPedidos:()=>E.pedidos.filter(p=>p.de===eu().id),
+pedidoAberto:(sobre,tipo)=>E.pedidos.find(p=>p.sit==='enviado'&&p.sobre===sobre&&p.de===eu().id&&(!tipo||p.tipo===tipo))||null,
+procurar,lembrar:(k,v)=>mudar(()=>{E.memoria[k]=v;}),lembrado:(k,padrao)=>k in E.memoria?E.memoria[k]:padrao,
+// arquivos
+recusar:(id,motivo)=>mudar(()=>{exige(2,'Recusar');const a=achar(E.arquivos,'id',id,'Arquivo');if(a.sit!=='retido')nao('Este arquivo não está mais retido.');a.sit='recusado';a.decisao={tipo:'recusado',quem:eu().id,quando:AGORA,motivo:texto(motivo)};return {a};},(r)=>({acao:'file.reject',alvo:r.a.nome,motivo:r.a.decisao.motivo,mudou:'- situação: retido\n+ situação: recusado',ref:r.a.id})),
+liberar:(id,motivo,codigo)=>mudar(()=>{exige(2,'Liberar');const a=achar(E.arquivos,'id',id,'Arquivo');if(a.sit!=='retido')nao('Este arquivo não está mais retido.');if(!a.libera)nao('Ninguém pode liberar este arquivo. '+a.motivo);const m=texto(motivo);fator(codigo);a.sit='disponivel';a.decisao={tipo:'liberado',quem:eu().id,quando:AGORA,motivo:m};publicar(a);return {a};},(r)=>({acao:'file.release',alvo:r.a.nome,motivo:r.a.decisao.motivo,mudou:'- situação: retido\n+ situação: disponível',ref:r.a.id})),
+apagar:(id,motivo,codigo)=>mudar(()=>{exige(3,'Apagar conteúdo');const a=achar(E.arquivos,'id',id,'Arquivo');if(/^apaga/.test(a.sit))nao('O conteúdo já foi apagado.');const m=texto(motivo);fator(codigo);const de=SIT[a.sit][0].toLowerCase();a.sit='apagando';a.ap=Date.now();delete a.proxima;delete a.fila;a.decisao={tipo:'apagado',quem:eu().id,quando:AGORA,motivo:m};return {a,de};},(r)=>({acao:'file.purge',alvo:r.a.nome,motivo:r.a.decisao.motivo,mudou:'- situação: '+r.de+'\n+ situação: apagando conteúdo',ref:r.a.id})),
+verificarDeNovo:(id)=>mudar(()=>{const a=achar(E.arquivos,'id',id,'Arquivo');if(!['retido','naover'].includes(a.sit))nao('Só um retido ou não verificado passa por nova verificação.');a.fim=a.sit;a.sit='verificando';a.t0=Date.now();return {a};},(r)=>({acao:'file.rescan',alvo:r.a.nome,ref:r.a.id})),
+receber:(x)=>{const doLink=()=>E.links.find(k=>k.id===x.link&&k.sit==='ativo');return mudar(()=>{const n=texto(x.nome,'Escolha um arquivo.');if(x.conj===undefined||x.conj===null)nao('Escolha o conjunto, ou marque “Sem conjunto”.');if(x.conj)achar(E.conjuntos,'nome',x.conj,'Conjunto');const canal=x.canal||'Envio web',tam=x.tam||'2 MB',mb=x.mb===undefined?mbDe(tam):+x.mb,L=x.link?doLink():null;if(x.link&&!L)nao('Este link não está ativo.');const j=julgar(n,mb,x.conj,CANAL[canal]);if(j.nega&&!x.fim)nao(j.nega);const cheio=estourou(mb);if(cheio)nao(cheio);const d=x.fim?x:j;
+const a={id:novoId('fil_v'),nome:n,sit:'verificando',conj:x.conj||'',canal,origem:x.origem||eu().nome,hora:AGORA,tam,hash:novoHash(),linhas:x.linhas||null,quarentena:x.quarentena||0,fim:d.fim||'disponivel',curto:d.curto||'',motivo:d.motivo||'',libera:d.libera!==false,t0:Date.now(),visita:true,link:x.link||null};if(!x.link)a.por=x.por||eu().id;if(d.caso)a.caso=d.caso;if(d.seminsp)a.depoisSemInsp=true;E.arquivos.unshift(a);if(L){L.usado++;L.ultimo='14:06';L.mbUsado=Math.round((L.mbUsado+mb)*10)/10;}return {id:a.id,a,fora:!!x.link};},(r)=>({quem:r.fora?'remetente não identificado':undefined,acao:'file.receive',alvo:r.a.nome,motivo:r.a.canal+(r.a.origem?', '+r.a.origem:''),mudou:'+ situação: verificando vírus',ref:r.a.id}),()=>!!doLink());},
+emitirEndereco:(id,variante)=>mudar(()=>{const a=achar(E.arquivos,'id',id,'Arquivo');if(a.sit!=='disponivel')nao('Este arquivo não está disponível.');if((variante==='real'||a.seminsp)&&!eu().reais)nao('Exige a permissão dados reais. Quem concede: Marina Costa ou Carla Nunes.');return {a};},(r)=>({acao:'artifact.issue',alvo:r.a.nome,motivo:'Variante '+(variante==='real'?'real':'pseudonimizada')+'.',mudou:'+ endereço emitido, 5 min',ref:r.a.id})),
+// conjuntos e contratos
+criarConjunto:(x)=>mudar(()=>{const n=String(x.nome||'').trim();if(!/^[a-z][a-z0-9_]{2,39}$/.test(n))nao('Use minúsculas, números e _, de 3 a 40, começando por letra.');if(E.conjuntos.some(c=>c.nome===n))nao('Já existe um conjunto com este nome.');E.conjuntos.push({nome:n,area:x.area||'novo',versao:0,linhas:null,ultima:'',canal:x.canal||'',cadencia:x.cadencia||'Sem horário',contrato:0,destino:'',sit:'ok',titulo:'Aguardando',detalhe:'nenhuma entrega ainda',politica:x.politica||'avisar',versoes:[],visita:true});return {id:n};},(r)=>({acao:'dataset.create',alvo:r.id,mudou:'+ conjunto '+r.id,ref:r.id})),
+politica:(n,v)=>mudar(()=>{exige(3,'Mudar a política de esquema');const c=achar(E.conjuntos,'nome',n,'Conjunto');const N={aceitar:'Aceitar',avisar:'Avisar',reter:'Reter o arquivo'};if(!N[v])nao('Escolha uma opção.');if(c.politica===v)nao('A política já é essa.');const de=N[c.politica];c.politica=v;return {de,para:N[v]};},(r)=>({acao:'dataset.policy',alvo:n,mudou:'- quando o esquema mudar: '+r.de+'\n+ quando o esquema mudar: '+r.para,ref:n})),
+propor:(n,conteudo)=>mudar(()=>{exige(3,'Propor contrato pela tela');const c=achar(E.conjuntos,'nome',n,'Conjunto');const v=Math.max(c.contrato,...E.propostas.filter(p=>p.conj===n).map(p=>p.versao))+1;const p={id:'prop_'+n+'_'+v,conj:n,versao:v,conta:'',por:eu().id,quando:AGORA,sit:'aberta',motivo:'',quem:null,conteudo:conteudo||null};E.propostas.push(p);return {id:p.id,v};},(r)=>({acao:'contract.propose',alvo:n+', contrato v'+r.v,mudou:'+ proposta: v'+r.v,ref:n})),
+ativarProposta:(id,codigo)=>mudar(()=>{exige(3,'Ativar contrato');const p=achar(E.propostas,'id',id,'Proposta');if(p.sit!=='aberta')nao('Esta proposta já foi respondida.');fator(codigo);const c=achar(E.conjuntos,'nome',p.conj,'Conjunto');const de=c.contrato;c.contrato=p.versao;p.sit='ativa';p.quem=eu().id;p.em=AGORA;return {p,de};},(r)=>({acao:'contract.activate',alvo:r.p.conj+', contrato v'+r.p.versao,mudou:'- ativo: v'+r.de+'\n+ ativo: v'+r.p.versao,ref:r.p.conj})),
+recusarProposta:(id,motivo)=>mudar(()=>{exige(3,'Recusar proposta');const p=achar(E.propostas,'id',id,'Proposta');if(p.sit!=='aberta')nao('Esta proposta já foi respondida.');p.motivo=texto(motivo);p.sit='recusada';p.quem=eu().id;p.em=AGORA;return {p};},(r)=>({acao:'contract.refuse',alvo:r.p.conj+', contrato v'+r.p.versao,motivo:r.p.motivo,mudou:'- proposta: aberta\n+ proposta: recusada',ref:r.p.conj})),
+autorDaProposta:(p)=>p.conta?'Proposta pela conta '+p.conta+', criada por '+nome(p.por):'Proposta por '+nome(p.por),
+// links
+criarLink:(x)=>mudar(()=>{const n=texto(x.nome,'Escreva o nome do pedido.'),q=texto(x.quem,'Diga quem está pedindo.');if([n,q,x.contato||''].some(v=>v.length>80))nao('Use até 80 letras em cada texto.');if(x.conj===undefined||x.conj===null)nao('Escolha o conjunto, ou marque “Sem conjunto”.');const d=x.dias||7,v=new Date(Date.UTC(2026,11,24+d));const l={id:novoId('lnk_v'),nome:n,conj:x.conj,usado:0,max:+x.max||20,mbUsado:0,mb:+x.mb||500,vence:String(v.getUTCDate()).padStart(2,'0')+'/'+String(v.getUTCMonth()+1).padStart(2,'0'),falta:'vence em '+d+(d===1?' dia':' dias'),ultimo:'',por:eu().id,tipos:x.tipos||'CSV, XLSX, Parquet',sit:'ativo',chave:Math.random().toString(36).slice(2,6)+'-'+Math.random().toString(36).slice(2,6),quem:q,contato:x.contato||'',visita:true};E.links.unshift(l);return {id:l.id,l};},(r)=>({acao:'link.create',alvo:r.l.nome,mudou:'+ vence em '+r.l.vence+', até '+r.l.max+' envios',ref:r.l.id})),
+enderecoDoLink:(l)=>'https://streamgate.example/enviar#'+l.chave,
+copiarLink:(id)=>mudar(()=>{const l=achar(E.links,'id',id,'Link');if(l.sit!=='ativo')nao('Este link não está ativo.');return {l,endereco:sg.enderecoDoLink(l)};},(r)=>({acao:'link.copy',alvo:r.l.nome,ref:r.l.id})),
+trocarLink:(id)=>mudar(()=>{const l=achar(E.links,'id',id,'Link');if(l.por!==eu().id)exige(2,'Trocar o endereço de outra pessoa');if(l.sit!=='ativo')nao('Este link não está ativo.');l.chave=Math.random().toString(36).slice(2,6)+'-'+Math.random().toString(36).slice(2,6);return {l,endereco:sg.enderecoDoLink(l)};},(r)=>({acao:'link.rotate',alvo:r.l.nome,mudou:'- endereço anterior deixou de valer\n+ endereço novo',ref:r.l.id})),
+revogarLink:(id)=>mudar(()=>{const l=achar(E.links,'id',id,'Link');if(l.por!==eu().id)exige(2,'Revogar o link de outra pessoa');if(l.sit!=='ativo')nao('Este link não está ativo.');l.sit='revogado';l.falta='';return {l};},(r)=>({acao:'link.revoke',alvo:r.l.nome,mudou:'- situação: ativo\n+ situação: revogado',ref:r.l.id})),
+// contas de serviço
+criarConta:(x,codigo)=>mudar(()=>{exige(3,'Criar conta de serviço');if(!/^[a-z0-9-]{3,40}$/.test(x.nome||''))nao('Nome com minúsculas, números e hífen, de 3 a 40.');if(E.contas.some(k=>k.nome===x.nome))nao('Já existe uma conta com este nome.');if(!(x.escopos||[]).length)nao('Marque pelo menos uma permissão.');if(x.escopos.includes('dados:baixar_reais')&&!sg.eu.concedeReais)nao('Só quem tem dados reais concede esta permissão: Marina Costa ou Carla Nunes.');fator(codigo);E.contas.push({nome:x.nome,escopos:x.escopos,dias:+x.dias||90,de:+x.dias||90,uso:'nunca usada',por:eu().id,sit:'ativa',visita:true});return {id:x.nome,token:'sgk_DEMO_ficticio_'+Math.random().toString(36).slice(2,8)};},(r)=>({acao:'account.create',alvo:r.id,mudou:'+ permissões: '+x.escopos.join(', '),ref:r.id})),
+trocarConta:(n,codigo)=>mudar(()=>{exige(3,'Trocar a chave');const k=achar(E.contas,'nome',n,'Conta');if(k.sit!=='ativa')nao('Esta conta foi revogada.');fator(codigo);k.dias=k.de;k.uso='chave nova ainda sem uso';return {token:'sgk_DEMO_ficticio_'+Math.random().toString(36).slice(2,8)};},{acao:'account.rotate',alvo:n,ref:n}),
+revogarConta:(n,motivo,codigo)=>mudar(()=>{exige(3,'Revogar conta de serviço');const k=achar(E.contas,'nome',n,'Conta');if(k.sit!=='ativa')nao('Esta conta já foi revogada.');const m=texto(motivo);fator(codigo);k.sit='revogada';return {m};},(r)=>({acao:'account.revoke',alvo:n,motivo:r.m,mudou:'- situação: ativa\n+ situação: revogada',ref:n})),
+assumirConta:(n,codigo)=>mudar(()=>{exige(3,'Assumir conta de serviço');const k=achar(E.contas,'nome',n,'Conta');if(k.sit!=='ativa')nao('Esta conta foi revogada.');if(k.escopos.includes('dados:baixar_reais')&&!eu().reais)nao('Esta conta baixa dado real. Só quem tem dados reais assume.');fator(codigo);const de=k.antes||(k.por?nome(k.por):'ninguém');k.por=eu().id;k.dias=k.de;k.uso='chave nova ainda sem uso';return {token:'sgk_DEMO_ficticio_'+Math.random().toString(36).slice(2,8),de};},(r)=>({acao:'account.adopt',alvo:n,mudou:'- responsável: '+r.de+'\n+ responsável: '+eu().nome+'\n+ chave trocada',ref:n})),
+// pessoas
+convidar:(mail,papel)=>mudar(()=>{exige(3,'Convidar');const m=String(mail||'').trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(m))nao('Informe um e-mail completo.');if(E.convites.some(c=>c.mail===m)||E.pessoas[m.split('@')[0]])nao('Esta pessoa já tem acesso ou convite.');if(papel==='owner')nao('Proprietário não entra por convite.');if(papel==='admin'&&nivel()<4)nao('Só um Proprietário convida Administradores.');E.convites.unshift({mail:m,papel:papel||'operator',sit:'Enviado',visita:true});return {id:m};},(r)=>({acao:'member.invite',alvo:r.id,mudou:'+ papel: '+PAPEL[papel||'operator'],ref:r.id})),
+reenviarConvite:(m)=>mudar(()=>{exige(3,'Reenviar convite');achar(E.convites,'mail',m,'Convite').sit='Enviado';},{acao:'member.invite.resend',alvo:m,ref:m}),
+removerConvite:(m)=>mudar(()=>{exige(3,'Remover convite');achar(E.convites,'mail',m,'Convite');E.convites=E.convites.filter(c=>c.mail!==m);},{acao:'member.invite.remove',alvo:m,ref:m}),
+mudarPapel:(id,papel)=>mudar(()=>{exige(3,'Mudar papel');const p=E.pessoas[id]||nao('Pessoa não encontrada.');if(id===eu().id)nao('Você não muda o próprio papel.');if((papel==='owner'||papel==='admin'||NIVEL[p.papel]>=3)&&nivel()<4)nao('Só um Proprietário muda Administradores e Proprietários.');if(p.papel==='owner'&&Object.values(E.pessoas).filter(x=>x.papel==='owner').length<2)nao('É o último Proprietário. Promova outra pessoa antes.');const de=PAPEL[p.papel],sai=p.papel==='owner'&&papel!=='owner',vira=papel==='owner'&&p.papel!=='owner';p.papel=papel;
+// dado real vem com o papel de Proprietário e vai embora com ele; para continuar, é preciso uma concessão com prazo
+if(sai||vira){p.reais=vira;['reaisAte','reaisDe','reaisPor','reaisVenceu'].forEach(k=>delete p[k]);E.avisos=E.avisos.filter(a=>a.ref!=='reais_'+id);}return {p,de,sai};},(r)=>({acao:'member.role',alvo:r.p.nome,mudou:'- papel: '+r.de+'\n+ papel: '+PAPEL[r.p.papel]+(r.sai?'\n- dados reais: sim\n+ dados reais: não':''),ref:id})),
+// prazo: 7, 30 (padrão) ou 90 dias; 0 é sem prazo. Renovar é conceder de novo.
+diaEm:(n)=>new Date(Date.parse(HOJE.slice(0,10)+'T00:00:00Z')+n*864e5).toISOString().slice(0,10),
+prazoReais:(p)=>{const dm=(d)=>d.slice(8,10)+'/'+d.slice(5,7);if(p.papel==='owner')return {e:'dono',t:'sem prazo'};if(p.reais&&p.reaisAte){const dias=Math.round((Date.parse(p.reaisAte)-Date.parse(HOJE.slice(0,10)))/864e5);return {e:dias<=3?'perto':'ok',dias,ate:dm(p.reaisAte),t:'até '+dm(p.reaisAte)};}if(p.reais)return {e:'aberto',t:'sem prazo'};if(p.reaisVenceu)return {e:'venceu',ate:dm(p.reaisVenceu),t:'venceu em '+dm(p.reaisVenceu)};return {e:'nao',t:''};},
+dadosReais:(id,dar,motivo,codigo,prazo)=>mudar(()=>{const dias=prazo===undefined?30:+prazo;if(dar&&![0,7,30,90].includes(dias))nao('Escolha 7, 30 ou 90 dias, ou sem prazo.');const p=E.pessoas[id]||nao('Pessoa não encontrada.');if(!sg.eu.concedeReais)nao('Quem concede dados reais: Marina Costa ou Carla Nunes.');if(id===eu().id)nao('Ninguém muda isto para si.');if(p.papel==='owner')nao('Proprietário sempre tem dados reais.');const m=texto(motivo);fator(codigo);const era=p.reais?sg.prazoReais(p).t:'não';p.reais=!!dar;delete p.reaisAte;delete p.reaisVenceu;delete p.reaisDe;delete p.reaisPor;if(dar){p.reaisPor=eu().id;p.reaisDe=HOJE.slice(0,10);if(dias)p.reaisAte=sg.diaEm(dias);}const fica=dar?sg.prazoReais(p).t:'não';E.avisos=E.avisos.filter(a=>a.ref!=='reais_'+id);
+// quem recebe (ou perde) a permissão fica sabendo, mesmo sem ter pedido
+E.avisos.unshift({id:novoId('av_'),tipo:'Acesso',tom:dar?'info':'hold',hora:AGORA,titulo:dar?'Você recebeu dados reais':'Seu acesso a dados reais foi retirado',texto:(dar?'Concedido por ':'Retirado por ')+eu().nome+(dar?', '+fica:'')+': “'+m+'”',ref:'',para:id});return {p,m,era,fica};},(r)=>({acao:dar?'member.real_data.grant':'member.real_data.revoke',alvo:r.p.nome,motivo:r.m,mudou:'- dados reais: '+r.era+'\n+ dados reais: '+r.fica,ref:id})),
+criadoPor:(id)=>({contas:E.contas.filter(k=>k.por===id&&k.sit==='ativa'),links:E.links.filter(l=>l.por===id&&l.sit==='ativo'),propostas:E.propostas.filter(p=>p.por===id&&p.sit==='aberta')}),
+removerPessoa:(id,escolhas,motivo,codigo)=>mudar(()=>{exige(3,'Remover');const p=E.pessoas[id]||nao('Pessoa não encontrada.');if(id===eu().id)nao('Outra pessoa precisa remover você.');if(NIVEL[p.papel]>=3&&nivel()<4)nao('Só um Proprietário remove Administradores.');if(p.papel==='owner')nao('Promova outra pessoa a Proprietário antes.');const d=sg.criadoPor(id),e=escolhas||{};d.contas.forEach(k=>{if(!e[k.nome])nao('Escolha o que fazer com a conta '+k.nome+'.');});d.links.forEach(l=>{if(!e[l.id])nao('Escolha o que fazer com o link '+l.nome+'.');});const m=texto(motivo);d.contas.forEach(k=>{if(e[k.nome]==='assumir'&&k.escopos.includes('dados:baixar_reais')&&!eu().reais)nao('A conta '+k.nome+' baixa dado real. Só quem tem dados reais assume.');});fator(codigo);
+const chaves={};d.contas.forEach(k=>{if(e[k.nome]==='assumir'){k.por=eu().id;k.dias=k.de;k.uso='chave nova ainda sem uso';chaves[k.nome]='sgk_DEMO_ficticio_'+Math.random().toString(36).slice(2,8);}else k.sit='revogada';});d.links.forEach(l=>{if(e[l.id]==='assumir'){l.por=eu().id;l.chave=Math.random().toString(36).slice(2,6)+'-'+Math.random().toString(36).slice(2,6);}else{l.sit='revogado';l.falta='';}});E.saidos=Object.assign({},E.saidos,{[id]:p.nome+' (removida)'});delete E.pessoas[id];return {p,m,d,chaves};},(r)=>({acao:'member.remove',alvo:r.p.nome,motivo:r.m,mudou:'- acesso à organização\n'+r.d.contas.map(k=>'+ conta '+k.nome+': '+escolhas[k.nome]).concat(r.d.links.map(l=>'+ link '+l.nome+': '+escolhas[l.id])).join('\n'),ref:id})),
+mudarRegras:(x,codigo)=>mudar(()=>{exige(3,'Mudar as regras');const R=E.regras,t=x.tipos||{},l=[];Object.keys(t).forEach(k=>{if(R.tipos[k]!==t[k]){if(k==='exe'&&t[k]!=='recusa')nao('Executáveis são sempre recusados.');l.push('.'+k+': '+R.tipos[k]+' para '+t[k]);R.tipos[k]=t[k];}});Object.keys(x.revisao||{}).forEach(k=>{if(R.revisao[k]!==x.revisao[k]){l.push('revisão em '+k+': '+(x.revisao[k]?'sim':'não'));R.revisao[k]=x.revisao[k];}});if(x.mb&&+x.mb!==R.mb){if(!(+x.mb>=1&&+x.mb<=200))nao('Use um número de 1 a 200.');l.push('tamanho: '+R.mb+' para '+x.mb+' MB');R.mb=+x.mb;}if(!l.length)nao('Nada mudou.');R.versao++;R.historico.unshift({v:R.versao,quem:eu().id,quando:'24/12',que:l.join('; ')});return {l,v:R.versao};},(r)=>({acao:'rules.change',alvo:'regras de entrada v'+r.v,mudou:r.l.map(k=>'+ '+k).join('\n'),ref:'regras'})),
+// operação
+reprocessar:(id)=>mudar(()=>{const p=achar(E.processos,'id',id,'Processamento');if(p.sit==='infectado')nao('Arquivo infectado não é reprocessado.');if(p.sit==='rodando')nao('Já está rodando.');if(p.sit==='concluido')nao('Este processamento já terminou bem.');p.sit='rodando';p.t0=Date.now();p.por=eu().id;p.tent.push({hora:AGORA,ok:false,roda:true,erro:''});return {p};},(r)=>({acao:'job.retry',alvo:r.p.nome,mudou:'+ tentativa '+r.p.tent.length,ref:id})),
+reenviar:(dest,ids)=>mudar(()=>{exige(3,'Reenviar eventos');const d=achar(E.destinos,'id',dest,'Destino');const l=d.entregas.filter(e=>(ids||pendentesDe(d).map(x=>x.id)).includes(e.id));if(!l.length)nao('Não há evento pendente.');l.forEach(e=>e.tent.push([AGORA,200,190,'']));return {d,n:l.length,l};},(r)=>({acao:'webhook.resend',alvo:r.d.nome,motivo:r.n+(r.n===1?' evento':' eventos'),mudou:r.l.map(e=>'+ '+e.id+': 200').join('\n'),ref:dest})),
+criarDestino:(x)=>mudar(()=>{exige(3,'Criar webhook');const d={id:novoId('wh_v'),nome:texto(x.nome,'Dê um nome ao destino.'),url:texto(x.url,'Informe o endereço.'),sit:'ativo',eventos:x.eventos||['file.available'],entregas:[],visita:true};E.destinos.push(d);return {id:d.id,d};},(r)=>({acao:'webhook.create',alvo:r.d.nome,mudou:'+ '+r.d.url,ref:r.d.id})),
+// avisos e pedidos
+ler:(id)=>mudar(()=>{const u=eu().id;E.lidos[u]=(E.lidos[u]||[]).concat(id==='todos'?E.avisos.map(a=>a.id):id);}),
+guardar:(id,como)=>mudar(()=>{const u=eu().id;E.guardados[u]=Object.assign({},E.guardados[u],{[id]:como});}),
+resolver:(id,nota)=>mudar(()=>{const a=achar(E.avisos,'id',id,'Alerta');if(!a.alerta)nao('Este aviso não pede resolução.');if(a.tipo==='Ameaça')exige(2,'Resolver alerta de ameaça');if(a.resolvido)nao('Já foi resolvido.');a.resolvido={quem:eu().id,quando:AGORA,nota:String(nota||'').trim()};return {a};},(r)=>({acao:'alert.resolve',alvo:r.a.titulo,motivo:r.a.resolvido.nota,mudou:'- alerta: aberto\n+ alerta: resolvido',ref:id})),
+pedir:(x)=>mudar(()=>{if(x.tipo==='reexecutar'){const r=sg.reexecutar();if(!r.ok)nao(r.erro);}const t=texto(x.texto,'Escreva o pedido.');if(!(x.para||[]).length)nao('Escolha quem recebe.');if(sg.pedidoAberto(x.sobre,x.tipo))nao('Você já tem este pedido em aberto.');const p={id:novoId('ped_'),tipo:x.tipo,de:eu().id,para:x.para,texto:t,sobre:x.sobre||'',quando:AGORA,sit:'enviado',resposta:'',por:null,em:null};E.pedidos.unshift(p);return {id:p.id,p};},(r)=>({acao:'request.create',alvo:r.p.para.map(nome).join(', '),motivo:r.p.texto,mudou:'+ pedido: enviado',ref:r.p.id})),
+responder:(id,atende,resposta)=>mudar(()=>{const p=achar(E.pedidos,'id',id,'Pedido');if(!p.para.includes(eu().id))nao('Este pedido não é para você.');if(p.sit!=='enviado')nao('Este pedido já foi respondido.');p.sit=atende?'atendido':'recusado';p.resposta=atende?String(resposta||'').trim():texto(resposta,'Escreva por que recusa.');p.por=eu().id;p.em=AGORA;return {p};},(r)=>({acao:'request.answer',alvo:nome(r.p.de),motivo:r.p.resposta,mudou:'- pedido: enviado\n+ pedido: '+r.p.sit,ref:id})),
+exportar:(oque,n)=>mudar(()=>({}),{acao:'audit.export',alvo:oque||'trilha',motivo:(n||0)+' registros'})
+};
+
+// ---- outras abas, voltar do navegador e saída
+window.addEventListener('storage',(e)=>{if(e.key!==CHAVE)return;const o=ler();if(!o){return;}const saiu=E.sessao.aberta&&!o.sessao.aberta;E=o;if(saiu)saiuAqui=true;if(o.sessao.aberta)saiuAqui=false;avisar();});
+window.addEventListener('pageshow',(e)=>{if(!e.persisted)return;const o=ler();if(o)E=o;const T=TELAS[sg.tela];if(T&&!T.publica&&!E.sessao.aberta){document.documentElement.style.visibility='hidden';window.location.replace(url('Entrar'));}else{document.documentElement.style.visibility='';avisar();}});
+document.addEventListener('click',(e)=>{const a=e.target&&e.target.closest&&e.target.closest('a[href]');if(a&&!e.defaultPrevented&&a.target!=='_blank'&&!e.ctrlKey&&!e.metaKey)anotar(a.getAttribute('href'));});
+(window.sgEspera||[]).splice(0).forEach(c=>{vivos.add(c);setTimeout(()=>c.setState({}),0);});
+})();
+
+class Component extends DCLogic {
+renderVals(){
+const sg=window.sg,t=this.props.tela;
+if(!sg||!t)return {mostra:false};
+sg.usar(this);
+const e=sg.estadoDe(t),T=sg.TELAS[t]||{};
+if(e==='ok'||(e==='fora'&&!sg.telaFora))return {mostra:false};
+const quem=sg.pessoas().filter(p=>({operator:1,reviewer:2,admin:3,owner:4})[p.papel]>=T.min).map(p=>p.nome);
+const S={
+fora:['Você saiu.','A sessão terminou neste navegador. Entre de novo para continuar.','','Entrar','Entrar',{}],
+negado:['Esta tela é de '+(T.min===2?'Revisor ou acima.':'Administrador ou Proprietário.'),'Você está como '+sg.eu.papelNome+'. Podem abrir: '+quem.join(', ')+'.','','Ir ao Início','Palco',{}],
+semarquivo:['Arquivo não encontrado.','Nenhum arquivo desta organização tem este endereço. Nada foi aberto no lugar dele.',sg.q('id'),'Ver todos os arquivos','Ingestao',{}],
+semconjunto:['Conjunto não encontrado.','Nenhum conjunto de dados desta organização tem este nome.',sg.q('c'),'Ver todos os conjuntos','Datasets',{}],
+semdetalhe:(()=>{const c=sg.conjunto(sg.nomeConjunto)||{};return [c.nome,(c.detalhe?c.titulo+': '+c.detalhe+'. ':'')+'Última entrega: '+(sg.hora(c.ultima)||'nenhuma')+'. '+c.cadencia+'. Contrato: '+(c.contrato?'v'+c.contrato+' ativo':'sem contrato')+'.','Esta demonstração só traz o detalhe de vendas_filiais.','Ver todos os conjuntos','Datasets',{}];})(),
+semversao:['Versão não encontrada.','O conjunto existe, mas esta versão não está nele.',sg.q('c')+' v'+sg.q('v'),'Abrir a mais recente',t,{c:sg.q('c')}]}[e];
+return {mostra:true,abas:e==='semdetalhe',dentro:e!=='fora',titulo:S[0],texto:S[1],detalhe:S[2],temDetalhe:!!S[2],rotulo:S[3],href:sg.url(S[4],S[5]),ao:()=>{}};
+}
+}
+</script>
+</body>
+</html>

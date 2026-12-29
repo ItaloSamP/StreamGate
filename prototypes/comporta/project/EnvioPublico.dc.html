@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>streamgate, envio público</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+*{box-sizing:border-box}
+a{color:#C8F560}a:hover{color:#E4FFA8}
+button{font:inherit;cursor:pointer;color:inherit}
+input,textarea,select{font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:3px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.app{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.bare{min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.railw{flex:none;display:flex}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+main{padding:22px clamp(14px,3vw,40px) 90px;display:flex;flex-direction:column;gap:20px;min-width:0;flex:1}
+.stage{background:radial-gradient(900px 460px at 70% 40%,#0F3A40 0%,#08232A 46%,#061A1E 100%);border:1px solid rgba(143,179,174,.16);border-radius:24px;padding:clamp(16px,2.4vw,30px);box-shadow:0 30px 70px rgba(0,0,0,.4);position:relative}
+.h1{margin:0;font:800 clamp(23px,2.2vw,31px)/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere}
+.h2{margin:0;font:700 24px/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.h3{margin:0;font:700 17px/1.25 'Bricolage Grotesque',sans-serif}
+.sub{margin:0;color:#9FC0BB;font-size:16px}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px}
+.big{font:700 34px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.dim{color:#9FC0BB}
+.paper{background:#F6F9F7;color:#0C1F22;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);min-width:0}
+.paper a,.drawer a,.modal a{color:#0B5563}
+.paper .dim,.drawer .dim,.modal .dim{color:#4A6366}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.push{margin-left:auto}
+.btn{min-height:42px;border-radius:99px;border:1px solid transparent;padding:6px 18px;font-weight:600;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.sm{min-height:36px;padding:4px 14px;font-size:14px}
+.lime,.paper a.lime,.drawer a.lime,.modal a.lime{background:#C8F560;color:#041316}.lime:hover{background:#E4FFA8;color:#041316}
+.ink,.paper a.ink,.drawer a.ink,.modal a.ink{background:#071A1E;color:#fff}.ink:hover{background:#153238;color:#fff}
+.line{border-color:#B9C9C4;background:#fff;color:#0C1F22}.line:hover{border-color:#0C1F22}
+.paper a.line,.drawer a.line,.modal a.line{color:#0C1F22}
+.ghost,.paper .stage a.ghost{border-color:rgba(143,179,174,.34);color:#E6F2EE}.ghost:hover{background:rgba(200,245,96,.12);color:#fff}
+.danger{background:#8A1F12;color:#fff}
+.btn.off{background:#E2EAE7;color:#5C7174;border-color:#CBD8D4;cursor:not-allowed}
+.txt{background:none;border:0;padding:4px 0;font-weight:600;color:#0B5563;text-decoration:underline;text-underline-offset:3px}
+.stage .txt,.dark .txt{color:#C8F560}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22}
+.tag{display:inline-flex;align-items:center;gap:7px;border-radius:8px;padding:3px 10px;font-weight:600;font-size:14px;white-space:nowrap;background:#E2EAE7;color:#2F4C4F}
+.tag.ok{background:#DDF4E6;color:#0E5B37}.tag.hold{background:#FFEBCB;color:#6B4200}.tag.bad{background:#FFE1DC;color:#8A1F12}.tag.info{background:#E3ECFF;color:#173B8C}
+.tag:before{content:'';width:7px;height:7px;background:currentColor;border-radius:99px}
+.tag.bad:before{border-radius:1px}.tag.info:before{transform:rotate(45deg);border-radius:1px}.tag.ok:before{height:4px;width:9px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #CBD8D4;padding:0 6px;scrollbar-width:thin}
+.tab{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px 10px;color:#3A5052;font-weight:600}
+.tab.on{color:#0C1F22;border-color:#0C1F22}
+.chip{min-height:36px;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22;padding:4px 14px;font-size:14px}
+.chip.on{background:#071A1E;border-color:#071A1E;color:#fff}
+.stage .chip{background:rgba(230,242,238,.06);border-color:rgba(143,179,174,.3);color:#E6F2EE}
+.stage .chip.on{background:#C8F560;border-color:#C8F560;color:#041316}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label{font-weight:600}
+.inp{width:100%;min-height:44px;border:1px solid #B9C9C4;border-radius:10px;padding:8px 12px;background:#fff;color:#0C1F22}
+textarea.inp{min-height:88px;resize:vertical}
+.err{color:#8A1F12;font-weight:600;margin:0}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7;color:#0C1F22;margin:0}
+.note.hold{background:#FFEBCB;color:#4D3000}.note.bad{background:#FFE1DC;color:#6E170C}.note.ok{background:#DDF4E6;color:#0A4429}.note.info{background:#E3ECFF;color:#10275F}
+.code{margin:0;background:#071A1E;color:#D7F5EE;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.overlay{position:fixed;inset:0;background:rgba(2,10,12,.64);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.overlay.side{justify-content:flex-end;padding:0}
+.modal{width:min(480px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#F6F9F7;color:#0C1F22;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px;animation:rise .2s both;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.drawer{width:min(500px,100%);height:100%;overflow:auto;background:#F6F9F7;color:#0C1F22;padding:24px;display:flex;flex-direction:column;gap:16px;animation:slide .25s both}
+.drawer>*,.modal>*{flex:none}
+.pop{position:absolute;z-index:20;background:#fff;color:#0C1F22;border-radius:14px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.45);border:1px solid #CBD8D4;width:min(320px,86vw);display:flex;flex-direction:column;gap:6px;animation:rise .18s both}
+.anchor{position:relative;display:inline-block}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;z-index:70;width:max-content;max-width:calc(100vw - 24px);text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.scen{position:fixed;right:14px;bottom:14px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.scen-btn{min-height:36px;border-radius:99px;border:1px dashed rgba(143,179,174,.6);background:#0E282E;color:#CFE3DE;padding:4px 14px;font-size:14px}
+.scen-pop{background:#0E282E;border:1px solid rgba(143,179,174,.34);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;width:250px;max-height:70vh;overflow:auto;color:#E6F2EE}
+.scen-pop b{padding:4px 8px;font-size:14px;color:#9FC0BB}
+.scen-pop button{flex:none;text-align:left;background:none;border:0;border-radius:8px;padding:8px}
+.scen-pop button:hover{background:rgba(200,245,96,.12)}
+.scen-pop button.on{background:#C8F560;color:#041316;font-weight:600}
+.tbl{overflow-x:auto}
+.tr{display:grid;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #E2EAE7;min-height:56px}
+.tr.th{min-height:40px;border-top:0;color:#4A6366;font-weight:600;font-size:14px}
+.tr:not(.th):hover{background:#EDF1EE}
+.tr>*{min-width:0;overflow-wrap:anywhere}
+.name{background:none;border:0;padding:6px 0;text-align:left;font:500 14px 'IBM Plex Mono',monospace;color:#0C1F22;overflow-wrap:anywhere}
+.name:hover{color:#0B5563;text-decoration:underline}
+.check{width:24px;height:24px;flex:none;border-radius:6px;border:2px solid #6B8083;background:#fff;padding:0;font:700 14px/1 'IBM Plex Sans';color:#fff}
+.check[aria-checked="true"],.check[aria-checked="mixed"]{background:#071A1E;border-color:#071A1E}
+.kv{display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:6px 12px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;overflow-wrap:anywhere}
+.skel{border-radius:10px;background:linear-gradient(90deg,#10343A,#1A4A50,#10343A);background-size:200% 100%;animation:sk 1.4s linear infinite;height:18px}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes sk{to{background-position:-200% 0}}
+@keyframes flow{from{background-position:0 0}to{background-position:36px 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.app main{padding-bottom:96px}
+.app .toast{bottom:80px}
+.hide-sm{display:none!important}
+.drawer,.modal{padding:18px}
+.tag{white-space:normal;overflow-wrap:normal;word-break:normal}
+}
+.form a,.card a,.pop a{color:#0B5563}.card a.ink,.form a.ink{color:#fff}.card a.line,.form a.line{color:#0C1F22}
+.form .dim,.card .dim,.pop .dim{color:#4A6366}
+.form .txt,.card .txt{color:#0B5563}
+.paper{position:relative}
+.btn{min-height:44px}.btn.sm{min-height:40px}.x{width:44px;height:44px}
+.btn.falta{background:#FFF6E6;color:#5A3700;border:1px dashed #8A5A00}
+.stage .btn.falta{background:rgba(255,194,102,.1);color:#FFE3B5;border-color:#FFC266}
+.stage .err{color:#FFC1B8}
+.mono-c{font:500 14px 'IBM Plex Mono',monospace}
+.chip{min-height:40px}
+.vaz{font-style:normal;color:#9FC0BB}
+.scen-pop a{padding:8px;color:#C8F560}
+@media (max-width:640px){.btn.sm,.chip,.txt,.name{min-height:44px}.scen-pop button{min-height:44px}}
+.abre{cursor:pointer;min-height:44px;display:list-item;padding:11px 0;color:#C8F560;font-weight:600;width:max-content}
+#ne:focus{outline:none}#ne{scroll-margin-top:24px}
+.toast{pointer-events:none}
+.modal .end span,.modal .mono{overflow-wrap:anywhere}
+.app:has(.drawer,.modal) .scen{visibility:hidden}
+.pub{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 16px 90px;background:radial-gradient(900px 600px at 50% 0%,#0F3A40,#08232A 45%,#041316 80%)}
+.card{width:min(560px,100%);background:#F6F9F7;color:#0C1F22;border-radius:26px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.gatehead{background:#071A1E;height:84px;position:relative;overflow:hidden}
+.gatehead .post{position:absolute;left:68%;width:10px;height:36px;border-radius:9px;background:#C8F560;box-shadow:0 0 30px 6px rgba(200,245,96,.35);transition:height .5s}
+.pkt{position:absolute;top:32px;height:20px;border-radius:8px;transition:left .8s cubic-bezier(.3,.8,.3,1),background .3s}
+.pede{background:#071A1E;color:#E6F2EE;padding:0 24px 20px;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.pede p{margin:0;font-size:16px}
+.body{padding:24px;display:flex;flex-direction:column;gap:14px;font-size:16px}
+.body p{margin:0}
+.drop{position:relative;border:2px dashed #5C777A;border-radius:16px;padding:30px 16px;text-align:center;display:flex;flex-direction:column;gap:6px;background:#fff}
+.drop:hover{border-color:#0B5563}
+.drop .toque{display:none}@media (pointer:coarse){.drop .toque{display:inline}.drop .mouse{display:none}}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop:focus-within{outline:2px solid #0B5563;outline-offset:3px}
+.prog{height:12px;border-radius:99px;background:#D5E0DC;overflow:hidden}.prog i{display:block;height:100%;background:#0B5563;transition:width .3s}
+.pub .card :focus-visible{outline-color:#0B5563}
+.pub .card .ghost{color:#0C1F22}
+.demo{border:2px dashed #8A5A00;border-radius:14px;padding:12px 14px}
+.demo .txt{min-height:44px;margin-right:18px}
+.env{border-top:1px solid #CBD8D4;padding:12px 0 0}
+@media (min-width:641px){.app .scen,.scen{left:8px;right:auto;bottom:14px;align-items:flex-start}.scen-btn{width:76px;padding:4px 0}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="EnvioPublico" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="bare">
+<main class="pub">
+  <span style="font:800 22px 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em">stream<span style="color:#C8F560">|</span>gate</span>
+  <div class="card">
+    <div class="gatehead" aria-hidden="true"><span class="post" style="{{postA}}"></span><span class="post" style="{{postB}}"></span><span class="pkt" style="{{pkt}}"></span></div>
+    <sc-if value="{{vale}}" hint-placeholder-val="{{true}}">
+      <div class="pede"><p style="color:#9FC0BB">{{org}} pede</p><p style="font:700 22px/1.2 'Bricolage Grotesque',sans-serif">{{pedido}}</p><p>Quem pede: {{quem}}</p><sc-if value="{{temContato}}" hint-placeholder-val="{{false}}"><p>Contato: {{contato}}</p></sc-if></div>
+    </sc-if>
+    <div class="body">
+      <h1 class="h1" style="font-size:30px" aria-live="polite">{{h1}}</h1>
+      <sc-if value="{{temTexto}}" hint-placeholder-val="{{false}}"><p>{{texto}}</p></sc-if>
+
+      <sc-if value="{{temEnviados}}" hint-placeholder-val="{{false}}"><div class="stack" style="gap:12px"><b>Você enviou nesta página</b><sc-for list="{{enviados}}" as="v" hint-placeholder-count="1"><div class="env row"><div style="flex:1 1 200px;min-width:0"><span class="mono" style="overflow-wrap:anywhere;font-weight:500">{{v.nome}}</span><br><span class="dim">{{v.tam}}, às {{v.hora}}</span></div><span class="{{v.tag}}">{{v.sit}}</span></div></sc-for></div></sc-if>
+
+      <sc-if value="{{pick_}}" hint-placeholder-val="{{false}}">
+        <div class="drop"><span class="h3" style="font-size:18px"><span class="toque">Toque para escolher o arquivo</span><span class="mouse">Escolha um arquivo ou solte aqui</span></span><span class="dim">{{tipos}}. Até {{maxMb}} MB.</span><label class="sr" for="f">Escolher arquivo</label><input id="f" type="file" accept="{{accept}}" onChange="{{chosen}}"></div>
+        <div class="demo"><b>Demonstração</b><span class="dim" style="margin-left:8px">Sem arquivo à mão?</span><br><sc-for list="{{amostras}}" as="a" hint-placeholder-count="2"><button class="txt mono" onClick="{{a.go}}">{{a.nome}}</button></sc-for></div>
+      </sc-if>
+
+      <sc-if value="{{chosen_}}" hint-placeholder-val="{{false}}">
+        <div class="row note" style="background:#fff;border:1px solid #CBD8D4;flex-wrap:nowrap"><span class="mono" style="min-width:0;overflow-wrap:anywhere">{{file}}</span><span class="mono dim push" style="flex:none">{{size}}</span></div>
+        <button class="btn ink" onClick="{{send}}">Enviar para {{org}}</button>
+        <button class="btn line" onClick="{{reset}}">Trocar arquivo</button>
+      </sc-if>
+
+      <sc-if value="{{up_}}" hint-placeholder-val="{{false}}">
+        <span class="mono" style="overflow-wrap:anywhere">{{file}}</span>
+        <div class="prog" role="progressbar" aria-label="Progresso do envio" aria-valuenow="{{pct}}" aria-valuemin="0" aria-valuemax="100"><i style="{{bar}}"></i></div>
+        <p>{{pct}}% enviado. Mantenha esta página aberta.</p>
+        <button class="btn line" onClick="{{reset}}">Cancelar</button>
+      </sc-if>
+
+      <sc-if value="{{temBtn}}" hint-placeholder-val="{{false}}"><button class="btn ink" onClick="{{act}}">{{btn}}</button></sc-if>
+      <sc-if value="{{receipt}}" hint-placeholder-val="{{false}}"><button class="btn line" onClick="{{confirma}}">Copiar confirmação para avisar quem pediu</button></sc-if>
+      <sc-if value="{{temErrado}}" hint-placeholder-val="{{false}}"><p class="note hold">{{errado}}</p></sc-if>
+      <sc-if value="{{receipt}}" hint-placeholder-val="{{false}}"><p class="dim">A situação muda sozinha aqui por 30 minutos. Se você fechar a página, ela não volta a mostrar este envio.</p></sc-if>
+    </div>
+  </div>
+  <p class="dim" style="margin:0;max-width:520px;text-align:center">Você só envia. Quem tem este endereço não vê nem baixa o que foi enviado. Demonstração com dados fictícios.</p>
+</main>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div role="status" class="toast">{{toast}}</div></sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+flash(t,extra){this.setState({modal:null,toast:t,...(extra||{})});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:''}),3600);}
+open(modal,extra){return()=>this.setState({modal,scOpen:false,err:'',...(extra||{})});}
+set(o){return()=>this.setState(o);}
+field(k){return(e)=>this.setState({[k]:e.target.value,err:''});}
+// diz "copiado" só quando copiou
+copy(text,msg,extra){const nao=()=>this.flash('Não deu para copiar. Selecione o texto na tela.',extra);try{navigator.clipboard.writeText(text).then(()=>this.flash(msg,extra),nao);}catch(e){nao();}}
+tam(mb){return mb<1?Math.max(1,Math.round(mb*1000))+' KB':String(Math.round(mb*10)/10).replace('.',',')+' MB';}
+componentDidMount(){this._k=(e)=>{if(e.key==='Escape')this.setState({modal:null,pop:null});};window.addEventListener('keydown',this._k);if(this.liga)this.liga();}
+componentWillUnmount(){window.removeEventListener('keydown',this._k);clearTimeout(this._t);clearInterval(this._i);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,'EnvioPublico')?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const s=this.state;
+return {...this.vals(sg,s,s.sc||this.cenario(sg)),toast:s.toast||'',hasToast:!!s.toast,close:this.set({modal:null})};
+}
+// Estados só para quem prototipa, pelo endereço: ?estado=falha|expirou|limite|invalido|iniciando. A página pública não tem seletor.
+cenario(sg){const e=sg.q('estado');return ['falha','expirou','limite','invalido','iniciando'].includes(e)?e:'normal';}
+// nome, tamanho e hora do que foi enviado vivem só nesta página; ao reabrir o link, não aparecem
+state={passo:'escolher',file:'',mb:0,pct:0,env:[],nega:null};
+liga(){this._h=()=>this.setState({});window.addEventListener('hashchange',this._h);}
+link(sg){let q=false;try{q=window.self!==window.top;}catch(e){q=true;}let k=sg.q('k');if(!k)try{k=decodeURIComponent((window.location.hash||'').slice(1));}catch(e){}
+if(!k)return q?sg.link('lnk_nordeste'):null;return sg.links().find(l=>l.chave===k)||null;}
+exts(l){return l.tipos.split(', ').map(t=>t.toLowerCase());}
+escolhe(sg,l,nome,mb){const ex=this.exts(l),e=((/\.([a-z0-9]+)$/i.exec(nome)||[])[1]||'').toLowerCase(),R=sg.regras();
+const nega=mb>R.mb?['Este arquivo passa de '+R.mb+' MB.','Divida em partes menores. Nada foi enviado.']:!ex.includes(e)?['Este tipo de arquivo não é aceito.','Este pedido aceita '+l.tipos+'. Nada foi enviado.']:l.mbUsado+mb>l.mb?['Este arquivo não cabe mais neste pedido.','O espaço do pedido acabou. Fale com quem pediu. Nada foi enviado.']:null;
+this.setState({passo:nega?'negado':'conferir',nega,file:nome,mb});}
+manda(l){clearInterval(this._i);this.setState({passo:'subindo',pct:8,sc:'normal'});this._i=setInterval(()=>{const p=this.state.pct+23;if(p<100)return this.setState({pct:p});clearInterval(this._i);
+const sg=window.sg,f=this.state.file,mb=this.state.mb,v=this.link(sg);
+if(!v||v.sit!=='ativo')return this.setState({passo:'escolher'});
+const r=sg.receber({nome:f,conj:v.conj,canal:'Link de envio',origem:'Link '+v.nome,link:v.id,mb,tam:this.tam(mb)});
+if(!r.ok)return this.setState({passo:'negado',nega:['O envio não foi gravado.',r.erro]});
+this.setState(st=>({passo:'enviado',env:[{id:r.id,nome:f,tam:this.tam(mb),hora:sg.AGORA.slice(11,16)},...st.env]}));},450);}
+vals(sg,s,sc){
+const l=this.link(sg),vale=!!(l&&l.sit==='ativo')&&sc!=='invalido',L=vale?l:{tipos:'',nome:'',quem:'',contato:''},cheio=vale&&(l.usado>=l.max||sc==='limite');
+const env=s.env.map(v=>{const a=sg.arquivo(v.id)||{},t=a.sit;return {...v,s:['disponivel'].includes(t)?'ok':['verificando','conferindo','retido'].includes(t)?'olha':'nao'};});
+const u=env[0],fale=L.contato?'Fale com '+L.quem+' ('+L.contato+')':'Fale com quem pediu';
+let passo=!vale?'invalido':sc==='normal'?s.passo:sc;if(cheio&&(passo==='escolher'||passo==='conferir'||passo==='limite'))passo='limite';
+const V={
+invalido:['Este link não vale mais.','Peça um novo a quem mandou este.',''],
+limite:['Este pedido não recebe mais arquivos por enquanto.',fale+' se ainda precisa enviar.',''],
+iniciando:['O serviço está ligando.','Costuma levar menos de um minuto.','Tentar agora',()=>this.setState({sc:'normal'})],
+falha:['O envio parou no meio.','Confira sua internet. O que subiu pela metade foi descartado.','Escolher o arquivo de novo',()=>this.setState({sc:'normal',passo:'escolher'})],
+expirou:['Este acompanhamento terminou.','Para saber o resultado, fale com quem pediu.','Enviar outro arquivo',()=>this.setState({sc:'normal',passo:'escolher',env:[]})],
+negado:[s.nega&&s.nega[0],s.nega&&s.nega[1],'Escolher outro arquivo',()=>this.setState({passo:'escolher',nega:null})],
+escolher:[env.length?'Envie o próximo arquivo.':'Envie seu arquivo.',env.length?'':'Sem conta e sem senha.',''],conferir:['É este o arquivo?','',''],subindo:['Enviando','',''],
+enviado:u?u.s==='ok'?['Arquivo aceito.','Não precisa fazer mais nada.','Enviar outro arquivo']:u.s==='nao'?['O arquivo não foi aceito.',fale+' antes de enviar de novo.','Enviar outro arquivo']:['Chegou. Estamos conferindo.','Você não precisa fazer nada agora.','Enviar outro arquivo']:['','','']}[passo];
+if(passo==='enviado')V[3]=()=>this.setState({passo:'escolher'});
+const cor=passo==='invalido'||passo==='limite'?['8%','#54747A']:passo==='negado'||passo==='falha'||(passo==='enviado'&&u.s==='nao')?['50%','#FF9C8F']:passo==='conferir'?['26%','#C8F560']:passo==='subindo'?[(18+s.pct*.3)+'%','#C8F560']:passo==='enviado'?u.s==='ok'?['80%','#C8F560']:['48%','#7FC8BC']:['8%','#7FC8BC'];
+const alto=!vale||cheio?'42px':passo==='conferir'||passo==='subindo'||(passo==='enviado'&&u.s==='ok')?'22px':'30px',tom=!vale||cheio?';background:#FFC266;box-shadow:none':'';
+const ex=vale?this.exts(l):[],x1=ex.includes('csv')?'csv':ex[0];
+return {
+vale,org:'Rede Aurora',pedido:L.nome,quem:L.quem,contato:L.contato,temContato:!!L.contato,h1:V[0],texto:V[1],temTexto:!!V[1],temBtn:!!V[2],btn:V[2],act:V[3]||(()=>{}),
+pick_:passo==='escolher',chosen_:passo==='conferir',up_:passo==='subindo',
+temEnviados:vale&&env.length>0&&passo!=='expirou',enviados:env.map(v=>({...v,sit:{ok:'Aceito',olha:'Recebido, em análise',nao:'Não aceito'}[v.s],tag:'tag '+{ok:'ok',olha:'info',nao:'bad'}[v.s]})),
+temErrado:vale&&env.length>0&&(passo==='enviado'||passo==='escolher'),errado:sg.TEXTOS.linkErrado+(L.contato?' Contato: '+L.contato+'.':''),receipt:vale&&passo==='enviado',
+postA:'top:0;height:'+alto+tom,postB:'bottom:0;height:'+alto+tom,pkt:'left:'+cor[0]+';width:17%;background:'+cor[1],
+tipos:L.tipos.replace(/, ([^,]*)$/,' ou $1'),maxMb:sg.regras().mb,accept:ex.map(e=>'.'+e).join(','),file:s.file,size:this.tam(s.mb),pct:s.pct,bar:'width:'+s.pct+'%',
+confirma:()=>{if(!u)return;this.copy('Enviei “'+u.nome+'” ('+u.tam+') para Rede Aurora em 24/12, às '+u.hora+'. Pedido: '+L.nome+'.','Confirmação copiada');},
+chosen:(e)=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(f)this.escolhe(sg,l,f.name,f.size/1e6);},
+amostras:['novembro','dezembro'].map((m,i)=>({nome:'exemplo_'+m+'.'+x1,go:()=>this.escolhe(sg,l,'exemplo_'+m+'.'+x1,1.8+i*.3)})),
+send:()=>this.manda(l),reset:()=>{clearInterval(this._i);this.setState({passo:'escolher',pct:0});}
+};
+}
+}
+</script>
+</body>
+</html>

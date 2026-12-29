@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>streamgate, avisos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+*{box-sizing:border-box}
+a{color:#C8F560}a:hover{color:#E4FFA8}
+button{font:inherit;cursor:pointer;color:inherit}
+input,textarea,select{font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:3px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.app{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.bare{min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.railw{flex:none;display:flex}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+main{padding:22px clamp(14px,3vw,40px) 90px;display:flex;flex-direction:column;gap:20px;min-width:0;flex:1}
+.stage{background:radial-gradient(900px 460px at 70% 40%,#0F3A40 0%,#08232A 46%,#061A1E 100%);border:1px solid rgba(143,179,174,.16);border-radius:24px;padding:clamp(16px,2.4vw,30px);box-shadow:0 30px 70px rgba(0,0,0,.4);position:relative}
+.h1{margin:0;font:800 clamp(23px,2.2vw,31px)/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere}
+.h2{margin:0;font:700 24px/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.h3{margin:0;font:700 17px/1.25 'Bricolage Grotesque',sans-serif}
+.sub{margin:0;color:#9FC0BB;font-size:16px}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px}
+.big{font:700 34px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.dim{color:#9FC0BB}
+.paper{background:#F6F9F7;color:#0C1F22;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);min-width:0}
+.paper a,.drawer a,.modal a{color:#0B5563}
+.paper .dim,.drawer .dim,.modal .dim{color:#4A6366}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.push{margin-left:auto}
+.btn{min-height:42px;border-radius:99px;border:1px solid transparent;padding:6px 18px;font-weight:600;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.sm{min-height:36px;padding:4px 14px;font-size:14px}
+.lime,.paper a.lime,.drawer a.lime,.modal a.lime{background:#C8F560;color:#041316}.lime:hover{background:#E4FFA8;color:#041316}
+.ink,.paper a.ink,.drawer a.ink,.modal a.ink{background:#071A1E;color:#fff}.ink:hover{background:#153238;color:#fff}
+.line{border-color:#B9C9C4;background:#fff;color:#0C1F22}.line:hover{border-color:#0C1F22}
+.paper a.line,.drawer a.line,.modal a.line{color:#0C1F22}
+.ghost,.paper .stage a.ghost{border-color:rgba(143,179,174,.34);color:#E6F2EE}.ghost:hover{background:rgba(200,245,96,.12);color:#fff}
+.danger{background:#8A1F12;color:#fff}
+.btn.off{background:#E2EAE7;color:#5C7174;border-color:#CBD8D4;cursor:not-allowed}
+.txt{background:none;border:0;padding:4px 0;font-weight:600;color:#0B5563;text-decoration:underline;text-underline-offset:3px}
+.stage .txt,.dark .txt{color:#C8F560}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22}
+.tag{display:inline-flex;align-items:center;gap:7px;border-radius:8px;padding:3px 10px;font-weight:600;font-size:14px;white-space:nowrap;background:#E2EAE7;color:#2F4C4F}
+.tag.ok{background:#DDF4E6;color:#0E5B37}.tag.hold{background:#FFEBCB;color:#6B4200}.tag.bad{background:#FFE1DC;color:#8A1F12}.tag.info{background:#E3ECFF;color:#173B8C}
+.tag:before{content:'';width:7px;height:7px;background:currentColor;border-radius:99px}
+.tag.bad:before{border-radius:1px}.tag.info:before{transform:rotate(45deg);border-radius:1px}.tag.ok:before{height:4px;width:9px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #CBD8D4;padding:0 6px;scrollbar-width:thin}
+.tab{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px 10px;color:#3A5052;font-weight:600}
+.tab.on{color:#0C1F22;border-color:#0C1F22}
+.chip{min-height:36px;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22;padding:4px 14px;font-size:14px}
+.chip.on{background:#071A1E;border-color:#071A1E;color:#fff}
+.stage .chip{background:rgba(230,242,238,.06);border-color:rgba(143,179,174,.3);color:#E6F2EE}
+.stage .chip.on{background:#C8F560;border-color:#C8F560;color:#041316}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label{font-weight:600}
+.inp{width:100%;min-height:44px;border:1px solid #B9C9C4;border-radius:10px;padding:8px 12px;background:#fff;color:#0C1F22}
+textarea.inp{min-height:88px;resize:vertical}
+.err{color:#8A1F12;font-weight:600;margin:0}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7;color:#0C1F22;margin:0}
+.note.hold{background:#FFEBCB;color:#4D3000}.note.bad{background:#FFE1DC;color:#6E170C}.note.ok{background:#DDF4E6;color:#0A4429}.note.info{background:#E3ECFF;color:#10275F}
+.code{margin:0;background:#071A1E;color:#D7F5EE;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.overlay{position:fixed;inset:0;background:rgba(2,10,12,.64);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.overlay.side{justify-content:flex-end;padding:0}
+.modal{width:min(480px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#F6F9F7;color:#0C1F22;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px;animation:rise .2s both;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.drawer{width:min(500px,100%);height:100%;overflow:auto;background:#F6F9F7;color:#0C1F22;padding:24px;display:flex;flex-direction:column;gap:16px;animation:slide .25s both}
+.drawer>*,.modal>*{flex:none}
+.pop{position:absolute;z-index:20;background:#fff;color:#0C1F22;border-radius:14px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.45);border:1px solid #CBD8D4;width:min(320px,86vw);display:flex;flex-direction:column;gap:6px;animation:rise .18s both}
+.anchor{position:relative;display:inline-block}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;z-index:70;width:max-content;max-width:calc(100vw - 24px);text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.scen{position:fixed;right:14px;bottom:14px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.scen-btn{min-height:36px;border-radius:99px;border:1px dashed rgba(143,179,174,.6);background:#0E282E;color:#CFE3DE;padding:4px 14px;font-size:14px}
+.scen-pop{background:#0E282E;border:1px solid rgba(143,179,174,.34);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;width:250px;max-height:70vh;overflow:auto;color:#E6F2EE}
+.scen-pop b{padding:4px 8px;font-size:14px;color:#9FC0BB}
+.scen-pop button{flex:none;text-align:left;background:none;border:0;border-radius:8px;padding:8px}
+.scen-pop button:hover{background:rgba(200,245,96,.12)}
+.scen-pop button.on{background:#C8F560;color:#041316;font-weight:600}
+.tbl{overflow-x:auto}
+.tr{display:grid;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #E2EAE7;min-height:56px}
+.tr.th{min-height:40px;border-top:0;color:#4A6366;font-weight:600;font-size:14px}
+.tr:not(.th):hover{background:#EDF1EE}
+.tr>*{min-width:0;overflow-wrap:anywhere}
+.name{background:none;border:0;padding:6px 0;text-align:left;font:500 14px 'IBM Plex Mono',monospace;color:#0C1F22;overflow-wrap:anywhere}
+.name:hover{color:#0B5563;text-decoration:underline}
+.check{width:24px;height:24px;flex:none;border-radius:6px;border:2px solid #6B8083;background:#fff;padding:0;font:700 14px/1 'IBM Plex Sans';color:#fff}
+.check[aria-checked="true"],.check[aria-checked="mixed"]{background:#071A1E;border-color:#071A1E}
+.kv{display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:6px 12px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;overflow-wrap:anywhere}
+.skel{border-radius:10px;background:linear-gradient(90deg,#10343A,#1A4A50,#10343A);background-size:200% 100%;animation:sk 1.4s linear infinite;height:18px}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes sk{to{background-position:-200% 0}}
+@keyframes flow{from{background-position:0 0}to{background-position:36px 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.app main{padding-bottom:96px}
+.app .toast{bottom:80px}
+.hide-sm{display:none!important}
+.drawer,.modal{padding:18px}
+.tag{white-space:normal;overflow-wrap:normal;word-break:normal}
+}
+.form a,.card a,.pop a{color:#0B5563}.card a.ink,.form a.ink{color:#fff}.card a.line,.form a.line{color:#0C1F22}
+.form .dim,.card .dim,.pop .dim{color:#4A6366}
+.form .txt,.card .txt{color:#0B5563}
+.btn,.btn.sm,.chip{min-height:44px;font-size:14px}.txt{min-height:44px;display:inline-flex;align-items:center}.x{width:44px;height:44px}
+.line,.chip,.inp{border-color:#6F8A85}
+.stage .sub{margin-top:6px;max-width:70ch}
+.tab .mono{margin-left:4px}
+.tabs{padding:4px 8px 0}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:start;padding:16px;border-top:1px solid #DCE6E2}
+.item.novo{background:#fff}
+.item h2,.item h3{margin:0;font:600 16px/1.4 'IBM Plex Sans',system-ui,sans-serif;overflow-wrap:anywhere}
+.item .acts{justify-content:flex-end}
+.cab{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.cita{margin:4px 0 0;font-size:16px;line-height:1.5;overflow-wrap:anywhere}
+.sec{padding:18px 16px 8px;font:700 17px/1.25 'Bricolage Grotesque',sans-serif;margin:0;border-top:1px solid #DCE6E2}
+textarea.inp{font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif}
+.toast{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:center}.toast a{color:#041316;font-weight:600}
+@media(max-width:760px){.item{grid-template-columns:minmax(0,1fr);padding:14px 12px}.item .acts{justify-content:flex-start}.tab{padding:12px 10px 10px}.modal .row .btn{flex:1 1 auto}}
+.item p{margin:4px 0 0}main>.paper{overflow:hidden}
+
+@media(max-width:760px){.tabs{flex-wrap:wrap;overflow:visible}.app:has([aria-modal=true]) .scen{display:none!important}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Avisos" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="app">
+<div class="railw"><dc-import name="Rail" active="palco" hint-size="92px,100%"></dc-import></div>
+<div class="col"><dc-import name="Topo" hint-size="100%,74px"></dc-import>
+<main>
+  <section class="stage" aria-labelledby="t">
+    <div class="row"><div style="flex:1 1 320px;min-width:0"><h1 id="t" class="h1">{{headline}}</h1><sc-if value="{{temSub}}" hint-placeholder-val="{{true}}"><p class="sub">{{subline}}</p></sc-if></div><button class="btn ghost" onClick="{{prefs}}">Preferências</button></div>
+    <sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><div class="stack" style="margin-top:22px" aria-busy="true"><div class="skel"></div><div class="skel" style="width:70%"></div></div></sc-if>
+    <sc-if value="{{failed}}" hint-placeholder-val="{{false}}"><div class="note bad" style="margin-top:20px"><b>Os avisos não carregaram.</b> Os alertas continuam sendo gerados. <button class="txt" style="color:#6E170C" onClick="{{retry}}">Tentar de novo</button></div></sc-if>
+  </section>
+
+  <sc-if value="{{showList}}" hint-placeholder-val="{{true}}"><section class="paper" aria-label="Caixa de avisos">
+    <div class="tabs" role="group" aria-label="O que ver"><sc-for list="{{tabs}}" as="tb" hint-placeholder-count="5"><button aria-pressed="{{tb.sel}}" class="{{tb.cls}}" onClick="{{tb.pick}}">{{tb.label}}<span class="mono">{{tb.n}}</span></button></sc-for></div>
+    <sc-if value="{{temFiltro}}" hint-placeholder-val="{{true}}"><div class="row" style="padding:12px 16px"><sc-for list="{{kinds}}" as="k" hint-placeholder-count="4"><button class="{{k.cls}}" aria-pressed="{{k.sel}}" onClick="{{k.pick}}">{{k.label}}</button></sc-for><sc-if value="{{temNovos}}" hint-placeholder-val="{{true}}"><button class="btn line push" onClick="{{readAll}}">Marcar todos como lidos</button></sc-if></div></sc-if>
+    <sc-for list="{{grupos}}" as="g" hint-placeholder-count="1">
+    <sc-if value="{{g.tem}}" hint-placeholder-val="{{false}}"><h2 class="sec">{{g.t}}</h2></sc-if>
+    <sc-for list="{{g.rows}}" as="a" hint-placeholder-count="4">
+      <article class="{{a.cls}}">
+        <div style="min-width:0"><div class="cab"><span class="{{a.tag}}">{{a.kind}}</span><span class="mono dim">{{a.when}}</span><sc-if value="{{a.isNew}}" hint-placeholder-val="{{false}}"><b>Novo</b></sc-if></div>
+          <h3 style="margin-top:6px">{{a.title}}</h3><p class="{{a.txtC}}">{{a.text}}</p><sc-if value="{{a.temNota}}" hint-placeholder-val="{{false}}"><p class="note" style="margin-top:8px">{{a.nota}}</p></sc-if></div>
+        <div class="row acts"><sc-for list="{{a.links}}" as="l" hint-placeholder-count="1"><a class="{{l.c}}" href="{{l.href}}" onClick="{{l.ao}}">{{l.t}}</a></sc-for><sc-for list="{{a.actions}}" as="x" hint-placeholder-count="2"><button class="btn line" aria-label="{{x.aria}}" onClick="{{x.go}}">{{x.label}}</button></sc-for></div>
+      </article>
+    </sc-for>
+    </sc-for>
+    <sc-if value="{{noRows}}" hint-placeholder-val="{{false}}"><div style="padding:40px 20px;text-align:center;border-top:1px solid #DCE6E2"><h2 class="h3">{{emptyTitle}}</h2><p class="dim">{{emptyText}}</p></div></sc-if>
+  </section></sc-if>
+  <p class="dim" style="margin:0">Dados fictícios. Nenhum aviso leva conteúdo de arquivo, token ou endereço de download. E-mail: não enviado, porque não há provedor configurado.</p>
+</main>
+
+<sc-if value="{{isPrefs}}" hint-placeholder-val="{{false}}"><div class="overlay side"><aside class="drawer" role="dialog" aria-modal="true" aria-label="Preferências de aviso">
+  <div class="row" style="flex-wrap:nowrap"><h2 class="h2">O que avisar</h2><button class="x push" onClick="{{close}}" aria-label="Fechar">✕</button></div>
+  <p style="margin:0">Vale para os próximos avisos, só para você. Alertas continuam em “A resolver” mesmo com o aviso desligado.</p>
+  <p class="note hold"><b>Sem provedor de e-mail.</b> A escolha fica guardada, e as mensagens esperam na caixa de saída local. <button class="txt" style="color:#4D3000" onClick="{{outbox}}">Ver caixa de saída</button></p>
+  <sc-for list="{{matrix}}" as="m" hint-placeholder-count="3"><div class="row" style="border-top:1px solid #CBD8D4;padding-top:10px;flex-wrap:nowrap"><span style="flex:1">{{m.label}}</span><button class="{{m.app.cls}}" role="switch" aria-checked="{{m.app.on}}" aria-label="{{m.app.aria}}" onClick="{{m.app.tog}}">{{m.app.t}}</button><button class="{{m.mail.cls}}" role="switch" aria-checked="{{m.mail.on}}" aria-label="{{m.mail.aria}}" onClick="{{m.mail.tog}}">{{m.mail.t}}</button></div></sc-for>
+  <sc-if value="{{podeWh}}" hint-placeholder-val="{{true}}"><p class="note">Para avisar outros sistemas, use <a href="Webhooks.dc.html">Webhooks</a>.</p></sc-if>
+  <button class="btn ink" onClick="{{savePrefs}}">Salvar preferências</button>
+</aside></div></sc-if>
+
+<sc-if value="{{isOutbox}}" hint-placeholder-val="{{false}}"><div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="Caixa de saída local">
+  <div class="row" style="flex-wrap:nowrap"><h2 class="h2">Caixa de saída local</h2><button class="x push" onClick="{{close}}" aria-label="Fechar">✕</button></div>
+  <sc-for list="{{saida}}" as="o" hint-placeholder-count="2"><div><span class="tag hold">não enviado</span><p class="mono" style="margin:6px 0 0;overflow-wrap:anywhere">para: {{o.para}}<br>assunto: {{o.t}}</p></div></sc-for>
+</div></div></sc-if>
+
+<sc-if value="{{isDlg}}" hint-placeholder-val="{{false}}"><div class="overlay"><div class="modal" role="alertdialog" aria-modal="true" aria-label="{{dl.t}}">
+  <h2 class="h2">{{dl.t}}</h2><p style="margin:0;line-height:1.5">{{dl.d}}</p>
+  <sc-if value="{{dl.campo}}" hint-placeholder-val="{{false}}"><div class="field"><label for="tx">{{dl.campo}}</label><textarea id="tx" class="inp" maxlength="400" value="{{texto}}" onInput="{{setTexto}}" onChange="{{setTexto}}"></textarea></div></sc-if>
+  <sc-if value="{{temErro}}" hint-placeholder-val="{{false}}"><p role="alert" class="err">{{erro}}</p></sc-if>
+  <div class="row" style="justify-content:flex-end"><button class="btn line" onClick="{{close}}">Voltar</button><button class="{{dl.c}}" onClick="{{faz}}">{{dl.ok}}</button></div>
+</div></div></sc-if>
+</div>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div role="status" class="toast"><span>{{toast}}</span><sc-if value="{{temReg}}" hint-placeholder-val="{{false}}"><a href="{{regHref}}">Ver na auditoria</a></sc-if></div></sc-if>
+<div class="scen">
+  <sc-if value="{{scOpen}}" hint-placeholder-val="{{false}}"><div class="scen-pop" role="group" aria-label="Estados desta tela"><b>Ver esta tela como</b><sc-for list="{{scens}}" as="x" hint-placeholder-count="4"><button class="{{x.cls}}" onClick="{{x.pick}}">{{x.label}}</button></sc-for></div></sc-if>
+  <button class="scen-btn" onClick="{{toggleScen}}" aria-expanded="{{scOpen}}">Protótipo: estados</button>
+</div>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+state={sc:'normal',tab:'caixa',kind:'Todos',modal:null,dl:null,texto:'',erro:'',toast:'',reg:null,scOpen:false,prefs:null};
+PADRAO={'Arquivo retido':[1,1],'Ameaça barrada':[1,1],'Conjunto atrasado':[1,0],'Mudança de esquema':[1,0],'Destino falhando':[1,1],'Processamento ou importação falhou':[1,1],'Pedido para você':[1,1]};
+ABAS={caixa:'caixa',alertas:'alertas',pedidos:'pedidos',meus:'meus',arquivados:'arquivados'};
+abrir(sg){const v=sg.q('ver');return this.ABAS[v]?{tab:v}:null;}
+componentDidMount(){this._k=(e)=>{if(e.key==='Escape')this.setState({modal:null,dl:null,erro:'',scOpen:false});};window.addEventListener('keydown',this._k);}
+componentWillUnmount(){window.removeEventListener('keydown',this._k);clearTimeout(this._t);}
+diz(t,r){this.setState({modal:null,dl:null,erro:'',toast:t,reg:(r&&r.registro)||null});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:'',reg:null}),r&&r.registro?7000:3200);}
+aba(k){this.setState({tab:k,kind:'Todos'});window.sg.endereco({ver:k==='caixa'?null:k});}
+pergunta(dl,texto){this.setState({dl,texto:texto||'',erro:'',modal:null});}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,'Avisos')?{...this.tela(sg),pronto:true}:{};}
+// alerta se encerra de dois jeitos: alguém marca como resolvido, ou a causa some
+fim(sg,a){
+if(a.resolvido)return {quem:a.resolvido.quem,quando:a.resolvido.quando,nota:a.resolvido.nota};
+if(a.ref.startsWith('wh_')){const d=sg.destinos().find(x=>x.id===a.ref);if(d&&sg.situacaoDoDestino(d).ok)return {auto:d.sit==='ativo'?'o reenvio foi aceito':'o destino foi desativado'};}
+if(a.ref.startsWith('ag_')){const g=sg.dados.agendas.find(x=>x.id===a.ref);if(!g)return {auto:'a importação automática foi encerrada'};if(!g.falha)return {auto:'a pasta voltou a ser lida'};}
+const c=sg.conjuntos().find(x=>x.nome===a.ref);if(c&&c.sit!=='atraso')return {auto:'a entrega chegou'};
+return null;}
+fimTxt(sg,f){return f.auto?'Resolvido sozinho: '+f.auto+'.':'Resolvido por '+sg.nome(f.quem)+' às '+sg.hora(f.quando)+'.'+(f.nota?' “'+f.nota+'”':'');}
+texto(sg,a){if(!a.ref.startsWith('wh_'))return a.texto;const d=sg.destinos().find(x=>x.id===a.ref),n=d?sg.pendentesDe(d):[];return n.length?n.length+(n.length===1?' evento pendente, ':' eventos pendentes, ')+n.reduce((s,e)=>s+e.tent.length,0)+' tentativas com erro.':'Nenhum evento pendente agora.';}
+// onde o item se resolve, no papel de quem lê
+ligacao(sg,a){const ab=()=>{if(!a.lido)sg.ler(a.id);};let href=sg.destinoDe(a.ref),t='Abrir';
+if(a.ref.startsWith('wh_')){t='Ver entregas';if(!href){href=sg.url('Datasets',{filtro:'destino'});t='Ver o conjunto';}}
+else if(a.id==='av_5'){href=sg.url('Comparar',{c:a.ref});t='Ver a diferença';}
+else if(a.ref.startsWith('fil_')){const f=sg.arquivo(a.ref);t=f&&f.sit==='retido'?(sg.eu.decide?'Decidir':'Ver o motivo'):'Ver o arquivo';}
+else if(a.ref.startsWith('job_'))t='Ver o processamento';
+else if(a.ref.startsWith('ag_'))t='Ver a importação';
+else if(a.ref.startsWith('reais_')){const q=a.ref.slice(6);if(q===sg.eu.id){href=sg.url('Acesso',{aba:'seguranca'});t=sg.eu.reais?'Pedir a renovação':'Pedir de novo';}else{href=sg.url('Acesso',{pessoa:q});t='Renovar ou retirar';}}
+else if(a.ref==='auditoria')t='Abrir a auditoria';else if(href)t='Ver o conjunto';
+return href?[{t,href,ao:ab,c:'btn ink'}]:[];}
+resolve(sg,a){this.pergunta({t:'Marcar como resolvido?',d:'“'+a.titulo+'” sai dos alertas abertos para todos. O registro continua na auditoria.',campo:'Nota (opcional)',ok:'Marcar como resolvido',c:'btn ink',faz:(n)=>{const r=sg.resolver(a.id,n);if(r.ok)this.diz('Alerta resolvido',r);return r;}});}
+resolveFalha(sg,p){this.pergunta({t:'Marcar a falha como resolvida?',d:p.nome+' não será reprocessado. Use quando o arquivo não é mais necessário ou a causa foi tratada por fora.',campo:'Nota (opcional)',ok:'Marcar como resolvido',c:'btn ink',faz:(nota)=>{const r=sg.mudar((E)=>{const x=E.processos.find(k=>k.id===p.id);if(!x||x.sit!=='falhou'||x.resolvido)sg.nao('Esta falha não está mais aberta.');x.resolvido={quem:sg.eu.id,quando:sg.AGORA,nota};},{acao:'alert.resolve',alvo:p.nome+', falha de processamento',motivo:nota,mudou:'- falha: aberta\n+ falha: resolvida',ref:p.id});if(r.ok)this.diz('Falha marcada como resolvida',r);return r;}});}
+// cada pedido se atende na tela que faz aquilo; falta() diz se ainda não foi feito
+trato(sg,p){const s=p.sobre||'',arq=s.startsWith('fil_')&&sg.arquivo(s),de=sg.dados.pessoas[p.de],job=s.startsWith('job_')&&sg.processo(s);
+const T={reprocessar:['Reprocessamento','Reprocessar',sg.url('Operacoes',{id:s}),()=>job&&job.sit==='falhou'&&!job.resolvido?'O arquivo ainda não foi reprocessado.':''],
+reexecutar:['Reexecução','Avaliar',sg.url('Falhas',{id:s}),()=>'Aprove na Fila de falhas, com o segundo fator.'],
+conexao:['Conexão','Abrir Conectores',sg.url('Conectores'),()=>''],
+decisao:['Decisão','Decidir',sg.url('Revisao',{id:s}),()=>arq&&arq.sit==='retido'?'O arquivo ainda está retido. Decida antes.':''],
+limite:['Limite','Ver as regras',sg.url(arq?'Regras':'Consumo'),()=>''],
+reais:['Dados reais','Abrir a pessoa',sg.url('Acesso',{pessoa:p.de}),()=>!de?'':!de.reais?de.nome+' ainda não tem dados reais.':sg.prazoReais(de).e==='perto'?'O acesso de '+de.nome+' ainda não foi renovado.':''],
+papel:['Acesso','Abrir a pessoa',sg.url('Acesso',{pessoa:p.de}),()=>''],
+pergunta:['Pergunta','','',()=>'']};T.dados_reais=T.reais;return T[p.tipo]||['Pedido','','',()=>''];}
+ped(sg,p,meu){const [k,verbo,href,falta]=this.trato(sg,p),ab=p.sit==='enviado',S={enviado:['Enviado','info'],atendido:['Atendido','ok'],recusado:['Recusado','bad'],cancelado:['Cancelado','']}[p.sit],per=p.tipo==='pergunta',job=p.sobre&&p.sobre.startsWith('job_')?sg.processo(p.sobre):null;
+const rod=job&&job.sit==='rodando'&&job.t0;
+return {kind:meu?S[0]:k,tag:'tag '+(meu?S[1]:'hold'),when:sg.hora(p.quando),isNew:false,cls:'item'+(ab?' novo':''),title:meu?k+', para '+p.para.map(sg.nome).join(', ').replace(/, ([^,]+)$/,' e $1'):sg.nome(p.de)+' pediu a você',txtC:'cita',text:'“'+p.texto+'”',
+temNota:!!p.por||!!rod,nota:rod?'Tentativa '+job.tent.length+' rodando. O pedido fecha sozinho quando ela terminar.':p.por?(p.sit==='atendido'?'Atendido por ':p.sit==='cancelado'?'Cancelado por ':'Recusado por ')+sg.nome(p.por)+', '+sg.hora(p.em)+(p.resposta?': “'+p.resposta+'”':'.'):'',
+links:!meu&&ab&&verbo&&sg.pode(href.split('.')[0])&&!rod?[{t:verbo,href,c:'btn ink'}]:[],
+actions:rod?[]:!ab?[]:meu?[{label:'Cancelar',aria:'Cancelar o pedido: '+p.texto,go:()=>this.pergunta({t:'Cancelar o seu pedido?',d:'Ele sai da lista de quem recebeu.',ok:'Cancelar pedido',c:'btn danger',faz:()=>{const r=sg.mudar((E)=>{const x=E.pedidos.find(q=>q.id===p.id);if(!x||x.sit!=='enviado')sg.nao('Este pedido já foi respondido.');if(x.de!==sg.eu.id)sg.nao('Só quem pediu cancela.');x.sit='cancelado';x.por=sg.eu.id;x.em=sg.AGORA;},{acao:'request.cancel',alvo:p.para.map(sg.nome).join(', '),mudou:'- pedido: enviado\n+ pedido: cancelado',ref:p.id});if(r.ok)this.diz('Pedido cancelado',r);return r;}})}]
+:[...(['reprocessar','reexecutar'].includes(p.tipo)?[]:[{label:per?'Responder':'Marcar como atendido',aria:(per?'Responder a ':'Marcar como atendido o pedido de ')+sg.nome(p.de),go:()=>this.pergunta({t:per?'Responder a '+sg.nome(p.de):'Marcar como atendido?',d:'“'+p.texto+'”',campo:per?'Resposta':'Resposta (opcional)',ok:per?'Enviar resposta':'Marcar como atendido',c:'btn ink',faz:(x)=>{const f=falta();if(f)return {ok:false,erro:f};if(per&&!x)return {ok:false,erro:'Escreva a resposta.'};const r=sg.responder(p.id,true,x);if(r.ok)this.diz(per?'Resposta enviada a '+sg.nome(p.de):'Pedido atendido',r);return r;}})}]),
+{label:'Recusar',aria:'Recusar o pedido de '+sg.nome(p.de),go:()=>this.pergunta({t:'Recusar o pedido de '+sg.nome(p.de)+'?',d:'“'+p.texto+'” Quem pediu lê o seu motivo.',campo:'Motivo',ok:'Recusar pedido',c:'btn danger',faz:(x)=>{const r=sg.responder(p.id,false,x);if(r.ok)this.diz('Pedido recusado',r);return r;}})}]};}
+aviso(sg,a){const f=a.alerta&&this.fim(sg,a),novo=!a.lido&&!a.arquivado;
+return {kind:a.tipo,tag:'tag '+a.tom,when:sg.hora(a.hora),isNew:novo,cls:'item'+(novo?' novo':''),title:a.titulo,txtC:'dim',text:this.texto(sg,a),temNota:!!f,nota:f?this.fimTxt(sg,f):'',links:this.ligacao(sg,a),
+actions:[...(novo?[{label:'Lido',aria:'Marcar como lido: '+a.titulo,go:()=>sg.ler(a.id)}]:[]),{label:a.arquivado?'Desarquivar':'Arquivar',aria:(a.arquivado?'Desarquivar: ':'Arquivar: ')+a.titulo,go:()=>{const r=sg.guardar(a.id,a.arquivado?'caixa':'arquivado');this.diz(r.ok?(a.arquivado?'Voltou para a caixa':'Arquivado'):r.erro);}},
+{label:'Excluir',aria:'Excluir: '+a.titulo,go:()=>this.pergunta({t:'Excluir este aviso?',d:'Some só da sua caixa. O registro continua na auditoria'+(a.alerta&&!f?', e o alerta continua aberto em “A resolver”.':'.'),ok:'Excluir',c:'btn danger',faz:()=>{const r=sg.guardar(a.id,'excluido');if(r.ok)this.diz('Aviso excluído');return r;}})}]};}
+alerta(sg,a){const f=this.fim(sg,a),ameaca=a.tipo==='Ameaça',pode=!ameaca||sg.eu.decide;
+return {kind:a.tipo,tag:'tag '+a.tom,when:sg.hora(a.hora),isNew:false,cls:'item'+(f?'':' novo'),title:a.titulo,txtC:'dim',text:this.texto(sg,a),temNota:!!f||!pode,nota:f?this.fimTxt(sg,f):'Quem resolve é um Revisor ou acima: '+sg.quemDecide().slice(0,2).join(' ou ')+'.',links:this.ligacao(sg,a),actions:f||!pode?[]:[{label:'Marcar como resolvido',aria:'Marcar como resolvido: '+a.titulo,go:()=>this.resolve(sg,a)}]};}
+falha(sg,p){const u=p.tent.filter(t=>t.erro).pop()||{hora:p.tent[0].hora,erro:''},r=p.resolvido,c=p.sit==='concluido';
+return {quando:u.hora,kind:'Processamento',tag:'tag bad',when:sg.hora(u.hora),isNew:false,cls:'item'+(r||c?'':' novo'),title:p.nome+' falhou',txtC:'dim',text:u.erro+', '+p.tent.filter(t=>t.erro).length+' tentativas.',temNota:!!r||c,nota:c?'Resolvido sozinho: a tentativa '+p.tent.length+' deu certo.':r?this.fimTxt(sg,r):'',links:[{t:r||c?'Ver tentativas':'Reprocessar',href:sg.url('Operacoes',{id:p.id}),c:r||c?'btn line':'btn ink'}],actions:r||c?[]:[{label:'Marcar como resolvido',aria:'Marcar como resolvida a falha de '+p.nome,go:()=>this.resolveFalha(sg,p)}]};}
+tela(sg){
+const s=this.state,sc=s.sc,vz=sc==='vazio',av=vz?[]:sg.avisos().sort((a,b)=>b.hora.localeCompare(a.hora)),cx=av.filter(a=>!a.arquivado),arq=av.filter(a=>a.arquivado),nov=cx.filter(a=>!a.lido);
+const pm=vz?[]:sg.pedidosParaMim(),pr=vz?[]:sg.dados.pedidos.filter(p=>p.para.includes(sg.eu.id)&&['atendido','recusado'].includes(p.sit)),me=vz?[]:sg.meusPedidos();
+const al=vz?[]:sg.dados.avisos.filter(a=>a.alerta&&sg.eu.nivel>=(a.nivel||1)),fs=vz?[]:sg.processos().filter(p=>p.sit==='falhou'||(p.sit==='concluido'&&p.tent.some(t=>t.erro)&&p.tent.length>1));
+const junta=(as,ps)=>as.map(a=>[a.hora,this.alerta(sg,a)]).concat(ps.map(p=>{const x=this.falha(sg,p);return [x.quando,x];})).sort((a,b)=>b[0].localeCompare(a[0])).map(x=>x[1]);
+const aA=al.filter(a=>!this.fim(sg,a)),aF=al.filter(a=>this.fim(sg,a)),fA=fs.filter(p=>p.sit==='falhou'&&!p.resolvido),fF=fs.filter(p=>!fA.includes(p)),nA=aA.length+fA.length;
+const n=vz?0:sg.naoLidos(),pl=(k,a,b)=>k+' '+(k===1?a:b),kd=s.kind==='Todos'?cx:cx.filter(a=>a.tipo===s.kind),G=(t,rows)=>({t,tem:!!t&&rows.length>0,rows});
+const grupos={caixa:[G('',kd.map(a=>this.aviso(sg,a)))],alertas:[G(aF.length+fF.length?'Abertos':'',junta(aA,fA)),G('Resolvidos',junta(aF,fF))],pedidos:[G(pr.length&&pm.length?'Esperam você':'',pm.map(p=>this.ped(sg,p))),G('Respondidos',pr.map(p=>Object.assign(this.ped(sg,p),{kind:p.sit==='atendido'?'Atendido':'Recusado',tag:'tag '+(p.sit==='atendido'?'ok':'bad')})))],meus:[G('',me.map(p=>this.ped(sg,p,true)))],arquivados:[G('',arq.map(a=>this.aviso(sg,a)))]}[s.tab];
+const vaz={caixa:['Nenhum aviso aqui.',s.kind==='Todos'?'Quando algo pedir atenção, aparece nesta caixa.':'Nada deste tipo. Escolha “Todos”.'],alertas:['Nenhum alerta aberto.','Ameaça, falha, atraso e destino fora do ar abrem um alerta.'],pedidos:['Nenhum pedido para você.','Quando alguém pedir algo que só você faz, aparece aqui.'],meus:['Você ainda não pediu nada.','Os pedidos nascem na tela em que você precisa de ajuda. A resposta aparece aqui.'],arquivados:['Nada arquivado.','Arquivar tira da caixa sem apagar.']}[s.tab];
+const pf=s.prefs||Object.assign({},this.PADRAO,sg.lembrado('avisar:'+sg.eu.id,this.PADRAO)),sw=(label,i)=>{const on=!!pf[label][i];return {on,t:(i?'E-mail':'No app')+(on?': sim':': não'),aria:label+(i?', por e-mail':', no app'),cls:'chip'+(on?' on':''),tog:()=>{const p=JSON.parse(JSON.stringify(pf));p[label][i]=on?0:1;this.setState({prefs:p});}};};
+const ok=sc==='normal'||vz,dl=s.dl||{};
+return {
+headline:sc==='carregando'?'Juntando os avisos…':sc==='erro'?'Sem resposta agora.':n?n+' por ler.':'Nada novo por ler.',
+temSub:ok,subline:[nov.length?pl(nov.length,'aviso','avisos'):'',pm.length?pl(pm.length,'pedido para você','pedidos para você'):''].filter(Boolean).join(' e ')+(n?'. ':'')+(nA?pl(nA,'alerta segue aberto','alertas seguem abertos')+', mesmo depois de lido'+(nA===1?'':'s')+'.':'Nenhum alerta aberto.'),
+loading:sc==='carregando',failed:sc==='erro',showList:ok,retry:()=>{this.setState({sc:'carregando'});setTimeout(()=>this.setState({sc:'normal'}),900);},
+tabs:[['caixa','Caixa',cx.length],['alertas','A resolver',nA],['pedidos','Pedidos para mim',pm.length],['meus','Meus pedidos',me.length],['arquivados','Arquivados',arq.length]].map(x=>({label:x[1],n:String(x[2]),sel:s.tab===x[0],cls:'tab'+(s.tab===x[0]?' on':''),pick:()=>this.aba(x[0])})),
+temFiltro:s.tab==='caixa'&&cx.length>0,temNovos:nov.length>0,kinds:['Todos',...new Set(cx.map(a=>a.tipo))].map(k=>({label:k,sel:s.kind===k,cls:'chip'+(s.kind===k?' on':''),pick:()=>this.setState({kind:k})})),
+readAll:()=>{const r=sg.ler('todos');this.diz(r.ok?'Avisos marcados como lidos'+(pm.length?'. O pedido continua esperando':''):r.erro);},
+grupos,noRows:!grupos.some(g=>g.rows.length),emptyTitle:vaz[0],emptyText:vaz[1],
+prefs:()=>this.setState({modal:'prefs',prefs:null}),isPrefs:s.modal==='prefs',podeWh:sg.pode('Webhooks'),matrix:Object.keys(this.PADRAO).map(label=>({label,app:sw(label,0),mail:sw(label,1)})),
+savePrefs:()=>{const r=sg.lembrar('avisar:'+sg.eu.id,pf);this.diz(r.ok?'Preferências salvas':r.erro);},
+outbox:()=>this.setState({modal:'outbox'}),isOutbox:s.modal==='outbox',saida:cx.filter(a=>['Ameaça','Retido','Entrega','Processamento','Importação'].includes(a.tipo)).map(a=>({para:sg.eu.id+'@empresa.example',t:a.titulo})),
+isDlg:!!s.dl,dl,texto:s.texto,setTexto:(e)=>this.setState({texto:e.target.value,erro:''}),erro:s.erro,temErro:!!s.erro,faz:()=>{const r=dl.faz(s.texto.trim());if(r&&r.ok===false)this.setState({erro:r.erro});},
+close:()=>this.setState({modal:null,dl:null,erro:''}),
+toast:s.toast,hasToast:!!s.toast,temReg:!!s.reg&&sg.pode('Auditoria'),regHref:sg.url('Auditoria',{reg:s.reg}),
+scOpen:s.scOpen,toggleScen:()=>this.setState({scOpen:!s.scOpen}),scens:[['normal','Normal'],['vazio','Vazio'],['carregando','Carregando'],['erro','Erro']].map(x=>({label:x[1],cls:x[0]===sc?'on':'',pick:()=>this.setState({sc:x[0],scOpen:false,modal:null,dl:null})}))};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contrato e regras · streamgate</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+button{font:inherit;cursor:pointer;color:inherit}input,textarea,select{font:inherit}
+a{color:#C8F560}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:2px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.sg{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.railw{flex:none}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{flex:1;display:flex;flex-direction:column;gap:18px;padding:16px clamp(12px,3vw,40px) 96px;background:radial-gradient(1000px 560px at 78% 0%,#0F3A40 0%,#08232A 40%,#041316 80%)}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;animation:rise .45s both}
+.head h1{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(23px,2.2vw,31px);line-height:1.15;letter-spacing:-.025em;min-width:0}
+.h1row{display:flex;gap:10px;align-items:center}
+.why{flex:none;width:32px;height:32px;border-radius:99px;border:1px solid rgba(143,179,174,.4);background:transparent;color:#CFE3DE;font-weight:600}
+.head .whybox{margin-top:8px;padding:10px 14px;border-radius:12px;background:#0E282E;border:1px solid rgba(143,179,174,.28);color:#CFE3DE;font-size:14px}
+.head p{margin:0;color:#9FC0BB;font-size:16px;max-width:760px}
+h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;letter-spacing:-.015em;line-height:1.15}
+h3{margin:0;font-size:15px}
+.disp{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px;overflow-wrap:anywhere}
+.muted{color:#9FC0BB}
+.paper,.drawer,.modal{color:#0C1F22}
+.paper{background:#F6F9F7;border-radius:18px;padding:18px;box-shadow:0 24px 50px rgba(0,0,0,.35);min-width:0}
+.paper .muted,.drawer .muted,.modal .muted{color:#4A6366}
+.paper a,.drawer a,.modal a{color:#0B5563;font-weight:600}
+.stage{position:relative;min-width:0;border-radius:22px;padding:20px;background:linear-gradient(180deg,#0C2C32,#061A1E);border:1px solid rgba(143,179,174,.18);box-shadow:inset 0 1px 0 rgba(230,242,238,.07),0 30px 60px rgba(0,0,0,.35)}
+.gate{background:#C8F560;border-radius:9px;box-shadow:0 0 30px 7px rgba(200,245,96,.32),0 0 100px 30px rgba(200,245,96,.1);animation:breathe 4s ease-in-out infinite}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;padding:0 18px;border:1px solid rgba(143,179,174,.35);background:transparent;font-weight:600;text-decoration:none;box-sizing:border-box;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+a.btn{color:inherit}
+.btn.lime{background:#C8F560;border-color:#C8F560;color:#041316}
+.btn.ink{background:#041316;border-color:#041316;color:#fff}
+.btn.danger{background:#8A1F12;border-color:#8A1F12;color:#fff}
+.btn.off{background:transparent;color:#7A9094;border-style:dashed;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.paper .btn:not(.lime):not(.ink):not(.danger),.drawer .btn:not(.lime):not(.ink):not(.danger),.modal .btn:not(.lime):not(.ink):not(.danger){border-color:#B7C8C3}
+.link{background:none;border:0;padding:6px 0;font-weight:600;color:#C8F560;text-decoration:underline;text-underline-offset:3px}
+.paper .link,.drawer .link,.modal .link{color:#0B5563}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.ok{background:#DDF4E6;color:#0E5B37}.chip.warn{background:#FFEBCB;color:#6B4200}.chip.bad{background:#FFE1DC;color:#8A1F12}.chip.info{background:#E3ECFF;color:#173B8C}.chip.dim{background:#E2EAE7;color:#2F4C4F}
+.seg{min-height:36px;border-radius:99px;padding:0 14px;border:1px solid rgba(143,179,174,.3);background:transparent;white-space:nowrap}
+.seg.on{background:#C8F560;border-color:#C8F560;color:#041316;font-weight:600}
+.paper .seg,.drawer .seg,.modal .seg{border-color:#CBD8D4}
+.paper .seg.on,.drawer .seg.on,.modal .seg.on{background:#041316;border-color:#041316;color:#fff}
+.tw{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E2EAE7;vertical-align:middle}
+th{font-size:14px;font-weight:600;color:#4A6366;white-space:nowrap}
+tbody tr:hover{background:#EDF3F0}
+.cell{background:none;border:0;padding:6px 0;text-align:left;font-weight:600;color:#0B5563;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.cell:hover{text-decoration:underline}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:600;min-width:0}
+.field input,.field select,.field textarea,.inp{min-height:44px;border:1px solid #B7C8C3;border-radius:10px;padding:0 12px;background:#fff;color:#0C1F22;font-weight:400;box-sizing:border-box;min-width:0}
+.field textarea{padding:12px;line-height:1.6}
+.sinp{min-height:40px;border:1px solid rgba(143,179,174,.3);background:rgba(230,242,238,.07);color:#E6F2EE;border-radius:99px;padding:0 16px;min-width:0;box-sizing:border-box}
+.sinp::placeholder{color:#8FB3AE}
+.code{margin:0;background:#071A1E;color:#DCEBE7;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;word-break:break-word}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7}
+.note.warn{background:#FFEBCB;color:#6B4200}.note.bad{background:#FFE1DC;color:#8A1F12}.note.info{background:#E3ECFF;color:#173B8C}.note.ok{background:#DDF4E6;color:#0E5B37}
+.ck{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:12px}
+.ck i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #5C777A;box-sizing:border-box;margin-top:1px}
+.ck[aria-checked=true]{border-color:#041316}
+.ck[aria-checked=true] i{background:#041316;border-color:#041316;box-shadow:inset 0 0 0 3px #C8F560}
+.kv{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 14px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;min-width:0;word-break:break-word}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(2,10,12,.66);display:flex}
+.scrim.end{justify-content:flex-end}
+.scrim.mid{align-items:center;justify-content:center;padding:16px}
+.scrim.top{z-index:24}
+.drawer{width:min(580px,100%);height:100%;overflow:auto;background:#F6F9F7;padding:22px clamp(16px,3vw,28px) 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;box-shadow:-30px 0 60px rgba(0,0,0,.4);animation:slide .24s both}
+.modal{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#F6F9F7;border-radius:24px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;box-shadow:0 40px 90px rgba(0,0,0,.6);animation:rise .2s both}
+.drawer>*,.modal>*{flex-shrink:0}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;font-size:18px;line-height:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.statesbox{width:250px;overflow:auto;background:#0E282E;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:2px;z-index:46}
+.statesbox button{text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px}
+.statesbox button[aria-pressed=true]{background:rgba(200,245,96,.14);color:#C8F560;font-weight:600}
+.blank{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:56px 20px}
+.blank p{margin:0;max-width:520px;color:#9FC0BB;font-size:16px}
+.sk{height:18px;border-radius:9px;background:linear-gradient(90deg,#0E282E 0%,#1B4249 50%,#0E282E 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes drift{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.toast{bottom:80px}
+
+.sg{flex-direction:column}
+.hide-s{display:none!important}
+.paper{padding:14px}.stage{padding:14px}
+}
+/* grupo 3: alvos, título e apoio */
+.btn{min-height:44px}.btn.sm{min-height:40px}.seg{min-height:40px}.link{min-height:40px}
+.x{width:44px;height:44px}
+.head .tit{flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.head h1{overflow-wrap:anywhere}
+.fim{justify-content:flex-end}
+.modal p,.drawer p{margin:0;line-height:1.55}
+.ruim{color:#8A1F12;font-weight:600}
+.toast.ruim{background:#FFE1DC;color:#8A1F12}
+.fixo{position:sticky;top:-22px;margin:-22px 0 0;padding:16px 0 10px;background:#F6F9F7;z-index:2}
+.dica{display:inline-flex;align-items:center;gap:8px}
+textarea{resize:vertical}
+.field input,.field textarea,.inp{border-color:#6F8A85}
+@media (max-width:640px){.btn.sm,.seg,.link,.cell{min-height:44px}.head .row .btn{flex:1 1 auto}.modal .fim .btn{flex:1 1 auto}}
+
+/* no celular, a barra do protótipo fica embaixo: o fim da gaveta sobe */
+@media (max-width:640px){.drawer{padding-bottom:120px}.scrim.mid{align-items:flex-start;padding-top:24px}.modal{max-height:calc(100vh - 130px);padding:18px}}
+.flow{display:grid;grid-template-columns:minmax(0,1.1fr) 14px minmax(0,1fr);gap:20px;align-items:stretch}
+.rule{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left;background:rgba(230,242,238,.05);border:1px solid rgba(143,179,174,.2);border-radius:12px;padding:8px 14px}
+.rule>:first-child{flex:none}.rule>span:last-child{text-align:right;color:#CFE3DE}
+.rule.sep{border-color:#FFC266;background:#33260C}.rule.ret{border-color:#FF9C8F;background:#3A1512}
+.rule em{font-style:normal;font-weight:600;color:#FFE3B5}.rule.ret em{color:#FFD2CC}
+.out{border-radius:16px;padding:14px 18px;border:1px solid rgba(143,179,174,.25);background:rgba(230,242,238,.05);flex:1;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.out .disp{font-size:40px}
+.out.ret{background:#3A1512;border-color:#FF9C8F;color:#FFD2CC}.out.sep{background:#33260C;border-color:#FFC266;color:#FFE3B5}.out.ok{background:rgba(200,245,96,.1);border-color:#C8F560}
+.gate.fechada{background:#FF9C8F;box-shadow:0 0 30px 7px rgba(255,156,143,.25)}
+.pols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pol{display:flex;flex-direction:column;gap:4px;text-align:left;background:#fff;border:2px solid #CBD8D4;border-radius:16px;padding:14px 16px;position:relative;transition:border-color .15s}
+.pol:hover{border-color:#6F8A85}
+.pol{padding-right:36px}
+.pol[aria-checked=true]{border-color:#041316;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 22'%3E%3Crect x='5' y='3' width='6' height='16' rx='3' fill='%23C8F560' stroke='%23071A1E' stroke-width='1.5'/%3E%3Cpath d='M2 2h12M2 20h12' stroke='%23071A1E' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 12px top 14px/14px 20px}
+.pol b{font:700 17px 'Bricolage Grotesque',sans-serif}
+.pol .agora{align-self:flex-start;margin-top:4px}
+.ed{width:100%;min-height:400px;background:#071A1E;color:#DCEBE7;border:0;border-radius:12px;padding:16px;font:14px/1.7 'IBM Plex Mono',monospace;box-sizing:border-box;resize:vertical;white-space:pre}
+.arqv{position:relative;overflow:hidden}.arqv input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}.arqv:focus-within{outline:2px solid #0B5563;outline-offset:2px}
+.dif{display:grid;grid-template-columns:28px minmax(120px,auto) minmax(0,1fr);gap:4px 12px;padding:10px 0;border-top:1px solid #E2EAE7}
+.dif b{font-family:'IBM Plex Mono',monospace;font-weight:500}.dif s{color:#4A6366}
+.dif .m{font:700 16px 'IBM Plex Mono',monospace}.dif .m.mais{color:#0E5B37}.dif .m.menos{color:#8A1F12}.dif .m.troca{color:#6B4200}
+.motivo{padding:2px 0 2px 28px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 22'%3E%3Cpath d='M2 2h12M2 20h12' stroke='%23071A1E' stroke-width='3' stroke-linecap='round'/%3E%3Crect x='4' y='3' width='8' height='16' rx='2' fill='%238A1F12'/%3E%3C/svg%3E") no-repeat left top 4px/16px 22px}
+@media (max-width:860px){.pols{grid-template-columns:1fr}}
+@media (max-width:760px){.flow{grid-template-columns:1fr}.flow>.gate{height:8px}.dif{grid-template-columns:24px minmax(0,1fr)}.dif>:last-child{grid-column:2}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Contrato" hint-size="0px,0px"></dc-import>
+<dc-import name="UsarDado" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="sg">
+  <div class="railw"><dc-import name="Rail" active="datasets" hint-size="92px,100%"></dc-import></div>
+  <div class="col">
+    <dc-import name="Topo" hint-size="100%,74px"></dc-import>
+    <main class="main">
+      <dc-import name="Abas" sec="conjunto:contrato" hint-size="100%,44px"></dc-import>
+      <header class="head">
+        <div class="tit"><h1>{{headline}}</h1><p>{{sub}}</p></div>
+        <div class="row">
+          <sc-for list="{{actions}}" as="a" hint-placeholder-count="2"><button class="{{a.c}}" onClick="{{a.on}}">{{a.label}}</button></sc-for>
+          <button class="btn" onClick="{{openApi}}">{ } Pela API</button>
+        </div>
+      </header>
+      <sc-if value="{{isLive}}" hint-placeholder-val="{{true}}">
+<section class="stage stack" aria-label="Efeito do contrato na última entrega">
+  <div class="between">
+    <div class="row" role="group" aria-label="Qual contrato"><sc-for list="{{which}}" as="t" hint-placeholder-count="2"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+    <span class="muted">{{testadoT}}</span>
+  </div>
+  <div class="flow">
+    <div class="stack" style="gap:8px">
+      <sc-for list="{{rules}}" as="r" hint-placeholder-count="6"><button class="{{r.c}}" onClick="{{r.open}}"><span class="mono">{{r.col}}</span><span>{{r.rule}}<em>{{r.efeito}}</em></span></button></sc-for>
+      <sc-if value="{{semRegras}}" hint-placeholder-val="{{false}}"><div class="out"><b style="font-size:17px">{{srT}}</b><span class="muted">{{srD}}</span></div></sc-if>
+    </div>
+    <div class="{{gateC}}" aria-hidden="true"></div>
+    <div class="stack"><sc-for list="{{outs}}" as="o" hint-placeholder-count="3"><div class="{{o.c}}"><span class="disp">{{o.n}}</span><span>{{o.t}}</span></div></sc-for>
+      <sc-if value="{{temUlt}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{ultOn}}">{{ultL}}</button></sc-if></div>
+  </div>
+</section>
+
+<sc-if value="{{hasDraft}}" hint-placeholder-val="{{false}}">
+  <section class="paper between" style="background:#E3ECFF" aria-label="Sua edição">
+    <span style="flex:1 1 360px"><b>{{draftT}}</b><br>{{draftD}}</span>
+    <div class="row"><button class="btn sm" onClick="{{dropDraft}}">Descartar edição</button><button class="btn sm" onClick="{{seeDraft}}">Ver diferença</button><button class="btn sm ink" onClick="{{sendDraft}}">{{sendL}}</button></div>
+  </section>
+</sc-if>
+<sc-for list="{{abertas}}" as="p" hint-placeholder-count="1">
+  <section class="paper between" style="background:#FFF3DC" aria-label="Proposta aberta">
+    <span style="flex:1 1 360px"><b>{{p.t}}</b><br>{{p.d}}</span>
+    <div class="row"><button class="btn sm" onClick="{{p.dif}}">Ver diferença</button><sc-if value="{{podeMudar}}" hint-placeholder-val="{{true}}"><button class="btn sm" onClick="{{p.recusar}}">Recusar proposta</button><button class="btn sm ink" onClick="{{p.ativar}}">{{p.ativarL}}</button></sc-if></div>
+  </section>
+</sc-for>
+<sc-if value="{{temRecusa}}" hint-placeholder-val="{{false}}">
+  <section class="paper between" aria-label="Última recusa"><div class="motivo" style="flex:1 1 360px"><b>{{recusaT}}</b><br>“{{recusaM}}”</div><button class="btn sm" onClick="{{verHist}}">Ver histórico</button></section>
+</sc-if>
+
+<section class="paper stack" aria-label="Quando o esquema mudar">
+  <div class="between"><h2>Quando o esquema mudar</h2><span class="muted">{{polQuem}}</span></div>
+  <div class="pols" role="radiogroup" aria-label="Quando o esquema mudar"><sc-for list="{{pols}}" as="o" hint-placeholder-count="3"><button class="pol" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}" aria-disabled="{{soLe}}"><b>{{o.t}}</b><span>{{o.d}}</span><sc-if value="{{o.atual}}" hint-placeholder-val="{{false}}"><span class="chip dim agora">vale hoje</span></sc-if></button></sc-for></div>
+  <div class="{{polC}}" role="status"><b>{{polE}}</b> {{polX}}</div>
+  <sc-if value="{{polMudou}}" hint-placeholder-val="{{false}}"><div class="row"><button class="btn ink" onClick="{{polSalvar}}">{{polL}}</button><button class="btn" onClick="{{polVoltar}}">Deixar como está</button></div></sc-if>
+</section>
+
+<section class="paper stack" aria-label="Contrato">
+  <div class="between">
+    <div class="row" role="group" aria-label="Seções"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+    <span class="muted">{{vendo}}</span>
+  </div>
+  <sc-if value="{{isCols}}" hint-placeholder-val="{{true}}">
+    <sc-if value="{{temCols}}" hint-placeholder-val="{{true}}"><div class="tw"><table>
+      <thead><tr><th>Coluna</th><th>Tipo</th><th>Obrigatória</th><th>Repetição</th><th>Valores ou faixa</th><th>Dado pessoal</th><th>Se violar</th></tr></thead>
+      <tbody><sc-for list="{{cols}}" as="c" hint-placeholder-count="6"><tr><td><button class="cell" onClick="{{c.open}}">{{c.n}}</button></td><td>{{c.t}}</td><td>{{c.req}}</td><td>{{c.uni}}</td><td class="mono">{{c.val}}</td><td>{{c.pii}}</td><td><span class="{{c.sc}}">{{c.sev}}</span></td></tr></sc-for></tbody>
+    </table></div></sc-if>
+    <sc-if value="{{semCols}}" hint-placeholder-val="{{false}}"><p style="margin:0;font-size:15px">{{semColsT}}</p></sc-if>
+    <sc-if value="{{podeMudar}}" hint-placeholder-val="{{true}}"><div class="row"><button class="btn sm ink" onClick="{{addCol}}">Adicionar regra</button><span class="muted">{{livres}}</span></div></sc-if>
+    <sc-if value="{{soLe}}" hint-placeholder-val="{{false}}"><div class="note info">Você lê o contrato. Para mudar, proponha pelo repositório com <span class="mono">sg contract push</span>. {{quemMuda}}</div></sc-if>
+  </sc-if>
+  <sc-if value="{{isYaml}}" hint-placeholder-val="{{false}}">
+    <label for="y" class="muted">contract.yaml, subconjunto do Open Data Contract Standard</label>
+    <textarea id="y" class="ed" spellcheck="false" value="{{yaml}}" onInput="{{setYaml}}" onChange="{{setYaml}}" readonly="{{soLe}}"></textarea>
+    <div class="{{yamlC}}" role="status">{{yamlM}}</div>
+    <div class="row"><sc-if value="{{podeMudar}}" hint-placeholder-val="{{true}}"><button class="{{guardaC}}" onClick="{{guardaYaml}}">Guardar na sua edição</button><label class="btn sm arqv">Abrir um arquivo .yaml<input type="file" accept=".yaml,.yml" aria-label="Abrir um arquivo .yaml" onChange="{{abreYaml}}"></label></sc-if><button class="btn sm" onClick="{{copyYaml}}">Copiar</button><button class="btn sm" onClick="{{dlYaml}}">Baixar</button><sc-if value="{{yamlMexido}}" hint-placeholder-val="{{false}}"><button class="btn sm" onClick="{{resetYaml}}">Desfazer</button></sc-if></div>
+  </sc-if>
+  <sc-if value="{{isHist}}" hint-placeholder-val="{{false}}">
+    <div class="tw"><table>
+      <thead><tr><th>Contrato</th><th>Situação</th><th>Autor</th><th>Resposta</th><th>Entregas conferidas</th><th></th></tr></thead>
+      <tbody><sc-for list="{{history}}" as="h" hint-placeholder-count="4"><tr><td class="mono">{{h.v}}</td><td><span class="{{h.c}}">{{h.st}}</span></td><td>{{h.by}}</td><td>{{h.resp}}</td><td>{{h.n}}</td><td><sc-if value="{{h.tem}}" hint-placeholder-val="{{false}}"><button class="btn sm" style="white-space:nowrap" onClick="{{h.open}}">Ver regras</button></sc-if></td></tr></sc-for></tbody>
+    </table></div>
+    <sc-if value="{{semHist}}" hint-placeholder-val="{{false}}"><p style="margin:0">Nenhuma proposta até hoje.</p></sc-if>
+  </sc-if>
+</section>
+      </sc-if>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+        <section class="stage stack" aria-busy="true" aria-label="Carregando">
+          <div class="sk" style="width:36%"></div><div class="sk" style="width:92%;height:54px"></div><div class="sk" style="width:80%;height:54px"></div><div class="sk" style="width:88%;height:54px"></div>
+          <span role="status" class="muted">{{loadingText}}</span>
+        </section>
+      </sc-if>
+      <sc-if value="{{isBlank}}" hint-placeholder-val="{{false}}">
+        <section class="stage blank">
+          <svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h40M76 32h40" stroke="#5E8A85" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/><rect x="55" y="4" width="10" height="56" rx="5" fill="{{blank.color}}"/><path d="M48 6h24M48 58h24" stroke="#E6F2EE" stroke-width="6" stroke-linecap="round"/></svg>
+          <h2>{{blank.title}}</h2>
+          <p>{{blank.text}}</p>
+          <button class="btn lime" onClick="{{blank.on}}">{{blank.label}}</button>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+<sc-if value="{{hasEdit}}" hint-placeholder-val="{{false}}">
+  <div class="scrim end"><aside class="drawer" role="dialog" aria-modal="true" aria-label="{{ed.title}}">
+    <div class="between fixo"><h2>{{ed.title}}</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+    <sc-if value="{{soLe}}" hint-placeholder-val="{{false}}"><p>{{edLe}}</p><p class="muted">{{quemMuda}}</p></sc-if>
+    <sc-if value="{{podeMudar}}" hint-placeholder-val="{{true}}">
+      <label class="field">Coluna<input class="mono" value="{{ed.n}}" onInput="{{setEdN}}" onChange="{{setEdN}}"></label>
+      <div class="field" role="group" aria-label="Tipo"><span>Tipo</span><div class="row"><sc-for list="{{edTypes}}" as="t" hint-placeholder-count="5"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div></div>
+      <sc-for list="{{edFlags}}" as="o" hint-placeholder-count="3"><button class="ck" role="checkbox" aria-checked="{{o.on}}" onClick="{{o.pick}}"><i></i><span><b>{{o.label}}</b><br><span class="muted">{{o.hint}}</span></span></button></sc-for>
+      <label class="field">Valores aceitos ou faixa<input class="mono" placeholder="loja, site   ou   0..1" value="{{ed.val}}" onInput="{{setEdV}}" onChange="{{setEdV}}"></label>
+      <div class="field" role="group" aria-label="Se uma linha violar"><span>Se uma linha violar</span><div class="row"><sc-for list="{{edSev}}" as="t" hint-placeholder-count="2"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div></div>
+      <div class="{{edNoteC}}" role="status">{{edEfeito}}</div>
+      <div class="row fim"><sc-if value="{{edPodeTirar}}" hint-placeholder-val="{{false}}"><button class="btn" style="margin-right:auto" onClick="{{edTirar}}">Tirar a regra</button></sc-if><button class="btn" onClick="{{closeAll}}">Voltar</button><button class="btn ink" onClick="{{edSave}}">Guardar na sua edição</button></div>
+    </sc-if>
+  </aside></div>
+</sc-if>
+<sc-if value="{{hasDif}}" hint-placeholder-val="{{false}}">
+  <div class="scrim end"><aside class="drawer" role="dialog" aria-modal="true" aria-label="{{df.t}}">
+    <div class="between fixo"><h2>{{df.t}}</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+    <p>{{df.quem}}</p>
+    <div><sc-for list="{{df.l}}" as="d" hint-placeholder-count="2"><div class="dif"><span class="{{d.c}}">{{d.m}}</span><b>{{d.n}}</b><span><sc-if value="{{d.temDe}}" hint-placeholder-val="{{false}}"><s>{{d.de}}</s><br></sc-if>{{d.para}}</span></div></sc-for></div>
+    <div class="note"><b>Efeito na última entrega:</b> {{df.efeito}}</div>
+  </aside></div>
+</sc-if>
+  <sc-if value="{{hasApi}}" hint-placeholder-val="{{false}}">
+    <div class="scrim end">
+      <aside class="drawer" role="dialog" aria-modal="true" aria-label="Por código">
+        <div class="between fixo"><h2>Por código</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+        <div class="row"><sc-for list="{{apiTabs}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+        <pre class="code">{{apiCode}}</pre>
+        <div class="row"><button class="btn ink" onClick="{{copyApi}}">Copiar trecho</button><a href="Desenvolvedor.dc.html">Instalar e entrar</a></div>
+      </aside>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasConfirm}}" hint-placeholder-val="{{false}}">
+    <div class="scrim mid top">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-label="{{cf.title}}">
+        <h2>{{cf.title}}</h2>
+        <p>{{cf.body}}</p>
+        <sc-if value="{{temCod}}" hint-placeholder-val="{{false}}"><pre class="code">{{cf.code}}</pre></sc-if>
+        <sc-if value="{{cfPara}}" hint-placeholder-val="{{false}}"><div class="field" role="group" aria-label="Quem recebe"><span>Quem recebe</span><div class="row"><sc-for list="{{cfQuem}}" as="q" hint-placeholder-count="2"><button class="{{q.c}}" onClick="{{q.pick}}" aria-pressed="{{q.on}}">{{q.label}}</button></sc-for></div></div></sc-if>
+        <sc-if value="{{cf.reason}}" hint-placeholder-val="{{false}}"><label class="field"><span>{{cf.label}}</span><textarea rows="3" value="{{reason}}" onInput="{{setReason}}" onChange="{{setReason}}"></textarea></label></sc-if>
+        <sc-if value="{{cf.mfa}}" hint-placeholder-val="{{false}}"><label class="field">Código do segundo fator<input inputmode="numeric" maxlength="6" value="{{code}}" onInput="{{setCode}}" onChange="{{setCode}}"></label></sc-if>
+        <span role="status" class="{{cfHintC}}">{{cfHint}}</span>
+        <div class="row fim"><button class="btn" onClick="{{cancel}}">Voltar</button><button class="{{cfClass}}" onClick="{{doConfirm}}" aria-disabled="{{cfBlocked}}">{{cf.ok}}</button></div>
+      </div>
+    </div>
+  </sc-if>
+  <div class="proto"><button class="statesbtn" onClick="{{toggleModes}}" aria-expanded="{{hasModes}}">Protótipo: estados</button></div>
+  <sc-if value="{{hasModes}}" hint-placeholder-val="{{false}}">
+    <div class="statesbox" role="group" aria-label="Simular estado">
+      <sc-for list="{{modeBtns}}" as="m" hint-placeholder-count="6"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}">{{m.label}}</button></sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div class="{{toastC}}" role="status">{{toast}}</div></sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+state=Object.assign({mode:'ok',toast:'',toastRuim:false,confirm:null,reason:'',code:'',cfErr:'',quem:[],api:false,apiLang:'Python',modes:false},this.init());
+init(){return {w:'',tab:'Regras',yaml:null,ed:null,dif:null,pol:null};}
+closed(){return {ed:null,dif:null,pedeRegra:null};}
+abrir(sg){const p=sg.q('p'),r=sg.q('regra'),o={};if(sg.q('aba')==='historico')o.tab='Histórico';const px=p&&sg.propostas().find(x=>x.conj===sg.nomeConjunto&&(x.id===p||String(x.versao)===p));if(px)o.w=px.id;if(r)o.pedeRegra=r;return o;}
+meta(sg){const c=sg.nomeConjunto,v=(sg.conjunto(c)||{}).versao;return {
+vazio:['Este conjunto não tem contrato.','Sem contrato, o arquivo só passa pelo antivírus e pelas regras de entrada.','Escrever o contrato',()=>this.shut({mode:'ok',tab:'YAML'})],
+erro:['O contrato não carregou.','O contrato ativo continua valendo. Só a leitura falhou.'],carregando:'Carregando o contrato e as propostas…',
+api:{Python:'import streamgate as sg\n\nd = sg.dataset("'+c+'")\nprint(d.contract())\n\nwith open("contract.yaml") as f:\n    p = d.propose_contract(f.read())\nprint(p.version, p.status)\n\n# mais tarde: foi aceita?\np = d.contract_draft(p.version)\nprint(p.status, p.rejection_reason)',CLI:'sg contract pull '+c+' -o contract.yaml\nsg contract push '+c+' contract.yaml   # cria a proposta\nsg contract status '+c+' --version '+this.proxima(sg,c),HTTP:'GET  /api/v1/datasets/'+c+'/contract\nPOST /api/v1/datasets/'+c+'/contract/drafts\nGET  /api/v1/datasets/'+c+'/contract/drafts/'+this.proxima(sg,c)+'\nGET  /api/v1/datasets/'+c+'/schema-policy'}};}
+proxima(sg,c){return Math.max((sg.conjunto(c)||{}).contrato||0,...sg.propostas().filter(p=>p.conj===c).map(p=>p.versao))+1;}
+chave(sg){return 'contrato.'+sg.nomeConjunto+'.'+sg.eu.id;}
+view(s,sg){
+const cat=window.sgCat,SEM=cat.SEM,num=cat.num,c=sg.conjunto(sg.nomeConjunto),adm=sg.eu.administra,testavel=cat.tem(c.nome),ult=c.versao;
+const props=sg.propostas().filter(p=>p.conj===c.nome),abertas=props.filter(p=>p.sit==='aberta');
+const regrasDe=(p)=>p.conteudo||cat.regras(c.nome,p.versao)||[];
+const pAtiva=props.filter(p=>p.sit==='ativa'&&p.versao===c.contrato)[0],ativas=c.contrato?(pAtiva?regrasDe(pAtiva):cat.regras(c.nome,c.contrato)):[];
+const ck=this.chave(sg),rasc=adm?sg.lembrado(ck,null):null,prox=this.proxima(sg,c.nome);
+let w=s.w;if(w==='edit'&&!rasc)w='';if(!w)w=rasc?'edit':abertas.length?abertas[0].id:'ativo';if(w!=='edit'&&w!=='ativo'&&!props.some(p=>p.id===w))w='ativo';
+const pv=props.find(p=>p.id===w),regras=w==='edit'?rasc:pv?regrasDe(pv):ativas,sabe=!!regras,R=regras||[];
+const nomeV=w==='edit'?'A sua edição':pv?(pv.sit==='ativa'?'O contrato v':'A proposta v')+pv.versao:'O contrato v'+c.contrato;
+const t=testavel?cat.testar(R):null,passa=(x)=>x.retem?'a v48 inteira ficaria retida, por '+x.ret.map(y=>y.r.n).join(' e ')+'.':x.sep?(x.certo?'':'pelo menos ')+num(x.sep)+' linhas da v48 iriam para quarentena; o resto passa.':'a v48 passaria inteira.';
+const admins=sg.pessoas().filter(p=>['admin','owner'].includes(p.papel)),quemMuda='Quem muda e ativa: '+admins.map(p=>p.nome).join(', ')+'.';
+const guardar=(l,extra,txt)=>{const r=sg.lembrar(ck,l);if(r.ok)this.say(txt,Object.assign({w:'edit',yaml:null},extra));else this.say(r.erro,null,true);return r;};
+const copia=(l)=>JSON.parse(JSON.stringify(l||[]));
+const base=()=>copia(rasc||(w==='edit'?rasc:R));
+const VAZIA={n:'',t:'string',req:false,uni:false,val:'',pii:false,sev:'quarentena'};
+const abreEd=(r)=>()=>this.shut({ed:Object.assign({},VAZIA,r||{},{era:r?r.n:'',title:r?'Regra de '+r.n:'Nova regra'}),pedeRegra:null});
+let ed=s.ed;if(!ed&&s.pedeRegra){const r=R.find(x=>x.n===s.pedeRegra)||(adm?Object.assign({},VAZIA,{n:s.pedeRegra}):null);if(r)ed=Object.assign({},r,{era:R.some(x=>x.n===r.n)?r.n:'',title:(R.some(x=>x.n===r.n)?'Regra de ':'Nova regra para ')+r.n});}
+const upd=(o)=>this.setState({ed:Object.assign({},ed,o),pedeRegra:null});
+const limpa=(e)=>({n:String(e.n).trim(),t:e.t,req:!!e.req,uni:!!e.uni,val:String(e.val||'').trim(),pii:!!e.pii,sev:e.sev});
+const av=ed&&testavel&&ed.n?cat.avaliar(limpa(ed)):null;
+const dif=(t1,quem,l)=>()=>this.shut({dif:{t:t1,quem,l}});
+const df=s.dif,dl=df?cat.difRegras(ativas||[],df.l):[];
+const ativo='v'+c.contrato;
+// política
+const NP={aceitar:'Aceitar',avisar:'Avisar',reter:'Reter o arquivo'},pol=s.pol&&adm?s.pol:c.politica;
+const vs=cat.versoes(c.nome),V=vs.find(x=>x.n===ult),ant=vs.find(x=>x.n<ult),d=V&&ant?cat.comparar(c.nome,ant.n,ult):null,muds=d?d.l.filter(x=>x.tipo!=='igual'):[],quebra=cat.quebra(d),grande=c.nome==='sensores_frota'&&ult===57;
+const lista=muds.map(x=>x.n+({nova:' é coluna nova',saiu:' saiu',trocada:' virou '+x.para})[x.tipo]).join('; ');
+const efeito=!V?'Sem entrega ainda: vale a partir da primeira.':grande?(pol==='reter'?'A v'+ult+' teria ficado retida: passou de 50 MB e ninguém conferiu.':'A v'+ult+' passou sem conferência, por ter mais de 50 MB.'):!d&&!c.mudou?'A v'+ult+' não teve mudança registrada: teria passado.':!muds.length?'A v'+ult+' não mudou o esquema: teria passado.':pol==='reter'?(quebra?'A v'+ult+' teria ficado retida: '+lista+'.':'A v'+ult+' teria passado: '+lista+', e coluna nova não quebra quem lê.'):pol==='avisar'?'A v'+ult+' passa e gera aviso: '+lista+'.':'A v'+ult+' passa sem aviso: '+lista+'.';
+const yamlBase=cat.yaml(c.nome,w==='edit'?prox:pv?pv.versao:c.contrato||prox,R.length?R:c.nome==='pedidos_erp'?[Object.assign({},VAZIA,{n:'origem_pedido'})]:[]),yaml=s.yaml===null?yamlBase:s.yaml,ly=cat.lerYaml(yaml),mexido=s.yaml!==null&&s.yaml!==yamlBase;
+const recusada=props.filter(p=>p.sit==='recusada').sort((a,b)=>b.versao-a.versao)[0];
+const parada=sg.arquivos().find(a=>a.conj===c.nome&&a.sit==='retido');
+const vistas=[];if(c.contrato)vistas.push(['ativo','Ativo v'+c.contrato]);abertas.forEach(p=>vistas.push([p.id,'Proposta v'+p.versao]));if(pv&&!abertas.includes(pv)&&pv!==pAtiva)vistas.push([pv.id,'v'+pv.versao+', recusada']);if(rasc)vistas.push(['edit','Sua edição']);
+const ativarP=(p)=>{const x=testavel?cat.testar(regrasDe(p)):null;return ()=>this.ask({title:'Ativar o contrato v'+p.versao+'?',body:'Vale a partir da próxima entrega. '+(x?'Com ele, '+passa(x):'O efeito na última entrega: '+SEM+'.'),mfa:true,ok:'Ativar v'+p.versao,danger:!!(x&&x.retem),done:(_,cod)=>{const r=sg.ativarProposta(p.id,cod);if(r.ok)this.say('Contrato v'+p.versao+' ativo. Vale para a próxima entrega.',{w:'ativo'});return r;}});};
+const recusarP=(p)=>()=>this.ask({title:'Recusar a proposta v'+p.versao+'?',body:'O contrato '+(c.contrato?ativo:'atual')+' não muda. '+(p.conta?'A conta '+p.conta+' lê o motivo com sg contract status.':sg.nome(p.por)+' lê o motivo aqui.')+' Para insistir, o autor propõe outra.',reason:true,ok:'Recusar proposta',danger:true,done:(m)=>{const r=sg.recusarProposta(p.id,m);if(r.ok)this.say('Proposta v'+p.versao+' recusada e registrada',{w:''});return r;}});
+const outs=t?[t.retem?{c:'out ret',n:'Retém',t:'o arquivo inteiro: '+t.ret.map(x=>x.r.n+', '+x.txt).join('; ')}:null,{c:'out'+(t.sep?' sep':''),n:(t.certo||!t.sep?'':'≥ ')+num(t.sep),t:t.sep?'linhas para a quarentena: '+t.q.map(x=>x.r.n+', '+x.txt).join('; '):'linhas para a quarentena'},{c:'out'+(t.passa?' ok':''),n:(t.certo||!t.sep||t.retem?'':'até ')+num(t.passa),t:'linhas publicadas, de '+num(t.total)}].filter(Boolean)
+:[parada?{c:'out '+(parada.caso==='contrato'?'ret':'sep'),n:'Retém',t:'a entrega de '+sg.hora(parada.hora)+': '+parada.curto.toLowerCase().replace('cpf','CPF')}:V?{c:'out ok',n:'v'+ult,t:'passou, '+(V.linhas?num(V.linhas)+' linhas':'linhas: '+SEM)+', '+sg.hora(V.quando)}:{c:'out',n:'Nada',t:'chegou ainda'}];
+const val=(v)=>v?v.replace('..',' a '):'—';
+const semTxt=c.contrato?'As regras do contrato v'+(pv?pv.versao:c.contrato)+': '+SEM+'. Ele continua valendo.':'Sem contrato, uma coluna errada só aparece depois, no seu código.';
+const colsSem=testavel?cat.colunas(c.nome,48).filter(x=>!R.some(r=>r.n===x[0])).map(x=>x[0]):[];
+return {
+headline:!R.length?(c.contrato&&!pv&&w!=='edit'?c.nome+' segue o contrato v'+c.contrato+'.':c.nome+' ainda não tem contrato.'):t?(t.retem?nomeV+' reteria a v48 inteira.':t.sep?nomeV+' separa '+(t.certo?'':'pelo menos ')+num(t.sep)+' linhas da v48.':nomeV+' deixa a v48 passar inteira.'):parada&&parada.caso==='contrato'&&w==='ativo'?'O contrato v'+c.contrato+' reteve a entrega de hoje.':nomeV+' tem '+R.length+(R.length===1?' regra.':' regras.'),
+sub:'À esquerda, o que cada entrega precisa cumprir. À direita, o efeito na última.',
+actions:adm?[{label:R.length?'Mudar uma regra':'Escrever o contrato',c:'btn lime',on:()=>R.length?abreEd(R.find(r=>t&&t.l.some(x=>x.r.n===r.n&&x.n))||R[0])():this.setState({tab:'YAML'})}]:[],
+which:vistas.map(x=>({label:x[1],on:w===x[0],c:'seg'+(w===x[0]?' on':''),pick:()=>this.setState({w:x[0],yaml:null})})),testadoT:t?'Calculado sobre a v48. Nada é alterado.':'Última entrega de '+c.nome,
+rules:R.map(r=>{const x=t&&t.l.find(y=>y.r===r),bad=x&&x.n;return {col:r.n,rule:[cat.TIPO[r.t],r.req?'obrigatória':'',r.val?val(r.val):''].filter(Boolean).join(' · '),efeito:bad?' · '+x.txt:'',c:'rule lift'+(bad?r.sev==='reter'?' ret':' sep':''),open:abreEd(r)};}),
+semRegras:!R.length,srT:c.contrato&&w==='ativo'?'Contrato v'+c.contrato+' ativo':'Nenhuma regra',srD:semTxt,
+gateC:'gate'+((t&&t.retem)||(!t&&parada)?' fechada':''),outs,temUlt:!!(parada||V),ultL:parada?(sg.eu.decide&&parada.libera?'Decidir a entrega retida':'Ver a entrega retida'):'Abrir a v'+ult,ultOn:()=>parada?sg.ir('Revisao',{id:parada.id}):sg.ir('Dataset',{c:c.nome}),
+hasDraft:!!rasc,draftT:rasc?(n=>n?'Sua edição tem '+n+(n===1?' mudança':' mudanças')+' sobre o '+(c.contrato?'contrato '+ativo:'vazio')+'.':'Sua edição ainda é igual ao contrato ativo.')(cat.difRegras(ativas||[],rasc).length):'',draftD:'Só você vê. Ela continua aqui se você sair da tela.',sendL:'Propor como v'+prox,
+dropDraft:()=>this.ask({title:'Descartar a sua edição?',body:'As mudanças que você ainda não propôs se perdem.',ok:'Descartar',danger:true,done:()=>{const r=sg.lembrar(ck,null);if(r.ok)this.say('Edição descartada',{w:'',yaml:null});return r;}}),
+seeDraft:dif('Sua edição contra o '+(c.contrato?ativo:'vazio'),'Ainda não proposta.',rasc||[]),
+sendDraft:()=>{if(!cat.difRegras(ativas||[],rasc).length){this.say('Mude uma regra antes de propor.',null,true);return;}this.ask({title:'Propor o contrato v'+prox+'?',body:(testavel?'Com ele, '+passa(cat.testar(rasc))+' ':'')+'Nada muda até alguém ativar.',ok:'Propor v'+prox,done:()=>{const r=sg.propor(c.nome,copia(rasc));if(r.ok){sg.lembrar(ck,null);this.say('Proposta v'+r.v+' criada. Aparece no Início de quem ativa.',{w:r.id,yaml:null});}return r;}});},
+abertas:abertas.slice().sort((a,b)=>(b.id===w)-(a.id===w)).map(p=>({t:'Proposta v'+p.versao+' espera resposta.',d:sg.autorDaProposta(p)+(p.por===sg.eu.id?' (você)':'')+', '+sg.hora(p.quando)+'.'+(testavel?' Com ela, '+passa(cat.testar(regrasDe(p))):'')+(adm?'':' '+quemMuda),dif:dif('v'+p.versao+' contra o '+(c.contrato?ativo:'vazio'),sg.autorDaProposta(p)+', '+sg.hora(p.quando)+'.',regrasDe(p)),recusar:recusarP(p),ativar:ativarP(p),ativarL:'Ativar v'+p.versao})),
+temRecusa:!!recusada&&!abertas.length&&s.tab!=='Histórico',recusaT:recusada?'Proposta v'+recusada.versao+' recusada por '+sg.nome(recusada.quem)+', '+sg.hora(recusada.em):'',recusaM:recusada?recusada.motivo:'',verHist:()=>this.setState({tab:'Histórico'}),
+soLe:!adm,podeMudar:adm,quemMuda,polQuem:adm?'':'Quem muda: '+admins.map(p=>p.nome).join(', '),
+pols:[['aceitar','Publica sem avisar ninguém.'],['avisar','Publica e avisa quem usa o conjunto.'],['reter','Mudança que quebra quem lê espera uma pessoa.']].map(o=>({t:NP[o[0]],d:o[1],on:pol===o[0],atual:c.politica===o[0],pick:()=>{if(adm)this.setState({pol:o[0]});}})),
+polC:'note'+(pol==='reter'&&(quebra||grande)?' warn':' info'),polE:efeito,polX:pol==='reter'?'Arquivo acima de 50 MB também fica retido, e ninguém pode liberar à mão.':'',polMudou:pol!==c.politica,polL:'Salvar: '+(NP[pol]||'').toLowerCase(),polVoltar:()=>this.setState({pol:null}),polSalvar:()=>this.fim(sg.politica(c.nome,pol),'Política salva: '+(NP[pol]||'').toLowerCase()+'. Vale para arquivos novos.',{pol:null}),
+tabs:this.segs('tab',['Regras','YAML',['Histórico','Histórico ('+(props.length+(testavel?3:0))+')']]),vendo:s.tab==='Histórico'?'':'Você está vendo: '+(w==='edit'?'sua edição':pv?'proposta v'+pv.versao:c.contrato?'contrato v'+c.contrato+', ativo':'nada ativo'),
+isCols:s.tab==='Regras',isYaml:s.tab==='YAML',isHist:s.tab==='Histórico',temCols:R.length>0,semCols:!R.length,semColsT:semTxt,
+cols:R.map(r=>({n:r.n,t:cat.TIPO[r.t],req:r.req?'sim':'não',uni:r.uni?'não aceita':'aceita',val:val(r.val),pii:r.pii?'CPF':'—',sev:r.sev==='reter'?'Retém o arquivo':'Separa o registro',sc:r.sev==='reter'?'chip bad':'chip warn',open:abreEd(r)})),
+livres:R.length&&colsSem.length?'Sem regra: '+colsSem.join(', ')+'.':'',addCol:abreEd(null),
+yaml,setYaml:(e)=>{if(adm)this.setState({yaml:e.target.value});},yamlC:'note '+(ly.erro?(mexido||R.length?'bad':'info'):'ok'),yamlM:ly.erro&&!mexido&&!R.length?'Comece com “- name: coluna” em properties, com 6 espaços.':ly.erro||(testavel?'Válido. Com ele, '+passa(cat.testar(ly.regras)):'Válido, '+ly.regras.length+(ly.regras.length===1?' coluna.':' colunas.')),
+yamlMexido:mexido,resetYaml:()=>this.setState({yaml:null}),guardaC:'btn sm '+(ly.erro?'off':'ink'),guardaYaml:()=>{if(ly.erro){this.say(ly.erro,null,true);return;}guardar(ly.regras,{},'Guardado na sua edição');},copyYaml:()=>this.copy(yaml,'YAML'),dlYaml:()=>this.salvar(c.nome+'_contract.yaml',yaml,'application/yaml'),
+abreYaml:(e)=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(f.size>200000){this.say('O arquivo passa de 200 KB. Um contrato é bem menor.',null,true);return;}const r=new FileReader();r.onload=()=>this.say(f.name+' aberto. Confira e guarde na sua edição.',{yaml:String(r.result)});r.onerror=()=>this.say('Não foi possível ler '+f.name+'.',null,true);r.readAsText(f);e.target.value='';},
+history:props.slice().sort((a,b)=>b.versao-a.versao).map(p=>({v:'v'+p.versao,st:{aberta:'Aberta',ativa:p.versao===c.contrato?'Ativo':'Substituído',recusada:'Recusada'}[p.sit],c:'chip '+{aberta:'warn',ativa:p.versao===c.contrato?'ok':'dim',recusada:'bad'}[p.sit],by:sg.autorDaProposta(p)+', '+sg.hora(p.quando),resp:p.sit==='aberta'?'Espera um Administrador':sg.nome(p.quem)+', '+sg.hora(p.em)+(p.motivo?': “'+p.motivo+'”':''),n:p.sit==='ativa'?'0':'—',tem:true,open:()=>this.setState({w:p.id,tab:'Regras',yaml:null})})).concat(testavel?[['v3',c.contrato===3?'Ativo':'Substituído','Rafa Lima','Carla Nunes ativou','19',true],['v2','Substituído','Rafa Lima','Carla Nunes ativou','14'],['v1','Substituído','Marina Costa','Marina Costa ativou','4']].map(h=>({v:h[0],st:h[1],c:h[1]==='Ativo'?'chip ok':'chip dim',by:'Proposta por '+h[2],resp:h[3],n:h[4],tem:!!h[5]&&c.contrato===3,open:()=>this.setState({w:'ativo',tab:'Regras',yaml:null})})):c.contrato&&!pAtiva?[{v:'v'+c.contrato,st:'Ativo',c:'chip ok',by:SEM,resp:SEM,n:SEM,tem:false,open:()=>{}}]:[]),semHist:!props.length&&!c.contrato,
+hasEdit:!!ed,ed:ed||{title:'',n:'',val:''},edLe:ed?cat.resumoRegra(limpa(ed)):'',setEdN:(e)=>upd({n:e.target.value}),setEdV:(e)=>upd({val:e.target.value}),
+edTypes:ed?Object.keys(cat.TIPO).map(k=>({label:cat.TIPO[k],on:ed.t===k,c:'seg'+(ed.t===k?' on':''),pick:()=>upd({t:k})})):[],
+edFlags:ed?[['req','Obrigatória','Linha vazia viola.'],['uni','Sem repetição','Valor repetido na mesma entrega viola.'],['pii','É CPF','Mascarado na tela, pseudônimo no download.']].map(f=>({label:f[1],hint:f[2],on:!!ed[f[0]],pick:()=>upd({[f[0]]:!ed[f[0]]})})):[],
+edSev:ed?[['quarentena','Separar o registro'],['reter','Reter o arquivo']].map(x=>({label:x[1],on:ed.sev===x[0],c:'seg'+(ed.sev===x[0]?' on':''),pick:()=>upd({sev:x[0]})})):[],
+edNoteC:'note'+(av&&av.n?' warn':av&&!av.falta?' ok':''),edEfeito:!av?(testavel?'Escreva o nome da coluna para ver o efeito.':'O efeito na última entrega: '+SEM+'.'):av.falta?av.txt+'.':av.n?(av.certo?'':'Pelo menos ')+num(av.n)+(av.n===1?' linha':' linhas')+' da v48 '+(av.n===1?'violaria':'violariam')+(av.txt?' ('+av.txt+')':'')+'. '+(ed.sev==='reter'?'Uma só já retém o arquivo.':'Elas seriam separadas; o resto passa.'):'A v48 cumpre esta regra.'+(av.txt?' Atenção: '+av.txt+'.':''),
+edPodeTirar:!!(ed&&ed.era),edTirar:()=>guardar(base().filter(x=>x.n!==ed.era),{ed:null,pedeRegra:null},'Regra de '+ed.era+' tirada na sua edição'),
+edSave:()=>{const r=limpa(ed);if(!/^[a-z][a-z0-9_]*$/i.test(r.n)){this.say('Escreva o nome da coluna, sem espaços.',null,true);return;}const l=base();if(r.n!==ed.era&&l.some(x=>x.n===r.n)){this.say('Já há uma regra para '+r.n+'.',null,true);return;}const i=l.findIndex(x=>x.n===ed.era);if(i<0)l.push(r);else l[i]=r;guardar(l,{ed:null,pedeRegra:null},'Regra de '+r.n+' guardada na sua edição');},
+hasDif:!!df,df:df?{t:df.t,quem:df.quem,efeito:testavel?passa(cat.testar(df.l)):SEM+'.',l:dl.length?dl.map(x=>({m:x.t==='~'?'≠':x.t,c:'m '+{'+':'mais','-':'menos','~':'troca'}[x.t],n:x.n,temDe:!!x.de,de:x.de||'',para:x.para||'regra tirada'})):[{m:'=',c:'m',n:'nada',temDe:false,de:'',para:'As regras são iguais.'}]}:{t:'',quem:'',l:[],efeito:''}
+};}
+who(){return window.sg.eu.id;}
+say(t,extra,ruim){clearTimeout(this.tt);this.setState(Object.assign({toast:t,toastRuim:!!ruim},extra||{}));this.tt=setTimeout(()=>this.setState({toast:''}),ruim?6000:3800);}
+// resultado de uma ação da base: só diz que deu certo quando o estado mudou
+fim(r,texto,extra){if(r.ok)this.say(texto,extra);else this.say(r.erro,null,true);return r;}
+copy(t,q){window.sgCat.copiar(t).then(ok=>this.say(ok?q+' na área de transferência':'O navegador não deixou copiar. Selecione o texto e use Ctrl+C.',null,!ok));}
+salvar(nome,t,mime){const ok=window.sgCat.baixar(nome,t,mime);this.say(ok?nome+' baixado':'O navegador não deixou baixar.',null,!ok);return ok;}
+ask(c){this.setState({confirm:Object.assign({reason:false,mfa:false,danger:false,ok:'Confirmar',code:'',para:null,label:'Motivo'},c),reason:c.texto||'',code:'',cfErr:'',quem:c.quem||[]});}
+overlays(){return Object.assign({confirm:null,api:false,modes:false,cfErr:''},this.closed());}
+shut(extra){this.setState(Object.assign(this.overlays(),extra||{}));}
+open(o){return ()=>this.shut(o);}
+set(o){return ()=>this.setState(o);}
+field(k){return (e)=>this.setState({[k]:e.target.value});}
+segs(key,list,ao){const cur=this.state[key];return list.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return {label:l,on:cur===v,c:'seg'+(cur===v?' on':''),pick:()=>{this.setState({[key]:v});if(ao)ao(v);}};});}
+componentDidMount(){
+if(typeof document==='undefined')return;
+this.onKey=(e)=>{
+if(e.key==='Escape'){if(this.state.confirm)this.setState({confirm:null});else this.shut();return;}
+const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;
+if(this.key)this.key(e.key);};
+document.addEventListener('keydown',this.onKey);}
+componentWillUnmount(){if(this.onKey)document.removeEventListener('keydown',this.onKey);clearTimeout(this.tt);clearTimeout(this.tw);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}if(!window.sgCat){(window.sgEsperaCat=window.sgEsperaCat||[]).push(this);return {};}return sg.porta(this,'Contrato')?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const s=this.state,m=this.meta(sg),v=this.view(s,sg),c=s.confirm||{};
+const falta=c.para&&!s.quem.length?'Escolha quem recebe.':c.reason&&!s.reason.trim()?(c.para?'Escreva o pedido.':'Escreva o motivo para continuar.'):c.mfa&&!/^\d{6}$/.test(s.code)?'Digite os 6 dígitos. Nesta demonstração, '+sg.MFA+'.':'';
+const B={vazio:{color:'#C8F560',title:m.vazio[0],text:m.vazio[1],label:m.vazio[2],on:m.vazio[3]},
+erro:{color:'#FF9C8F',title:m.erro[0],text:m.erro[1],label:'Tentar de novo',on:()=>{this.shut({mode:'carregando'});this.tw=setTimeout(()=>this.setState({mode:'ok'}),900);}}};
+const b=v.blank||B[s.mode],api=m.api,lang=api[s.apiLang]?s.apiLang:Object.keys(api)[0];
+return Object.assign({
+isLoading:s.mode==='carregando',isBlank:!!b,isLive:!b&&s.mode!=='carregando',loadingText:m.carregando,
+hasApi:s.api,openApi:()=>this.shut({api:true}),closeAll:()=>this.shut(),
+apiTabs:Object.keys(api).map(k=>({label:k,on:lang===k,c:'seg'+(lang===k?' on':''),pick:()=>this.setState({apiLang:k})})),apiCode:api[lang],copyApi:()=>this.copy(api[lang],'Trecho'),
+hasConfirm:!!s.confirm,cf:Object.assign({title:'',body:'',code:'',label:'',ok:''},c),temCod:!!c.code,cfPara:!!c.para,
+cfQuem:(c.para||[]).map(id=>({label:sg.nome(id),on:s.quem.includes(id),c:'seg'+(s.quem.includes(id)?' on':''),pick:()=>this.setState({quem:s.quem.includes(id)?s.quem.filter(x=>x!==id):s.quem.concat(id)})})),
+reason:s.reason,code:s.code,setReason:this.field('reason'),setCode:this.field('code'),
+cfBlocked:!!falta,cfClass:'btn '+(falta?'off':c.danger?'danger':'ink'),cfHint:s.cfErr||falta,cfHintC:s.cfErr?'ruim':'muted',cancel:()=>this.setState({confirm:null}),
+doConfirm:()=>{if(falta)return;const r=c.done?c.done(s.reason,s.code,s.quem):{ok:true};if(r&&!r.ok){this.setState({cfErr:r.erro});return;}this.setState({confirm:null});},
+hasModes:s.modes,toggleModes:()=>this.setState({modes:!s.modes}),
+modeBtns:[['ok','Normal'],['carregando','Carregando'],['vazio','Vazio'],['erro','Erro']].concat(m.modes||[]).map(x=>({label:x[1],on:s.mode===x[0],pick:()=>this.shut({mode:x[0]})})),
+hasToast:!!s.toast,toast:s.toast,toastC:'toast'+(s.toastRuim?' ruim':'')
+},v,{blank:b||B.vazio});}
+}
+</script>
+</body>
+</html>

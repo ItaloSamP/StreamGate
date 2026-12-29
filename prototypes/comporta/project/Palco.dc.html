@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>streamgate, início</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0}a{color:#C8F560}a:hover{color:#E4FFA8}
+button{font:inherit;cursor:pointer;color:inherit}
+input,textarea{font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid #C8F560;outline-offset:3px}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.opt:hover{background:rgba(200,245,96,.12)}
+.palco{position:relative;min-height:100vh;display:flex;background:radial-gradient(1100px 700px at 74% 48%,#0F3A40 0%,#08232A 38%,#041316 78%);color:#E6F2EE;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;overflow:hidden}
+.palco main{flex:1;min-width:0;display:flex;flex-direction:column;padding:10px clamp(16px,3vw,44px) 26px;box-sizing:border-box;gap:16px}
+.palco h1{margin:10px 0 6px;font:800 clamp(34px,4.4vw,62px)/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.035em}
+.stage{position:relative;height:396px;flex:none}
+.lane{position:absolute;left:0;right:0;height:70px;transition:opacity .3s}
+.canal{position:absolute;left:0;top:10px;width:212px;white-space:nowrap;min-height:48px;text-align:left;background:none;border:0;border-radius:10px;padding:4px 8px}
+.canal[aria-pressed=true]{background:rgba(200,245,96,.14)}
+.canal b{color:#E6F2EE;display:block;font-weight:600;font-size:15px}.canal span{color:#8FB3AE}
+@media (prefers-reduced-motion:no-preference){.lane span[style*="drift"]{left:0!important;will-change:transform,opacity}.gate{will-change:opacity}.held .pill{will-change:transform}}
+.gate{position:absolute;left:56%;top:0;bottom:0;width:10px;margin-left:-5px;border-radius:9px;background:#C8F560;box-shadow:0 0 34px 8px rgba(200,245,96,.35),0 0 120px 40px rgba(200,245,96,.12);animation:breathe 4s ease-in-out infinite}
+.cap{position:absolute;left:56%;margin-left:-22px;width:44px;height:8px;border-radius:9px;background:#E6F2EE}
+.held{position:absolute;right:44%;margin-right:18px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:12px;align-items:flex-end}
+.held .pill{display:flex;gap:9px;align-items:center;min-height:44px;padding:4px 16px;border-radius:99px;background:#33260C;border:1px solid #FFC266;color:#FFE3B5;box-shadow:0 8px 22px rgba(0,0,0,.35);animation:wait 3.2s ease-in-out infinite;text-align:left}
+.result{position:absolute;left:58%;right:0;top:0;bottom:0;display:flex;align-items:center;align-content:center;flex-wrap:wrap;gap:28px clamp(28px,4vw,64px);padding-left:26px}
+.fig{display:flex;flex-direction:column;align-self:flex-start;margin-top:118px}
+.fig>b{font:700 clamp(56px,6vw,92px)/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em}
+.fig>span{font-size:16px;color:#CFE3DE}
+.ligs{display:flex;flex-wrap:wrap;gap:0 16px}.ligs a{display:inline-flex;align-items:center;min-height:44px;color:#FFD2CC}
+.tambem{border-top:1px solid rgba(143,179,174,.28);padding-top:14px}
+.tambem h2{margin:0 0 4px;font:700 20px/1.2 'Bricolage Grotesque',sans-serif;letter-spacing:-.015em}
+.tambem ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:0 28px}
+.tambem li{min-width:0}
+.item{display:grid;grid-template-columns:minmax(34px,auto) minmax(0,1fr) auto;gap:12px;align-items:center;min-height:62px;padding:4px 8px;margin:0 -8px;border-radius:12px;color:#E6F2EE;text-decoration:none}
+.item:hover{background:rgba(200,245,96,.1);color:#fff}
+.num{font:700 34px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.corpo{display:flex;flex-direction:column;min-width:0}.corpo b{color:#E6F2EE;font-size:15px;font-weight:600}.corpo span{color:#9FC0BB;overflow-wrap:anywhere}
+.ir{color:#C8F560;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.pe{display:flex;flex-wrap:wrap;align-items:center;gap:4px 28px;color:#8FB3AE;margin-top:auto}
+.mov{min-height:44px;background:none;border:0;padding:0;color:#CFE3DE;text-decoration:underline;text-underline-offset:3px}
+.parado *{animation-play-state:paused!important}
+.ficha{width:min(460px,100%);background:#F6F9F7;color:#0C1F22;padding:26px 28px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px;animation:slide .26s both;overflow:auto}
+.ficha>*{flex-shrink:0}
+.ficha :focus-visible{outline-color:#0B5563}
+@keyframes drift{0%{transform:none;opacity:0}12%{opacity:1}88%{opacity:1}100%{transform:translateX(100cqw);opacity:0}}
+@keyframes breathe{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes wait{0%,100%{transform:translateX(0)}50%{transform:translateX(-5px)}}
+@keyframes rise{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.lane span[style*="drift"]{opacity:.8}}
+/* os nomes parados param também sob o cursor e o foco */
+.held:hover .pill,.held:focus-within .pill{animation-play-state:paused}
+/* a recusa fecha a comporta por um instante, sem travar o próximo clique */
+.gate.fecha{animation:fecha .9s ease-out 1}
+@keyframes fecha{0%{opacity:1}25%{background:#FF9C8F;box-shadow:0 0 40px 14px rgba(255,156,143,.55);opacity:1}100%{opacity:1}}
+.bocas{display:none}
+@media (max-width:1060px){
+.stage{height:auto;display:flex;flex-direction:column;gap:0}
+.lane,.cap{display:none}
+.gate,.held,.result{position:static;margin:0;padding:0}
+.bocas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.boca{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;min-height:44px;background:none;border:0;border-radius:10px;padding:4px 0 0}
+.boca[aria-pressed=true]{background:rgba(200,245,96,.14)}
+.bn{font-weight:600;font-size:14px;white-space:nowrap}
+.tubo{position:relative;display:block;width:min(100%,58px);height:104px;overflow:hidden;border-left:2px solid rgba(127,200,188,.4);border-right:2px solid rgba(127,200,188,.4);background:linear-gradient(180deg,rgba(127,200,188,0),rgba(127,200,188,.12))}
+.tubo i{position:absolute;left:50%;width:8px;margin-left:-4px;top:0;border-radius:9px}
+.pousados{position:absolute;left:4px;right:4px;bottom:0;display:flex;flex-direction:column-reverse;gap:3px}
+.pousados u{display:block;height:14px;border-radius:5px 5px 2px 2px}
+.gate{width:100%;height:10px;margin-bottom:14px}
+.held{align-items:stretch;gap:8px}.held .pill{margin:0!important;animation:none}
+.result{margin-top:14px;align-items:flex-start}.fig{margin:0}
+}
+@media (prefers-reduced-motion:no-preference){@media (max-width:1060px){.tubo i{animation:cai 2.6s linear infinite}}}
+@keyframes cai{0%{transform:translateY(-14px);opacity:0}15%{opacity:1}100%{transform:translateY(108px);opacity:.9}}
+@media (max-width:640px){
+.palco main{padding-bottom:110px}
+.fig>b{font-size:52px}
+.result{display:grid;grid-template-columns:auto 1fr;gap:12px 28px}.ligs{flex-direction:column}
+.item{grid-template-columns:minmax(28px,auto) minmax(0,1fr)}.ir{grid-column:2;margin-top:-6px}
+.num{align-self:start;font-size:30px}.item{padding:10px 8px}
+.pe{flex-direction:column;align-items:flex-start}.pe span{margin:0!important}
+}
+
+.feito{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:30;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:center;background:#C8F560;color:#041316;border-radius:16px;padding:10px 22px;font-weight:600;min-height:44px;max-width:calc(100% - 24px)}.feito a{color:#041316;min-height:24px;display:inline-flex;align-items:center}
+@media(max-width:760px){.feito{bottom:92px}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Palco" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="{{raiz}}">
+
+  <div class="railw" style="flex:none"><dc-import name="Rail" active="palco" hint-size="92px,100%"></dc-import></div>
+
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+  <dc-import name="Topo" hint-size="100%,74px"></dc-import>
+  <main>
+    <header style="animation:rise .5s both">
+      <h1>{{headline}}</h1>
+      <p style="margin:0;color:#9FC0BB;font-size:16px">{{sub}}</p>
+    </header>
+
+    <section class="stage" aria-label="Arquivos entrando agora">
+      <sc-for list="{{channels}}" as="c" hint-placeholder-count="5">
+        <div class="lane" style="{{c.row}}">
+          <button class="opt canal" onClick="{{c.pick}}" aria-pressed="{{c.on}}"><b>{{c.name}}</b><span>{{c.rate}}</span></button>
+          <div aria-hidden="true" style="position:absolute;left:220px;right:44%;top:35px;height:1px;background:linear-gradient(90deg,rgba(127,200,188,0),rgba(127,200,188,.5))"></div>
+          <div aria-hidden="true" style="position:absolute;left:220px;right:44%;top:28px;height:16px;container-type:inline-size">
+            <sc-for list="{{c.dots}}" as="d" hint-placeholder-count="5"><span style="{{d.s}}"></span></sc-for>
+          </div>
+        </div>
+      </sc-for>
+
+      <div class="bocas" role="group" aria-label="Canais de entrada">
+        <sc-for list="{{channels}}" as="c" hint-placeholder-count="5"><button class="boca" onClick="{{c.pick}}" aria-pressed="{{c.on}}" aria-label="{{c.aria}}" style="{{c.apaga}}"><span class="bn">{{c.curto}}</span><span class="tubo" aria-hidden="true"><sc-for list="{{c.gotas}}" as="d" hint-placeholder-count="2"><i style="{{d.s}}"></i></sc-for><span class="pousados"><sc-for list="{{c.pousados}}" as="p" hint-placeholder-count="1"><u style="{{p.s}}"></u></sc-for></span></span></button></sc-for>
+      </div>
+
+      <div class="{{gateC}}" aria-hidden="true"></div>
+      <div class="cap" aria-hidden="true" style="top:0"></div>
+      <div class="cap" aria-hidden="true" style="bottom:0"></div>
+
+      <div class="held">
+        <sc-for list="{{held}}" as="h" hint-placeholder-count="4">
+          <button class="lift pill" onClick="{{h.open}}" style="{{h.style}}"><span aria-hidden="true" style="width:9px;height:9px;flex:none;border-radius:99px;background:#FFC266"></span><span style="font:500 14px 'IBM Plex Mono';overflow-wrap:anywhere">{{h.file}}</span></button>
+        </sc-for>
+        <sc-if value="{{temMais}}" hint-placeholder-val="{{false}}"><a href="Retidos.dc.html" style="padding:10px 16px">{{mais}}</a></sc-if>
+      </div>
+
+      <div class="result">
+        <div class="fig"><b style="color:#C8F560">{{passaram}}</b><span>passaram hoje</span></div>
+        <div class="fig"><b style="{{barCor}}">{{nBarr}}</b><span>{{barTxt}}</span>
+          <div class="ligs"><sc-for list="{{fora}}" as="f" hint-placeholder-count="2"><a href="{{f.href}}">{{f.t}}</a></sc-for></div>
+        </div>
+      </div>
+    </section>
+
+    <section aria-labelledby="tb" class="tambem">
+      <h2 id="tb">{{tambem}}</h2>
+      <sc-if value="{{temItens}}" hint-placeholder-val="{{true}}">
+      <ul>
+        <sc-for list="{{itens}}" as="i" hint-placeholder-count="6"><li><a class="item" href="{{i.href}}"><b class="num" style="{{i.cor}}">{{i.n}}</b><span class="corpo"><b>{{i.t}}</b><span>{{i.d}}</span></span><span class="ir">{{i.ir}}</span></a></li></sc-for>
+      </ul>
+      </sc-if>
+    </section>
+
+    <div class="pe"><span>Definições do antivírus de hoje, 03:00</span><button class="mov" onClick="{{pausar}}" aria-pressed="{{pausado}}">{{movTxt}}</button><span style="margin-left:auto">Dados fictícios</span></div>
+  </main>
+  </div>
+
+  <sc-if value="{{hasFile}}" hint-placeholder-val="{{false}}">
+    <div style="position:fixed;inset:0;background:rgba(2,10,12,.6);z-index:20;display:flex;justify-content:flex-end">
+      <aside class="ficha" role="dialog" aria-modal="true" aria-label="Arquivo retido">
+        <div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span style="border-radius:99px;padding:6px 14px;font-weight:600;background:#FFEBCB;color:#6B4200">{{file.why}}</span><button onClick="{{close}}" aria-label="Fechar" style="width:44px;height:44px;flex:none;border-radius:99px;border:1px solid #6F8A85;background:#fff">✕</button></div>
+        <h2 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:30px;line-height:1.1;overflow-wrap:anywhere">{{file.file}}</h2>
+        <p style="margin:0;font-size:16px;line-height:1.55">{{file.plain}}</p>
+        <div style="display:flex;gap:0;align-items:center;background:#071A1E;color:#E6F2EE;border-radius:14px;padding:16px">
+          <div style="flex:1"><b>Chegou às {{file.when}}</b><br><span style="color:#8FB3AE">{{file.from}}</span></div><div aria-hidden="true" style="width:34px;height:3px;background:#C8F560;margin:0 10px"></div>
+          <div style="flex:1"><b style="color:#FFC266">Parou</b><br><span style="color:#8FB3AE">{{file.quem}}</span></div>
+        </div>
+        <button onClick="{{toggleTech}}" aria-expanded="{{tech}}" style="align-self:flex-start;min-height:44px;background:none;border:0;padding:0;color:#0B5563;font-weight:600">{{techLabel}}</button>
+        <sc-if value="{{tech}}" hint-placeholder-val="{{false}}"><pre style="margin:0;background:#E2EAE7;border-radius:10px;padding:14px;font:14px/1.7 'IBM Plex Mono';white-space:pre-wrap">sha256  {{file.hash}}
+tamanho {{file.size}}
+origem  {{file.origem}}
+motor   ClamAV, definições de hoje 03:00</pre></sc-if>
+        <div style="margin-top:auto;display:flex;flex-direction:column;gap:10px">
+          <a href="{{revHref}}" style="min-height:48px;border-radius:99px;background:#C8F560;color:#041316;font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none">{{releaseLabel}}</a>
+          <sc-if value="{{decide}}" hint-placeholder-val="{{true}}"><button onClick="{{pedeRecusa}}" style="min-height:46px;border:1px solid #6F8A85;border-radius:99px;background:#fff;color:#8A1F12;font-weight:600">Recusar arquivo</button></sc-if>
+        </div>
+      </aside>
+    </div>
+  </sc-if>
+  <sc-if value="{{recusando}}" hint-placeholder-val="{{false}}">
+    <div style="position:fixed;inset:0;background:rgba(2,10,12,.6);z-index:22;display:flex;align-items:center;justify-content:center;padding:16px">
+      <div role="alertdialog" aria-modal="true" aria-labelledby="rt" style="width:min(440px,100%);background:#fff;color:#0C1F22;border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:12px">
+        <h2 id="rt" style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:24px;overflow-wrap:anywhere">Recusar {{file.file}}?</h2>
+        <p style="margin:0;line-height:1.55">O arquivo sai da fila e não entra em nenhum conjunto. O motivo fica na auditoria.</p>
+        <label for="why" style="font-weight:600">Motivo</label>
+        <input id="why" maxlength="400" value="{{reason}}" onChange="{{setReason}}" onInput="{{setReason}}" style="height:46px;border:1px solid #6F8A85;border-radius:12px;padding:0 14px;color:#0C1F22;background:#fff">
+        <sc-if value="{{temErro}}" hint-placeholder-val="{{false}}"><span role="alert" style="color:#8A1F12;font-weight:600">{{erro}}</span></sc-if>
+        <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap"><button onClick="{{voltaRecusa}}" style="min-height:44px;border-radius:99px;border:1px solid #6F8A85;background:#fff;padding:0 20px;font-weight:600">Voltar</button><button onClick="{{recusa}}" style="min-height:44px;border-radius:99px;border:0;background:#8A1F12;color:#fff;padding:0 22px;font-weight:600">Recusar</button></div>
+      </div>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div class="feito" role="status"><span>{{toast}}</span><sc-if value="{{temReg}}" hint-placeholder-val="{{false}}"><a href="{{regHref}}">Ver na auditoria</a></sc-if></div></sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+state = { open:null, tech:false, ch:null, rec:false, reason:'', erro:'', toast:'', reg:null };
+componentDidMount(){this.k=(e)=>{if(e.key!=='Escape')return;if(this.state.rec)this.setState({rec:false,erro:''});else if(this.state.open)this.setState({open:null,tech:false});};document.addEventListener('keydown',this.k);}
+componentWillUnmount(){document.removeEventListener('keydown',this.k);clearTimeout(this.tt);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,'Palco')?{...this.tela(sg),pronto:true}:{};}
+itens(sg){
+const l=[],N=(n,um,varios)=>n===1?um:varios,por=(n,t,d,href,ir,tom)=>{if(n)l.push({n:String(n),t,d,href,ir,cor:'color:'+{bad:'#FF9C8F',hold:'#FFC266',info:'#9FD8CE'}[tom]});};
+const ped=sg.pedidosParaMim(),fal=sg.processos().filter(p=>p.sit==='falhou'&&!p.resolvido),cj=sg.conjuntos(),mud=sg.mudaram(),atr=cj.filter(c=>c.sit==='atraso'),des=cj.filter(c=>c.falhando),imp=sg.dados.agendas.filter(g=>g.sit==='ativa'&&g.falha),nomes=(x)=>x.slice(0,2).join(', ')+(x.length>2?' e mais '+(x.length-2):'');
+por(ped.length,N(ped.length,'pedido para você','pedidos para você'),ped.length?'De '+nomes([...new Set(ped.map(p=>sg.nome(p.de)))]):'',sg.url('Avisos',{ver:'pedidos'}),'Responder','hold');
+por(fal.length,N(fal.length,'processamento falhou','processamentos falharam'),nomes(fal.map(p=>p.nome)),sg.url('Operacoes',{f:'falha'}),'Reprocessar','bad');
+por(imp.length,N(imp.length,'importação automática falhando','importações automáticas falhando'),imp.map(g=>((sg.pastas().find(p=>p.id===g.pasta)||{}).caminho||'')+', '+g.falha.erro.toLowerCase().replace('s3','S3')+' às '+g.falha.hora).join('; '),sg.url('Conectores'),'Ver','bad');
+if(sg.pode('Webhooks'))sg.destinos().forEach(d=>{const s=sg.situacaoDoDestino(d);if(!s.ok)por(s.n,N(s.n,'evento não chegou ao ','eventos não chegaram ao ')+d.nome,s.t,sg.url('Webhooks',{id:d.id}),'Reenviar','bad');});
+else por(des.length,N(des.length,'conjunto com destino falhando','conjuntos com destino falhando'),sg.destinos().filter(d=>!sg.situacaoDoDestino(d).ok).map(d=>d.nome+': '+sg.situacaoDoDestino(d).t).join('; ')+'. Quem reenvia é um Administrador.',sg.url('Datasets',{filtro:'destino'}),'Ver','bad');
+por(mud.length,N(mud.length,'conjunto mudou','conjuntos mudaram'),nomes(mud.map(c=>c.nome))+'. Veja antes de usar.',sg.url('Datasets',{filtro:'mudou'}),'Ver o que mudou','hold');
+por(atr.length,N(atr.length,'conjunto atrasado','conjuntos atrasados'),atr.map(c=>c.nome+', '+c.detalhe).join('; '),sg.url('Datasets',{filtro:'atraso'}),'Ver','hold');
+if(sg.eu.administra){const ab=sg.propostas().filter(p=>p.sit==='aberta');[...new Set(ab.map(p=>p.conj))].forEach(c=>{const x=ab.filter(p=>p.conj===c);por(x.length,N(x.length,'proposta de contrato','propostas de contrato'),c+', '+x.map(p=>'v'+p.versao+' de '+(p.conta||sg.nome(p.por))).join('; '),sg.url('Contrato',{c,p:x[0].id}),'Avaliar','info');});}
+return l;}
+tela(sg){
+const s=this.state,todos=sg.arquivos(),ret=sg.retidos(),decide=sg.eu.decide,barr=sg.barrados(),inf=barr.filter(a=>a.sit==='infectado').length,nv=barr.length-inf,pausa=!!sg.lembrado('pausa',false);
+const canal=(a)=>['API','CLI'].includes(a.canal)?'API e CLI':a.canal;
+const a=ret.find(f=>f.id===s.open),file=a?{file:a.nome,why:a.curto,plain:a.motivo,from:a.canal,origem:a.origem,when:sg.hora(a.hora),size:a.tam+(a.aberto?', '+a.aberto:''),hash:a.hash,quem:!a.libera?'ninguém pode liberar':decide?'espera você':'espera um Revisor'}:{};
+const channels=['Envio web','Link de envio','Google Drive','Amazon S3','API e CLI'].map((nome,i)=>{
+const m=todos.filter(x=>canal(x)===nome),r=m.filter(x=>x.sit==='retido').length,b=m.filter(x=>x.sit==='infectado'||x.sit==='naover').length,v=m.filter(x=>x.sit==='verificando'||x.sit==='conferindo').length;
+const t=[r?r+(r===1?' retido':' retidos'):'',b?b+(b===1?' barrado':' barrados'):'',v?v+' em conferência':''].filter(Boolean).slice(0,2).join(', ')||'nada parado',dur=[7,9,11,8,10][i];
+const curto=['Envio','Link','Drive','S3','API'][i],bloco=(cor)=>({s:'background:'+cor});
+return {curto,aria:nome+': '+t,apaga:'opacity:'+(!s.ch||s.ch===nome?1:.35),
+gotas:[0,1,2].map(k=>({s:'height:'+[18,10,14][(k+i)%3]+'px;background:'+((k+i)%2?'#7FC8BC':'#C8F560')+';animation-delay:'+(-(k*.9+i*.35))+'s;animation-duration:'+(dur/3).toFixed(1)+'s'})),
+pousados:m.filter(x=>x.sit==='retido').slice(0,4).map(()=>bloco('#FFC266')).concat(m.filter(x=>x.sit==='infectado'||x.sit==='naover').slice(0,2).map(()=>bloco('#FF9C8F'))),
+name:nome,rate:t,on:s.ch===nome,pick:()=>this.setState({ch:s.ch===nome?null:nome}),
+row:'top:'+(6+i*78)+'px;opacity:'+(!s.ch||s.ch===nome?1:.25),
+dots:[0,1,2,3,4,5].map(k=>({s:'position:absolute;top:4px;height:8px;width:'+[26,12,18,10,30,14][(k+i)%6]+'px;border-radius:9px;background:'+(k%3?'#7FC8BC':'#C8F560')+';left:'+(k*16+i*3)+'%;animation:drift '+dur+'s linear '+(-(k*dur/6)-i)+'s infinite'}))};});
+const held=ret.slice(0,5).map((f,i)=>({file:f.nome,open:()=>this.setState({open:f.id,tech:false}),style:'animation-delay:'+(i*.35)+'s;margin-right:'+[0,26,8,34,14][i]+'px;opacity:'+(!s.ch||s.ch===canal(f)?1:.25)}));
+const n=ret.length,itens=this.itens(sg);
+return {raiz:'palco'+(pausa?' parado':''),
+headline:n?(n===1?'1 arquivo espera':n+' arquivos esperam')+(decide?' sua decisão.':' um Revisor.'):'Nenhum arquivo retido.',
+sub:n?(decide?'Toque em um deles para decidir.':'Quem libera ou recusa: '+sg.quemDecide().slice(0,2).join(' ou ')+'.'):itens.length?'O que ainda pede atenção está logo abaixo.':'O que chega aparece aqui.',
+gateC:'gate'+(s.toast?' fecha':''),channels,held,temMais:n>5,mais:'Ver mais '+(n-5)+' na fila',
+passaram:sg.passaram().toLocaleString('pt-BR'),nBarr:String(barr.length),barCor:'color:'+(barr.length?'#FF9C8F':'#9FC0BB'),barTxt:barr.length===1?'ficou de fora hoje':'ficaram de fora hoje',
+fora:[inf&&{t:inf+(inf===1?' infectado':' infectados'),href:sg.url('Retidos',{aba:'inf'})},nv&&{t:nv+(nv===1?' não verificado':' não verificados'),href:sg.url('Retidos',{aba:'nao'})}].filter(Boolean),
+itens,temItens:itens.length>0,tambem:itens.length?(n?'Também pede atenção':'Pede atenção'):'Nada mais pede atenção agora.',
+pausar:()=>sg.lembrar('pausa',!pausa),pausado:pausa,movTxt:pausa?'Retomar o movimento':'Pausar o movimento',
+hasFile:!!a,close:()=>this.setState({open:null,tech:false}),file,
+tech:s.tech,techLabel:s.tech?'Ocultar detalhes técnicos':'Ver detalhes técnicos',toggleTech:()=>this.setState({tech:!s.tech}),
+releaseLabel:!decide?'Ver o motivo':a&&a.libera?'Decidir na revisão':'Ver as saídas possíveis',decide,revHref:sg.url('Revisao',{id:file.file&&a.id}),
+pedeRecusa:()=>this.setState({rec:true,reason:'',erro:''}),recusando:s.rec&&!!a,reason:s.reason,setReason:(e)=>this.setState({reason:e.target.value,erro:''}),erro:s.erro,temErro:!!s.erro,voltaRecusa:()=>this.setState({rec:false,erro:''}),
+recusa:()=>{const r=sg.recusar(a.id,s.reason);if(!r.ok){this.setState({erro:r.erro});return;}clearTimeout(this.tt);this.setState({open:null,tech:false,rec:false,reason:'',erro:'',toast:'Arquivo recusado',reg:r.registro||null});this.tt=setTimeout(()=>this.setState({toast:'',reg:null}),7000);},
+hasToast:!!s.toast,toast:s.toast,temReg:!!s.reg&&sg.pode('Auditoria'),regHref:sg.url('Auditoria',{reg:s.reg})};
+}
+}
+</script>
+</body>
+</html>
