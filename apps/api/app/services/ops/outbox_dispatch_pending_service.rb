@@ -1,3 +1,5 @@
+# One relay batch. Rows stay locked until the commit, so two relays never take the same ones;
+# a relay that dies before it leaves them pending, and they are published again.
 class OutboxDispatchPendingService < ApplicationService
   Result = Struct.new(:dispatched, :failed, keyword_init: true)
 
@@ -7,19 +9,17 @@ class OutboxDispatchPendingService < ApplicationService
   end
 
   def call
-    dispatched = 0
-    failed = 0
-
-    IntegrationOutboxEvent.ready.limit(limit).pluck(:id).each do |event_id|
-      result = OutboxDispatchEventService.call(event_id: event_id, publisher: publisher)
-      if result.dispatched
-        dispatched += 1
-      else
-        failed += 1
+    results = []
+    IntegrationOutboxEvent.transaction do
+      IntegrationOutboxEvent.ready.limit(limit).lock("FOR UPDATE SKIP LOCKED").to_a.each do |event|
+        results << OutboxDispatchEventService.deliver(event, publisher)
+        # With the broker away, waiting for a timeout per row would hold the locks for minutes.
+        break if results.last.error.is_a?(Messaging::BrokerUnavailableError)
       end
     end
 
-    Result.new(dispatched: dispatched, failed: failed)
+    dispatched = results.count(&:dispatched)
+    Result.new(dispatched: dispatched, failed: results.size - dispatched)
   end
 
   private

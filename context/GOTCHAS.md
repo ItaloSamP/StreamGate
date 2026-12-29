@@ -6,7 +6,7 @@
 - O serviço `v2-api` roda com `RAILS_ENV=development`. Para testes, passe `-e RAILS_ENV=test`, senão o banco de desenvolvimento é usado.
 - O host `minio` continua como apelido do serviço `v2-s3` para os arquivos de ambiente antigos. Um bucket sem regra de CORS responde a qualquer origem: o `v2-s3-init` precisa terminar com sucesso.
 - O Compose não repassa todo o `.env` aos contêineres; ver [ENVIRONMENT](ENVIRONMENT.md).
-- Retry de job e replay de DLQ só gravam na outbox: rode `rails streamgate:outbox:dispatch`.
+- Retry de job e replay de DLQ só gravam na outbox; quem publica é o `core-relay`. Mensagem sem fila que a receba continua pendente, e quem cria as filas de envio é o worker: no perfil `app`, sem worker, um envio pode deixar o `core-relay` em falha no healthcheck depois de 60 s.
 - Entregas de webhook e e-mail são gravadas em `webhook_deliveries`, mas nada as envia na v1.
 - `app/<camada>/<módulo>/` é colapsado no Zeitwerk: `app/services/identity/auth/login_service.rb` define `Auth::LoginService`. Módulo novo precisa entrar na lista em `config/application.rb`. Confira com `rails zeitwerk:check`.
 - O worker escreve no Postgres com SQL próprio: mudar coluna na API pode quebrá-lo sem nenhum teste da API acusar.

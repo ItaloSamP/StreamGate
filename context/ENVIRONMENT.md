@@ -22,7 +22,7 @@ Modelo em `.env.example` (copie para `.env`; nunca versione o `.env`). Ele traz 
 | `BROKER_EXCHANGE` | exchange | `streamgate.events` | não | sim |
 | `BROKER_MANAGEMENT_URL` | API de gestão, usada pela DLQ | `http://rabbitmq:15672/api` | não | api |
 | `BROKER_UPLOAD_RECEIVED_{ROUTING_KEY,QUEUE,DLQ,DLQ_ROUTING_KEY}` | nomes de fila | ver [ARCH](ARCH.md#filas) | não | sim (`DLQ_ROUTING_KEY`: só worker) |
-| `BROKER_UPLOAD_SCAN_REQUESTED_{ROUTING_KEY,QUEUE,DLQ,DLQ_ROUTING_KEY}` | idem | ver ARCH | não | worker |
+| `BROKER_UPLOAD_SCAN_REQUESTED_{ROUTING_KEY,QUEUE,DLQ,DLQ_ROUTING_KEY}` | idem | ver ARCH | não | worker (`QUEUE`: também API, `core-relay` e `core-consumer`) |
 | `BROKER_PUBLIC_LINK_REQUESTED_*`, `BROKER_CONNECTOR_REQUESTED_*` | idem | ver ARCH | não | não |
 | `UPLOAD_STORAGE_ACCESS_KEY`, `UPLOAD_STORAGE_SECRET_KEY` | credencial de API e worker no armazenamento | - | sim | sim |
 | `UPLOAD_STORAGE_ENDPOINT` | endereço, também o host do URL assinado | `http://minio:9000` | não | sim |

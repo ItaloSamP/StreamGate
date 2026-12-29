@@ -39,7 +39,7 @@ module Api
     # arquivos, mas ainda nao faz parte do nome da constante.
     modules = %w[identity sso organizations intake assets review artifacts connectors webhooks
                  notifications alerts analytics audit ops]
-    %w[controllers/api/v1 models services policies serializers].each do |layer|
+    %w[controllers/api/v1 consumers models services policies serializers].each do |layer|
       modules.each { |name| Rails.autoloaders.main.collapse(Rails.root.join("app", layer, name).to_s) }
     end
 

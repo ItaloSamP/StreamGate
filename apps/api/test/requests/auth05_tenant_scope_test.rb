@@ -107,6 +107,8 @@ class Auth05TenantScopeTest < ActionDispatch::IntegrationTest
 
     all_alpha_roles.each_with_index do |actor, idx|
       token = login_as(actor.email)
+      # An accepted retry takes the file out of "failed"; each role starts from a failed one.
+      @alpha_failed_job.reload.update!(status: "failed")
       res = perform_retry(token, @alpha_failed_job.id, key: "retry-own-allow-#{idx}")
       assert_equal 202, res[:status], "expected 202 in own org for #{actor.email}"
     end

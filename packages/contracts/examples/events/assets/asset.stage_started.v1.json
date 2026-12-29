@@ -1,0 +1,13 @@
+{
+  "event_id": "evt_stage_started_1",
+  "event_name": "asset.stage_started.v1",
+  "payload_version": 1,
+  "occurred_at": "2026-12-26T12:00:00Z",
+  "correlation_id": "trace_scan_1",
+  "job_id": "job_1",
+  "upload_id": "upload_1",
+  "payload": {
+    "stage": "scan",
+    "attempt": 1
+  }
+}

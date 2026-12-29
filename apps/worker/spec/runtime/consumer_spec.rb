@@ -45,6 +45,39 @@ RSpec.describe SgWorker::Runtime::Consumer do
   let(:public_link_processor) { instance_double(SgWorker::Runtime::PublicLinkRequestedProcessor, process: public_link_result) }
   let(:public_link_result) { :processed }
   let(:db_client) { instance_double(SgWorker::Runtime::DbClient, record_processing_metric: nil) }
+  let(:handled_before) { 0 }
+
+  before do
+    connection = instance_double(PG::Connection, exec_params: instance_double(PG::Result, ntuples: handled_before))
+    allow(db_client).to receive(:with_connection).and_yield(connection)
+  end
+
+  it "takes one message in advance per queue, so that the others stay counted in the broker" do
+    queue = instance_double(Bunny::Queue, bind: nil)
+    calls = []
+    allow(queue).to receive(:subscribe) { calls << :subscribe }
+    bunny_channel = instance_double(Bunny::Channel, topic: exchange, queue: queue, open?: false)
+    allow(bunny_channel).to receive(:prefetch) { |count| calls << [:prefetch, count] }
+    allow(consumer).to receive(:build_session)
+      .and_return(instance_double(Bunny::Session, start: nil, create_channel: bunny_channel, open?: false))
+
+    consumer.run
+
+    expect(calls).to eq([[:prefetch, 1], :subscribe, :subscribe, :subscribe, :subscribe])
+  end
+
+  context "when the message had its effect before" do
+    let(:handled_before) { 1 }
+
+    it "acks it without processing it again" do
+      consumer.send(:handle_message, channel, exchange, delivery_info, properties, public_link_payload.to_json)
+
+      expect(public_link_processor).not_to have_received(:process)
+      expect(exchange.published).to be_empty
+      expect(channel.acked_tags).to eq(["delivery-1"])
+      expect(db_client).to have_received(:record_processing_metric).with(hash_including(status: "duplicate"))
+    end
+  end
 
   it "acks valid messages and records processing metrics" do
     payload = event_payload.to_json
@@ -80,6 +113,9 @@ RSpec.describe SgWorker::Runtime::Consumer do
     expect(processor).not_to have_received(:process)
     expect(exchange.published.first).to include(routing_key: "upload.received.v1")
     expect(channel.acked_tags).to eq(["delivery-1"])
+
+    consumer.send(:handle_message, channel, exchange, delivery_info, properties, public_link_payload.to_json)
+    expect(exchange.published.map { |message| JSON.parse(message[:payload])["event_id"] }.uniq.size).to eq(1)
   end
 
   it "moves public link poison messages to the dedicated DLQ after max retries" do

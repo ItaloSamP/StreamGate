@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://streamgate.local/contracts/events/assets/asset.stage_started.v1.json",
+  "title": "AssetStageStartedV1",
+  "description": "O worker tirou o arquivo da fila e começou a etapa. Routing key igual a event_name.",
+  "type": "object",
+  "required": ["event_id", "event_name", "payload_version", "occurred_at", "correlation_id", "job_id", "upload_id", "payload"],
+  "properties": {
+    "event_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,100}$" },
+    "event_name": { "const": "asset.stage_started.v1" },
+    "payload_version": { "const": 1 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "correlation_id": { "type": "string" },
+    "job_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,100}$" },
+    "upload_id": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,100}$" },
+    "payload": {
+      "type": "object",
+      "required": ["stage", "attempt"],
+      "properties": {
+        "stage": { "enum": ["scan", "inspect", "fetch"] },
+        "attempt": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

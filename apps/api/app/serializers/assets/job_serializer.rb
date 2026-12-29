@@ -9,6 +9,7 @@ class JobSerializer < ApplicationSerializer
       error_code: record.error_code,
       error_category: record.error_category,
       quarantined_records_count: record.quarantined_records_count,
+      next_attempt_at: (record.next_attempt_at.iso8601 if record.awaiting_retry?),
       trace_id: record.trace_id,
       created_at: record.created_at&.iso8601,
       updated_at: record.updated_at&.iso8601

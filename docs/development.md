@@ -33,7 +33,7 @@ A API instala as gems e roda `db:prepare` ao subir: rode o seed depois que `http
 | Perfil | Sobe |
 |---|---|
 | (nenhum) | Postgres, Redis, RabbitMQ, SeaweedFS, ClickHouse |
-| `app` | o anterior, mais API e web |
+| `app` | o anterior, mais API, web, `core-relay` e `core-consumer` |
 | `full` | o anterior, mais worker e ClamAV (necessário para um envio ser processado) |
 | `worker` | o padrão, mais worker e ClamAV |
 
@@ -45,6 +45,8 @@ Para parar sem apagar dados: `docker compose --profile full down`.
 |---|---|---|---|
 | `v2-web` | 25173 (`SG2_WEB_PORT`) | `web-node-modules` | abrir a página |
 | `v2-api` | 23000 (`SG2_API_PORT`) | `api-bundle` | `GET /up`, `GET /health` |
+| `core-relay` | nenhuma | `api-bundle` (o da API) | healthcheck `core-health relay`: falha com mensagem pendente há mais de 60 s |
+| `core-consumer` | nenhuma | `api-bundle` (o da API) | healthcheck `core-health consumer`: falha com tarefa agendada atrasada ou fila parada |
 | `v2-worker` | nenhuma | `worker-bundle` | `docker compose logs v2-worker` |
 | `v2-postgres` | 25432 (`SG2_POSTGRES_PORT`) | `postgres-data` | healthcheck `pg_isready` |
 | `v2-redis` | 26379 (`SG2_REDIS_PORT`) | `redis-data` | healthcheck `redis-cli ping` |
@@ -101,6 +103,8 @@ docker compose up -d --wait v2-postgres
 docker compose --profile app run --rm --no-deps -e RAILS_ENV=test -e PARALLEL_WORKERS=1 v2-api bash -lc "bundle exec rails db:prepare && bundle exec rails test <arquivo>"
 ```
 
+`test/services/ops/broker_test.rb` é pulado sem `BROKER_TESTS=required`. Para rodá-lo, suba também o `v2-rabbitmq` e acrescente `-e BROKER_TESTS=required` ao comando acima.
+
 A lista completa de gates está na seção *Verification* do [CLAUDE.md](../CLAUDE.md). O que testar e quais suítes estão puladas: [TESTING-POLICY](../context/TESTING-POLICY.md).
 
 ## Depuração
@@ -148,7 +152,7 @@ Os dois workflows rodam em push para `dev`, em PR para `dev` e `main`, e manualm
 
 | Workflow | Faz |
 |---|---|
-| `ci.yml`, job `api` | `db:prepare`, `zeitwerk:check`, seeds duas vezes, testes, RuboCop, Brakeman, bundler-audit |
+| `ci.yml`, job `api` | `db:prepare`, `zeitwerk:check`, seeds duas vezes, testes (com Postgres e RabbitMQ reais), RuboCop, Brakeman, bundler-audit |
 | `ci.yml`, job `worker` | RSpec e RuboCop |
 | `ci.yml`, job `worker-db` | esquema carregado pelo Rails e specs do worker em Postgres real (`rspec --tag postgres`) |
 | `ci.yml`, job `web` | lint, tipos, testes, build, `pnpm audit`, teste de navegação Playwright em Chromium |
@@ -161,13 +165,18 @@ As specs em Postgres real são puladas por padrão: um worker verde não diz nad
 
 ### Envio parado em "pendente"
 
-A API grava o evento numa outbox e tenta publicá-lo logo após o envio. **Retry de job e execução de replay só gravam na outbox**, e não há processo que a esvazie sozinho. Publique os pendentes com:
+A API grava o evento numa outbox e tenta publicá-lo logo após o envio. Retry de job e execução de replay só gravam na outbox. O `core-relay` publica sozinho tudo o que está pendente, olhando a outbox a cada segundo; o que falha espera de 5 s, dobrando, até 5 min.
+
+Se um envio continua em "pendente":
+
+1. Confira se o worker está no ar. É ele que cria as filas de envio: sem fila, a mensagem fica na outbox com `unroutable` em `last_error`.
+2. Veja `docker compose logs core-relay` e `docker compose --profile full ps`.
+
+Só para diagnóstico, com o relay parado, um lote pode ser publicado à mão (até `OUTBOX_DISPATCH_LIMIT` eventos, 200, cujo horário de nova tentativa já chegou):
 
 ```bash
 docker compose exec v2-api bundle exec rails streamgate:outbox:dispatch
 ```
-
-Publica até `OUTBOX_DISPATCH_LIMIT` eventos (200) cujo horário de nova tentativa já chegou.
 
 ### Mensagens na DLQ
 
@@ -178,8 +187,7 @@ Replay, só para `upload.received.v1` e com dois administradores:
 1. `GET /api/v1/quarantine/dlq` lista as mensagens.
 2. Um `admin` pede: `POST /api/v1/quarantine/dlq/:message_id/replay-requests` com `{"operation": {"reason": "...", "payload": {...}}}`.
 3. **Outro** `admin` aprova: `POST /api/v1/dlq-replay-requests/:id/approve`.
-4. Um `admin` executa: `POST /api/v1/dlq-replay-requests/:id/execute`.
-5. Rode o `outbox:dispatch` acima.
+4. Um `admin` executa: `POST /api/v1/dlq-replay-requests/:id/execute`. O `core-relay` publica em seguida.
 
 Os três `POST` exigem `Idempotency-Key` e `reason` de até 500 caracteres. O seed cria um só `admin`; para aprovar, promova outro membro.
 
@@ -212,7 +220,7 @@ docker compose exec v2-api bundle exec rails db:seed:replant
 |---|---|
 | `up` mexe na stack da v1, ou erro ao remover a rede `streamgate_streamgate` | `COMPOSE_PROJECT_NAME` no `.env`; ver [GOTCHAS](../context/GOTCHAS.md) |
 | Login semeado não funciona | Rode o `db:seed` |
-| Envio não sai de "pendente" | Worker fora do ar (perfil `app` não o inclui) ou outbox por publicar |
+| Envio não sai de "pendente" | Worker fora do ar (perfil `app` não o inclui) ou `core-relay` parado; ver [acima](#envio-parado-em-pendente) |
 | O `PUT` do arquivo falha no navegador | O URL assinado usa o host de `UPLOAD_STORAGE_ENDPOINT`; o navegador precisa resolvê-lo |
 | Contratos: `No such file ... Program Files/Git` | Conversão de caminho do Git Bash; ver [GOTCHAS](../context/GOTCHAS.md) |
 | Notificação por webhook ou e-mail nunca chega | As entregas são gravadas, mas nada as envia na v1 |

@@ -12,6 +12,7 @@
     "status": { "type": "string" },
     "error_code": { "type": ["string", "null"] },
     "error_category": { "type": ["string", "null"] },
+    "next_attempt_at": { "type": ["string", "null"], "format": "date-time" },
     "quarantined_records_count": { "type": "integer", "minimum": 0 },
     "trace_id": { "type": "string" },
     "created_at": { "type": ["string", "null"], "format": "date-time" },

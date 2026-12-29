@@ -40,8 +40,8 @@ RSpec.describe SgWorker::Runtime::UploadScanRequestedProcessor, :postgres do
   end
 
   it "undoes the whole quarantine when the database refuses one of its rows" do
-    # The warning is the first row that needs the trace: the verdict, the upload, the job and the artifacts were already changed.
-    expect { process("trace_id" => nil) }.to raise_error(PG::NotNullViolation, /operational_warnings/)
+    # The record of the event is the first row that needs the trace: the verdict, the upload, the job and the artifacts were already changed.
+    expect { process("trace_id" => nil) }.to raise_error(PG::NotNullViolation, /worker_consumed_events/)
 
     expect(state).to eq(scan: "scanning", upload: "registered", job: "pending", artifacts: %w[available])
     expect(query("SELECT id FROM analytics_job_snapshots")).to be_empty

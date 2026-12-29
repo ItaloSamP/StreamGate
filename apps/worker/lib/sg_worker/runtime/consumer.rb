@@ -48,6 +48,8 @@ module SgWorker
         session = build_session
         session.start
         channel = session.create_channel
+        # One message in advance per queue: the rest stays counted in the broker, where the core looks for lost commands.
+        channel.prefetch(1)
 
         exchange = channel.topic(config.exchange_name, durable: true)
         queues = declare_topology(channel, exchange)
@@ -130,8 +132,8 @@ module SgWorker
         event = JSON.parse(payload)
 
         selected_processor = processor_for(event)
-        result = selected_processor.process(event, retry_count: retry_count)
-        publish_followup(exchange, result)
+        result = already_handled?(event) ? :duplicate : selected_processor.process(event, retry_count: retry_count)
+        publish_followup(exchange, event, result)
         status = result == :duplicate ? "duplicate" : "processed"
 
         record_metric(
@@ -262,12 +264,22 @@ module SgWorker
         processor
       end
 
-      def publish_followup(exchange, result)
+      # The event closed the file by itself, or the event that follows it was already consumed.
+      def already_handled?(event)
+        event_ids = [event["event_id"], UploadScanRequestedProcessor.followup_event_id(event["event_id"])]
+        db_client.with_connection do |connection|
+          connection.exec_params("SELECT 1 FROM worker_consumed_events WHERE event_id IN ($1, $2)", event_ids).ntuples.positive?
+        end
+      end
+
+      def publish_followup(exchange, event, result)
         return unless result.is_a?(Hash) && result[:publish]
 
         followup = result.fetch(:publish)
+        # The same message, delivered twice, is followed by the same event: the received step consumes it once.
+        payload = followup.fetch(:payload).merge(event_id: UploadScanRequestedProcessor.followup_event_id(event["event_id"]))
         exchange.publish(
-          followup.fetch(:payload).to_json,
+          payload.to_json,
           routing_key: followup.fetch(:routing_key),
           content_type: "application/json",
           persistent: true,

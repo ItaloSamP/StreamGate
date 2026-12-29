@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_05_07_000100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_000100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -183,6 +183,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_07_000100) do
     t.index ["status", "created_at"], name: "index_dlq_replay_requests_on_status_and_created_at"
   end
 
+  create_table "inbox_messages", primary_key: "message_id", id: :string, force: :cascade do |t|
+    t.string "message_type", null: false
+    t.datetime "processed_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
+  end
+
   create_table "integration_outbox_events", id: :string, force: :cascade do |t|
     t.integer "attempts_count", default: 0, null: false
     t.datetime "available_at", default: -> { "CURRENT_TIMESTAMP" }, null: false
@@ -254,7 +259,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_07_000100) do
     t.string "trace_id", null: false
     t.datetime "updated_at", null: false
     t.string "upload_id", null: false
+    t.integer "attempt", default: 1, null: false
+    t.datetime "next_attempt_at"
+    t.datetime "stage_started_at"
+    t.string "stage_started_stage"
     t.index ["created_at"], name: "index_jobs_on_created_at"
+    t.index ["next_attempt_at"], name: "index_jobs_on_next_attempt_at", where: "(next_attempt_at IS NOT NULL)"
     t.index ["requested_by_id", "created_at"], name: "index_jobs_on_requested_by_id_and_created_at"
     t.index ["requested_by_id"], name: "index_jobs_on_requested_by_id"
     t.index ["status", "created_at"], name: "index_jobs_on_status_and_created_at"
@@ -590,6 +600,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_05_07_000100) do
     t.integer "realtime_events_days", default: 7, null: false
     t.datetime "updated_at", null: false
     t.index ["organization_id"], name: "index_retention_policies_on_organization_id", unique: true
+  end
+
+  create_table "scheduled_runs", primary_key: "task", id: :string, force: :cascade do |t|
+    t.integer "interval_seconds", null: false
+    t.datetime "last_started_at"
+    t.datetime "last_finished_at"
+    t.text "last_error"
+    t.datetime "next_run_at", null: false
   end
 
   create_table "upload_acquisitions", id: :string, force: :cascade do |t|

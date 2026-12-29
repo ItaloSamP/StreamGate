@@ -77,6 +77,18 @@ RSpec.describe SgWorker::Runtime::UploadScanRequestedProcessor do
     expect(db_client.connection.statements.first(2)).to match(["BEGIN", /SELECT id FROM jobs .* FOR UPDATE/])
   end
 
+  it "gives the event that follows the same id when the message is repeated, and another one for another message" do
+    allow(storage_client).to receive(:read_object).and_return("order_id\n1\n")
+    allow(scanner).to receive(:scan_io).and_return(SgWorker::Runtime::MalwareScanner::Result.new(status: "clean", signature: nil))
+
+    ids = [event, event, event.merge("event_id" => "event_other")].map do |message|
+      processor.process(message, retry_count: 0).dig(:publish, :payload, :event_id)
+    end
+
+    expect(ids[0]).to eq(ids[1])
+    expect(ids[2]).not_to eq(ids[0])
+  end
+
   it "refuses a stored file whose content is not the registered one" do
     allow(storage_client).to receive(:read_object).and_return("order_id\n2\n")
     allow(scanner).to receive(:scan_io)
@@ -253,6 +265,7 @@ class FakeScanConnection
     @warnings = []
     @expired_artifacts_of = []
     @statements = []
+    @consumed_events = []
   end
 
   def store(content, content_type: "text/csv", byte_size: content.bytesize)
@@ -284,9 +297,10 @@ class FakeScanConnection
 
   def exec_params(sql, params)
     @statements << sql if @statements.any?
+    rows = rows_for(sql, params)
+    return FakeScanResult.new(rows) if rows
+
     case sql
-    when /SELECT checksum_sha256, content_type.* FROM uploads/
-      return FakeScanResult.new([@stored])
     when /UPDATE job_artifacts/, /WITH updated AS/, /SET status = 'failed', error_code = \$2/
       close_job(sql, params)
     when /UPDATE malware_scans SET status = 'scanning'/
@@ -312,6 +326,15 @@ class FakeScanConnection
   end
 
   private
+
+  def rows_for(sql, params)
+    return [@stored] if sql.match?(/SELECT checksum_sha256, content_type.* FROM uploads/)
+    return unless sql.include?("INSERT INTO worker_consumed_events")
+    return [] if @consumed_events.include?(params[1])
+
+    @consumed_events << params[1]
+    [{ "id" => params[0] }]
+  end
 
   def close_job(sql, params)
     return @expired_artifacts_of << params[0] if sql.include?("job_artifacts")

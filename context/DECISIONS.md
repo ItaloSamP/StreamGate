@@ -90,7 +90,7 @@ Exige outbox, inbox e contratos de mensagem. O worker comprometido ainda pode me
 
 ## ADR 0005: RabbitMQ com outbox e inbox
 
-- Status: Aceita, parcialmente implementada (há outbox sem processo que a esvazie continuamente; não há inbox no core)
+- Status: Aceita, parcialmente implementada (`core-relay` esvazia a outbox e o `core-consumer` tem inbox, `inbox_messages`; faltam as filas de espera: o worker ainda espera e publica de novo)
 - Data: 2026-12-24
 
 #### Contexto
@@ -237,7 +237,7 @@ Uma cópia no servidor e uma leitura a mais por arquivo, com memória constante.
 
 ## ADR 0012: Relay contínuo e agendador nos processos existentes
 
-- Status: Aceita, não implementada. Complementa a ADR 0005
+- Status: Aceita e implementada (`core-relay` e `core-consumer`). Complementa a ADR 0005
 - Data: 2026-12-25
 
 #### Contexto

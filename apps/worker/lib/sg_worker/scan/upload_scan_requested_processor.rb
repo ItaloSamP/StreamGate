@@ -7,6 +7,11 @@ require "time"
 module SgWorker
   module Runtime
     class UploadScanRequestedProcessor
+      # Derived, not random: a message delivered twice is followed by one event.
+      def self.followup_event_id(event_id)
+        "event_#{Digest::SHA256.hexdigest("upload.received.v1:#{event_id}")[0, 32]}"
+      end
+
       def initialize(config:, db_client:, storage_client:, scanner:, logger:)
         @config = config
         @db_client = db_client
@@ -92,10 +97,41 @@ module SgWorker
       end
 
       def refuse!(ids, error_code)
-        db_client.with_connection do |connection|
+        close_file(ids) do |connection|
+          next unless reserve_event(connection, ids)
+
           ScanVerdict.refuse(connection, ids, error_code)
           insert_audit_event(connection, ids, "upload.scan.refused", error_code: error_code)
         end
+      end
+
+      # The end of the file and the record of its event commit together. See reserve_event.
+      def close_file(ids)
+        db_client.with_connection do |connection|
+          connection.exec("BEGIN")
+          # Waits for a job that is being finished, so that the artifacts it just wrote are expired too.
+          connection.exec_params("SELECT id FROM jobs WHERE id = $1 FOR UPDATE", [ids[:job_id]])
+          yield(connection)
+          connection.exec("COMMIT")
+        rescue StandardError
+          connection.exec("ROLLBACK")
+          raise
+        end
+      end
+
+      # False when this same event already closed the file.
+      def reserve_event(connection, ids)
+        connection.exec_params(
+          <<~SQL,
+            INSERT INTO worker_consumed_events
+              (id, event_id, event_name, job_id, upload_id, request_id, trace_id, processed_at, created_at, updated_at)
+            VALUES
+              ($1, $2, $3, $4, $5, $6, $7, NOW(), NOW(), NOW())
+            ON CONFLICT (event_id) DO NOTHING
+            RETURNING id
+          SQL
+          [SgWorker::Id.generate("consumed"), *ids.values_at(:event_id, :event_name, :job_id, :upload_id, :request_id, :trace_id)]
+        ).ntuples.positive?
       end
 
       def mark_scanning(ids)
@@ -130,10 +166,7 @@ module SgWorker
       end
 
       def quarantine!(ids, result)
-        db_client.with_connection do |connection|
-          connection.exec("BEGIN")
-          # Waits for a job that is being finished, so that the artifacts it just wrote are expired too.
-          connection.exec_params("SELECT id FROM jobs WHERE id = $1 FOR UPDATE", [ids[:job_id]])
+        close_file(ids) do |connection|
           update_scan_sql(connection, ids, "infected", result.signature)
           connection.exec_params("UPDATE uploads SET status = 'quarantined', updated_at = NOW() WHERE id = $1", [ids[:upload_id]])
           connection.exec_params(
@@ -145,13 +178,12 @@ module SgWorker
             "UPDATE job_artifacts SET status = 'expired', updated_at = NOW() WHERE job_id = $1 AND status = 'available'",
             [ids[:job_id]]
           )
+          # The infected state is always written; what is told about it, once.
+          next unless reserve_event(connection, ids)
+
           insert_operational_warning(connection, ids, result)
           insert_audit_event(connection, ids, "upload.scan.infected", signature: "[REDACTED]")
           insert_realtime_event(connection, ids)
-          connection.exec("COMMIT")
-        rescue StandardError
-          connection.exec("ROLLBACK")
-          raise
         end
       end
 
@@ -224,7 +256,7 @@ module SgWorker
 
       def upload_received_event(ids, payload)
         {
-          event_id: SgWorker::Id.generate("event"),
+          event_id: self.class.followup_event_id(ids[:event_id]),
           event_name: "upload.received.v1",
           occurred_at: Time.now.utc.iso8601,
           producer: "worker.malware_scan",

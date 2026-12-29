@@ -1,0 +1,34 @@
+#!/usr/bin/env ruby
+# core-consumer process: the scheduler runs on this thread and messages arrive on Bunny's.
+# A broker that is down delays only the subscription, never the scheduled tasks.
+require_relative "../config/environment"
+
+$stdout.sync = true
+# Container logs, without one SQL line per poll.
+ActiveRecord::Base.logger = nil
+unless ActiveSupport::Logger.logger_outputs_to?(Rails.logger, $stdout)
+  Rails.logger.broadcast_to(ActiveSupport::Logger.new($stdout, level: Logger::INFO))
+end
+stopping = false
+%w[TERM INT].each { |signal| trap(signal) { stopping = true } }
+
+scheduler = Scheduler::Runner.new
+subscription = nil
+
+until stopping
+  begin
+    subscription ||= StageStartedSubscription.new.start
+  rescue StandardError => error
+    Rails.logger.warn("core_consumer.broker_unavailable class=#{error.class}")
+  end
+
+  begin
+    Rails.application.executor.wrap { scheduler.tick }
+  rescue StandardError => error
+    Rails.logger.error("core_consumer.tick_failed class=#{error.class}")
+  end
+
+  sleep 1
+end
+
+subscription&.stop

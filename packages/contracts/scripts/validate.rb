@@ -177,6 +177,15 @@ end
 
 puts "Operational contract validation passed."
 
+stage_event_schema = parse_json!(File.join(ROOT, "packages/contracts/schemas/events/assets/asset.stage_started.v1.json"))
+stage_event_example = parse_json!(File.join(ROOT, "packages/contracts/examples/events/assets/asset.stage_started.v1.json"))
+assert!(stage_event_schema.dig("properties", "event_name", "const") == "asset.stage_started.v1", "stage event schema const must be asset.stage_started.v1")
+assert!(stage_event_example["event_name"] == "asset.stage_started.v1", "stage event example must use asset.stage_started.v1")
+assert!(stage_event_example.keys.sort == stage_event_schema["required"].sort, "stage event example must carry exactly the required fields")
+assert!(stage_event_schema.dig("properties", "payload", "properties", "stage", "enum").include?(stage_event_example.dig("payload", "stage")), "stage event example must use a known stage")
+assert!(stage_event_example.dig("payload", "attempt").is_a?(Integer), "stage event example must carry an integer attempt")
+assert!(upload_scan_event_example.dig("payload", "attempt").is_a?(Integer), "upload scan event example must carry an integer attempt")
+
 contract = StreamgateContract.new
 problems = contract.errors
 problems.each { |problem| warn "ERROR: #{problem}" }

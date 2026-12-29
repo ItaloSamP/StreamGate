@@ -3089,6 +3089,11 @@ components:
         error_category:
           type: string
           nullable: true
+        next_attempt_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: Nova tentativa automatica marcada. Com valor, failed ainda nao e falha final.
         quarantined_records_count:
           type: integer
           minimum: 0

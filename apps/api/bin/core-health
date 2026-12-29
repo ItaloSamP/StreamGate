@@ -1,0 +1,16 @@
+#!/usr/bin/env ruby
+# Usage: ruby bin/core-health relay|consumer
+require "bundler/setup"
+require "pg"
+require_relative "../lib/core_health"
+
+role = ARGV.first
+abort "usage: core-health relay|consumer" unless %w[relay consumer].include?(role)
+
+connection = PG.connect(
+  host: ENV.fetch("POSTGRES_HOST", "localhost"), port: ENV.fetch("POSTGRES_PORT", 5432),
+  user: ENV.fetch("POSTGRES_USER", "postgres"), password: ENV.fetch("POSTGRES_PASSWORD", "postgres"),
+  dbname: ENV.fetch("POSTGRES_DB", "streamgate_development"), connect_timeout: 3
+)
+problem = CoreHealth.public_send(role, connection)
+abort problem if problem
