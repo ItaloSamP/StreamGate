@@ -157,10 +157,6 @@ export function JobsPage() {
   return (
     <WorkspacePageFrame
       pathname="/jobs"
-      eyebrow="Execucao e throughput"
-      title="Jobs Operacionais"
-      primaryActionLabel="Atualizar jobs"
-      secondaryActionLabel="Exportar"
     >
       <div className="dash-content dash-content--module">
         <div className="dash-module-shell">
@@ -176,7 +172,7 @@ export function JobsPage() {
 
             <div className="flex flex-col gap-3 p-4 md:flex-row md:items-end md:justify-between">
               <div className="flex min-w-[240px] flex-1 flex-col gap-2">
-                <label htmlFor="jobs-status-filter" className="text-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-faint)]">
+                <label htmlFor="jobs-status-filter" className="text-mono text-[13px] text-[var(--text-faint)]">
                   Status
                 </label>
                 <select
@@ -204,12 +200,12 @@ export function JobsPage() {
 
           <section className="dash-panel dash-module-card">
             {viewState.status === 'loading' ? (
-              <div className="p-5 text-mono text-[11px] text-[var(--text-dim)]">Carregando jobs operacionais...</div>
+              <div className="p-5 text-mono text-[13px] text-[var(--text-dim)]">Carregando jobs operacionais...</div>
             ) : null}
 
             {viewState.status === 'error' ? (
               <div className="flex flex-col gap-3 p-5">
-                <div className="text-mono text-[11px] text-[var(--signal-red)]">{viewState.errorMessage ?? 'Falha ao carregar jobs.'}</div>
+                <div className="text-mono text-[13px] text-[var(--signal-red)]">{viewState.errorMessage ?? 'Falha ao carregar jobs.'}</div>
                 <div>
                   <Button type="button" variant="panel" size="sm" onClick={() => setReloadToken((current) => current + 1)}>
                     Tentar novamente
@@ -219,7 +215,7 @@ export function JobsPage() {
             ) : null}
 
             {viewState.status === 'empty' ? (
-              <div className="p-5 text-mono text-[11px] text-[var(--text-dim)]">
+              <div className="p-5 text-mono text-[13px] text-[var(--text-dim)]">
                 Nenhum job encontrado para este filtro. Ajuste o status ou aguarde novos uploads.
               </div>
             ) : null}
@@ -254,7 +250,7 @@ export function JobsPage() {
                 </div>
 
                 <div className="flex items-center justify-between gap-4 border-t border-[var(--border)] px-4 py-3">
-                  <div className="text-mono text-[10px] text-[var(--text-faint)]">
+                  <div className="text-mono text-[13px] text-[var(--text-faint)]">
                     Pagina {viewState.pagination.page} de {Math.max(1, viewState.pagination.total_pages)} | Total {viewState.pagination.total_count}
                   </div>
                   <div className="flex items-center gap-2">

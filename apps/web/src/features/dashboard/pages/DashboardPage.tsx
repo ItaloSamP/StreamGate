@@ -233,9 +233,6 @@ export function DashboardPage() {
   return (
     <WorkspacePageFrame
       pathname="/dashboard"
-      eyebrow="Visao geral do sistema"
-      title="Dashboard"
-      secondaryActionLabel={null}
       alertStrip={<DashboardAlertStrip model={model} role={role} onReview={handleReviewAlert} onDismiss={handleDismissAlert} />}
     >
       <WorkspaceOverview

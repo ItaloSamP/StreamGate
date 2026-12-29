@@ -82,7 +82,7 @@ export function AnalyticsPage() {
   }
 
   return (
-    <WorkspacePageFrame pathname="/analytics" eyebrow="Leitura analitica" title="Analytics Workspace" primaryActionLabel="Recarregar">
+    <WorkspacePageFrame pathname="/analytics">
       <div className="dash-content dash-content--module">
         <div className="dash-module-shell">
           <section className="dash-panel dash-module-card">

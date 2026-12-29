@@ -133,7 +133,7 @@ export function PublicLinkUploadForm({ busy, onSuccess }: { busy: boolean; onSuc
         </div>
       </div>
 
-      <div className="text-mono text-[11px] text-[var(--text-dim)]">
+      <div className="text-mono text-[13px] text-[var(--text-dim)]">
         O backend mascara query string e credenciais; o worker baixa e publica o evento recebido sem expor payload bruto.
       </div>
 

@@ -117,7 +117,7 @@ export function QuarantinePage() {
   }
 
   return (
-    <WorkspacePageFrame pathname="/quarantine" eyebrow="Qualidade e triagem" title="Quarentena" primaryActionLabel="Recarregar">
+    <WorkspacePageFrame pathname="/quarantine">
       <div className="dash-content dash-content--module">
         <div className="dash-module-shell">
           <section className="dash-panel dash-module-card">
@@ -200,7 +200,7 @@ export function QuarantinePage() {
                 </div>
               </div>
               {viewState.dlqErrorMessage ? (
-                <div className="p-4 text-mono text-[11px] text-[var(--signal-yellow)]">{viewState.dlqErrorMessage}</div>
+                <div className="p-4 text-mono text-[13px] text-[var(--signal-yellow)]">{viewState.dlqErrorMessage}</div>
               ) : null}
               <div className="dash-table-scroll">
                 <table className="dash-table">

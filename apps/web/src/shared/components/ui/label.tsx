@@ -6,7 +6,7 @@ export function Label({ className, ...props }: LabelHTMLAttributes<HTMLLabelElem
   return (
     <label
       className={cn(
-        'text-mono text-[11px] uppercase tracking-[0.22em] text-[var(--text-faint)]',
+        'text-sm font-semibold text-[var(--text-soft)]',
         className,
       )}
       {...props}

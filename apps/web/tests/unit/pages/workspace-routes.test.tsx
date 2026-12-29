@@ -172,6 +172,9 @@ function renderProtectedEntry(initialEntry: string) {
       } as Response)
     }
 
+    // Sem dado de análise neste arquivo: a tela mostra o erro, a moldura continua.
+    if (url.includes('/api/v1/analytics')) return Promise.reject(new TypeError('offline'))
+
     return Promise.resolve({
       ok: true,
       headers: new Headers({ 'content-type': 'application/json' }),
@@ -193,15 +196,15 @@ describe.skip('workspace routes', () => {
     renderProtectedEntry('/jobs')
 
     expect((await screen.findAllByText('Leitura real de jobs')).length).toBeGreaterThan(0)
-    expect(screen.getByRole('link', { name: /Quarentena/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /^Retidos/ })).toBeInTheDocument()
   })
 
   it('renders analytics route with dedicated title', async () => {
     renderProtectedEntry('/analytics')
 
-    expect((await screen.findAllByText('Analytics Workspace')).length).toBeGreaterThan(0)
+    expect(await screen.findByRole('heading', { name: 'Análises' })).toBeInTheDocument()
     expect(screen.getByText('Command Center Analytics')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /ClickHouse/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Base analítica' })).toBeInTheDocument()
   })
 
   it('renders ClickHouse and ETL Explorer as protected real analytical routes for operators', async () => {
@@ -209,13 +212,13 @@ describe.skip('workspace routes', () => {
 
     expect(await screen.findByText('Warehouse operacional')).toBeInTheDocument()
     expect(await screen.findByText('Fonte: clickhouse')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /ETL Explorer/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Arquivos' })).toBeInTheDocument()
 
     unmount()
     renderProtectedEntry('/etl-explorer')
 
     expect(await screen.findByText('Lineage real')).toBeInTheDocument()
     expect(await screen.findByText('job_1')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /ClickHouse/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Análises' })).toBeInTheDocument()
   })
 })

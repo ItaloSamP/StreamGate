@@ -1,7 +1,3 @@
-import type { ReactElement } from 'react'
-
-import type { WorkspaceIcon } from '@/features/dashboard/components/workspace-config'
-
 type JobData = {
   id: string
   ext: string
@@ -86,50 +82,14 @@ export const workers: WorkerData[] = [
 ]
 
 export const heatmapRows = [
-  ['rgba(77,157,224,.07)', 'rgba(77,157,224,.10)', 'rgba(77,157,224,.06)', 'rgba(77,157,224,.13)', 'rgba(77,157,224,.08)', 'rgba(77,157,224,.03)', 'rgba(77,157,224,.02)'],
-  ['rgba(77,157,224,.05)', 'rgba(77,157,224,.08)', 'rgba(77,157,224,.04)', 'rgba(77,157,224,.06)', 'rgba(77,157,224,.09)', 'rgba(77,157,224,.02)', 'rgba(77,157,224,.01)'],
-  ['rgba(77,157,224,.22)', 'rgba(77,157,224,.28)', 'rgba(77,157,224,.19)', 'rgba(77,157,224,.26)', 'rgba(77,157,224,.32)', 'rgba(77,157,224,.09)', 'rgba(77,157,224,.04)'],
-  ['rgba(77,157,224,.52)', 'rgba(77,157,224,.58)', 'rgba(77,157,224,.47)', 'rgba(60,207,207,.50)', 'rgba(60,207,207,.65)', 'rgba(77,157,224,.18)', 'rgba(77,157,224,.06)'],
-  ['rgba(77,157,224,.42)', 'rgba(77,157,224,.47)', 'rgba(77,157,224,.38)', 'rgba(60,207,207,.44)', 'rgba(60,207,207,.78)', 'rgba(77,157,224,.14)', 'rgba(77,157,224,.05)'],
-  ['rgba(77,157,224,.32)', 'rgba(77,157,224,.36)', 'rgba(77,157,224,.28)', 'rgba(77,157,224,.40)', 'rgba(60,207,207,.48)', 'rgba(77,157,224,.11)', 'rgba(77,157,224,.03)'],
-  ['rgba(77,157,224,.18)', 'rgba(77,157,224,.20)', 'rgba(77,157,224,.15)', 'rgba(77,157,224,.22)', 'rgba(77,157,224,.25)', 'rgba(77,157,224,.08)', 'rgba(77,157,224,.03)'],
-  ['rgba(77,157,224,.09)', 'rgba(77,157,224,.12)', 'rgba(77,157,224,.07)', 'rgba(77,157,224,.10)', 'rgba(77,157,224,.09)', 'rgba(77,157,224,.03)', 'rgba(77,157,224,.01)'],
+  ['rgba(127,200,188,.07)', 'rgba(127,200,188,.10)', 'rgba(127,200,188,.06)', 'rgba(127,200,188,.13)', 'rgba(127,200,188,.08)', 'rgba(127,200,188,.03)', 'rgba(127,200,188,.02)'],
+  ['rgba(127,200,188,.05)', 'rgba(127,200,188,.08)', 'rgba(127,200,188,.04)', 'rgba(127,200,188,.06)', 'rgba(127,200,188,.09)', 'rgba(127,200,188,.02)', 'rgba(127,200,188,.01)'],
+  ['rgba(127,200,188,.22)', 'rgba(127,200,188,.28)', 'rgba(127,200,188,.19)', 'rgba(127,200,188,.26)', 'rgba(127,200,188,.32)', 'rgba(127,200,188,.09)', 'rgba(127,200,188,.04)'],
+  ['rgba(127,200,188,.52)', 'rgba(127,200,188,.58)', 'rgba(127,200,188,.47)', 'rgba(127,200,188,.50)', 'rgba(127,200,188,.65)', 'rgba(127,200,188,.18)', 'rgba(127,200,188,.06)'],
+  ['rgba(127,200,188,.42)', 'rgba(127,200,188,.47)', 'rgba(127,200,188,.38)', 'rgba(127,200,188,.44)', 'rgba(127,200,188,.78)', 'rgba(127,200,188,.14)', 'rgba(127,200,188,.05)'],
+  ['rgba(127,200,188,.32)', 'rgba(127,200,188,.36)', 'rgba(127,200,188,.28)', 'rgba(127,200,188,.40)', 'rgba(127,200,188,.48)', 'rgba(127,200,188,.11)', 'rgba(127,200,188,.03)'],
+  ['rgba(127,200,188,.18)', 'rgba(127,200,188,.20)', 'rgba(127,200,188,.15)', 'rgba(127,200,188,.22)', 'rgba(127,200,188,.25)', 'rgba(127,200,188,.08)', 'rgba(127,200,188,.03)'],
+  ['rgba(127,200,188,.09)', 'rgba(127,200,188,.12)', 'rgba(127,200,188,.07)', 'rgba(127,200,188,.10)', 'rgba(127,200,188,.09)', 'rgba(127,200,188,.03)', 'rgba(127,200,188,.01)'],
 ] as const
 
 export const heatmapLabels = ['00-03', '03-06', '06-09', '09-12', '12-15', '15-18', '18-21', '21-24'] as const
-
-export function dashboardNavIcon(icon: WorkspaceIcon): ReactElement {
-  switch (icon) {
-    case 'dashboard':
-      return (
-        <svg viewBox="0 0 15 15" fill="none">
-          <rect x="1" y="1" width="5.5" height="5.5" rx="1.2" stroke="currentColor" strokeWidth="1.2" />
-          <rect x="8.5" y="1" width="5.5" height="5.5" rx="1.2" stroke="currentColor" strokeWidth="1.2" />
-          <rect x="1" y="8.5" width="5.5" height="5.5" rx="1.2" stroke="currentColor" strokeWidth="1.2" />
-          <rect x="8.5" y="8.5" width="5.5" height="5.5" rx="1.2" stroke="currentColor" strokeWidth="1.2" />
-        </svg>
-      )
-    case 'upload':
-      return <svg viewBox="0 0 15 15" fill="none"><path d="M7.5 12V3M7.5 3L3.5 7M7.5 3l4 4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-    case 'jobs':
-      return <svg viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="5.5" stroke="currentColor" strokeWidth="1.2" /><path d="M7.5 4.5v3.5l1.8 1.8" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
-    case 'analytics':
-      return <svg viewBox="0 0 15 15" fill="none"><path d="M1.5 11l3.5-4 3 2 3-5.5 3.5 4" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-    case 'clickhouse':
-      return <svg viewBox="0 0 15 15" fill="none"><rect x="1.5" y="4" width="12" height="8.5" rx="1.2" stroke="currentColor" strokeWidth="1.2" /><path d="M5 4V2.5M7.5 4V2M10 4V2.5" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
-    case 'quarantine':
-      return <svg viewBox="0 0 15 15" fill="none"><path d="M7.5 2v5M7.5 9.5v1" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" /><circle cx="7.5" cy="7.5" r="5.5" stroke="currentColor" strokeWidth="1.2" /></svg>
-    case 'etl':
-      return <svg viewBox="0 0 15 15" fill="none"><path d="M1.5 7.5h3l1.5-3.5 2 7 1.5-3.5h3" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-    case 'events':
-      return <svg viewBox="0 0 15 15" fill="none"><path d="M2 4h11M2 7.5h11M2 11h7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
-    case 'audit':
-      return <svg viewBox="0 0 15 15" fill="none"><path d="M5.5 2h4v2.5l2.5 3-2.5 3V13h-4v-2.5L3 7.5 5.5 5V2z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" /></svg>
-    case 'operations':
-      return <svg viewBox="0 0 15 15" fill="none"><path d="M2 4.5h7M11 4.5h2M2 10.5h2M6 10.5h7" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /><circle cx="10" cy="4.5" r="1.4" stroke="currentColor" strokeWidth="1.1" /><circle cx="5" cy="10.5" r="1.4" stroke="currentColor" strokeWidth="1.1" /></svg>
-    case 'notifications':
-      return <svg viewBox="0 0 15 15" fill="none"><path d="M3.5 11h8l-.9-1.2V6.8c0-2-1.2-3.5-3.1-3.5S4.4 4.8 4.4 6.8v3L3.5 11z" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" /><path d="M6.2 12.2c.3.5.7.8 1.3.8s1-.3 1.3-.8" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
-    case 'settings':
-      return <svg viewBox="0 0 15 15" fill="none"><circle cx="7.5" cy="7.5" r="2.2" stroke="currentColor" strokeWidth="1.2" /><path d="M7.5 1.5v1.8M7.5 11.7v1.8M1.5 7.5h1.8M11.7 7.5h1.8" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
-  }
-}

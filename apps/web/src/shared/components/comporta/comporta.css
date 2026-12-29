@@ -1,0 +1,106 @@
+/* Peças da linguagem Comporta. Escuro é movimento; a cor nunca é o único sinal. */
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  padding: 3px 10px;
+  font: 600 13px/1.4 var(--font-sans);
+}
+.status-chip--ok { background: #ddf4e6; color: #0e5b37; }
+.status-chip--held { background: #ffebcb; color: #6b4200; }
+.status-chip--blocked { background: #ffe1dc; color: #8a1f12; }
+.status-chip--info { background: #e3ecff; color: #173b8c; }
+.status-chip--neutral { background: #e2eae7; color: #2f4c4f; }
+
+.gate-state {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 16px;
+  min-height: 70vh;
+  max-width: 920px;
+  padding: 32px clamp(16px, 6vw, 96px);
+}
+.gate-state h1 {
+  font: 800 clamp(32px, 4.4vw, 56px) / 1.04 var(--font-display);
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.gate-state p { max-width: 60ch; color: var(--text-soft); font-size: 16px; line-height: 1.55; }
+
+.gate-rule {
+  container-type: inline-size;
+  border-radius: 16px;
+  padding: 10px 12px;
+  background: var(--surface-1);
+  color: var(--foreground);
+  font: 14px/1.35 var(--font-sans);
+}
+.gate-rule ol { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.gate-step {
+  --gate: var(--line-strong);
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  padding: 0 4px 6px;
+  text-align: center;
+}
+button.gate-step { cursor: pointer; }
+button.gate-step:hover { background: rgb(200 245 96 / 0.09); }
+.gate-step--passed { --gate: var(--released); }
+.gate-step--warning, .gate-step--held { --gate: var(--held); }
+.gate-step--blocked { --gate: var(--blocked); }
+.gate-step--running { --gate: var(--signal-blue); }
+
+.gate-channel { position: relative; display: block; height: 64px; }
+.gate-in, .gate-out { position: absolute; top: 29px; height: 6px; width: calc(50% - 3px); background: #3f7d72; }
+.gate-in { left: -4px; }
+.gate-out { right: -4px; }
+.gate-step--passed .gate-out, .gate-step--warning .gate-out {
+  background: repeating-linear-gradient(90deg, var(--released) 0 10px, #3f7d72 10px 24px);
+}
+.gate-step--pending .gate-in,
+.gate-step:not(.gate-step--passed, .gate-step--warning) .gate-out {
+  top: 31px;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 12px);
+}
+.gate-doors { position: absolute; left: 50%; margin-left: -5px; top: 4px; bottom: 4px; width: 10px; }
+.gate-doors i { position: absolute; left: 0; right: 0; top: 0; height: 14px; border-radius: 6px; background: var(--gate); }
+.gate-doors i + i { top: auto; bottom: 0; }
+.gate-step--held .gate-doors i, .gate-step--blocked .gate-doors i { height: 28px; }
+.gate-file { position: absolute; top: 24px; right: calc(50% + 11px); width: 16px; height: 16px; border-radius: 5px; background: var(--gate); }
+.gate-text b, .gate-text small { display: block; font-size: 14px; overflow-wrap: anywhere; }
+.gate-text b { font-weight: 600; }
+.gate-text small { color: var(--text-dim); }
+.gate-step--held .gate-text > *, .gate-step--warning small { color: var(--held); }
+.gate-step--blocked .gate-text > * { color: var(--blocked); }
+
+/* Estreito: o canal desce e o portão fica deitado. */
+@container (max-width: 560px) {
+  .gate-rule ol { grid-auto-flow: row; }
+  .gate-step { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 12px; align-items: center; min-height: 48px; padding: 0; text-align: left; }
+  .gate-channel { height: 100%; min-height: 48px; }
+  .gate-in, .gate-out { left: 25px; right: auto; top: 0; width: 6px; height: calc(50% - 3px); }
+  .gate-out { top: auto; bottom: 0; }
+  .gate-step--passed .gate-out, .gate-step--warning .gate-out {
+    background: repeating-linear-gradient(180deg, var(--released) 0 10px, #3f7d72 10px 24px);
+  }
+  .gate-step--pending .gate-in,
+  .gate-step:not(.gate-step--passed, .gate-step--warning) .gate-out {
+    left: 27px;
+    width: 3px;
+    height: calc(50% - 3px);
+    background: repeating-linear-gradient(180deg, var(--line-strong) 0 6px, transparent 6px 12px);
+  }
+  .gate-step--pending .gate-in { top: 0; }
+  .gate-step:not(.gate-step--passed, .gate-step--warning) .gate-out { top: auto; }
+  .gate-doors { left: 3px; right: 3px; top: 50%; bottom: auto; margin: -5px 0 0; width: auto; height: 10px; }
+  .gate-doors i, .gate-doors i + i { top: 0; bottom: 0; height: auto; right: auto; width: 13px; }
+  .gate-doors i + i { left: auto; right: 0; }
+  .gate-step--held .gate-doors i, .gate-step--blocked .gate-doors i { height: auto; width: 25px; }
+  .gate-file { top: calc(50% - 23px); right: auto; left: 20px; }
+  .gate-text small { display: inline; margin-left: 8px; }
+  .gate-text b { display: inline; }
+}

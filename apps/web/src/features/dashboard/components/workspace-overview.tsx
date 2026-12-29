@@ -441,12 +441,12 @@ function humanStatus(status: string) {
 
 function heatmapColor(intensity: number, status: string) {
   if (status === 'backend-pending') {
-    return 'rgba(77,157,224,.06)'
+    return 'rgba(127,200,188,.06)'
   }
 
-  if (intensity > 0.72) return 'rgba(60,207,207,.78)'
-  if (intensity > 0.48) return 'rgba(77,157,224,.58)'
-  if (intensity > 0.24) return 'rgba(77,157,224,.32)'
-  if (intensity > 0.08) return 'rgba(77,157,224,.14)'
-  return 'rgba(77,157,224,.04)'
+  if (intensity > 0.72) return 'rgba(127,200,188,.78)'
+  if (intensity > 0.48) return 'rgba(127,200,188,.58)'
+  if (intensity > 0.24) return 'rgba(127,200,188,.32)'
+  if (intensity > 0.08) return 'rgba(127,200,188,.14)'
+  return 'rgba(127,200,188,.04)'
 }

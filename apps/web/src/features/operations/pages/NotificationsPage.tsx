@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { WorkspacePageFrame } from '@/features/dashboard/components/workspace-page-frame'
+import { refreshShellCounts } from '@/features/workspace/shell-counts'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
@@ -78,6 +79,7 @@ export function NotificationsPage() {
   async function mutateNotification(action: () => Promise<unknown>, success: string) {
     try {
       await action()
+      refreshShellCounts()
       showSingletonToast('success', success)
       setReloadToken((current) => current + 1)
     } catch (error) {
@@ -117,7 +119,7 @@ export function NotificationsPage() {
   }
 
   return (
-    <WorkspacePageFrame pathname="/notifications" eyebrow="Inbox operacional" title="Notificacoes" primaryActionLabel="Atualizar" secondaryActionLabel="Regras">
+    <WorkspacePageFrame pathname="/notifications">
       <div className="dash-content dash-content--module">
         <div className="dash-module-shell">
           <section className="dash-panel dash-module-card">
@@ -177,9 +179,9 @@ export function NotificationsPage() {
                 </Button>
               </div>
 
-              {status === 'loading' ? <div className="p-5 text-mono text-[11px] text-[var(--text-dim)]">Carregando notificacoes...</div> : null}
-              {status === 'error' ? <div className="p-5 text-mono text-[11px] text-[var(--signal-red)]">{errorMessage}</div> : null}
-              {status === 'success' && visibleNotifications.length === 0 ? <div className="p-5 text-mono text-[11px] text-[var(--text-dim)]">Nenhuma notificacao neste filtro.</div> : null}
+              {status === 'loading' ? <div className="p-5 text-mono text-[13px] text-[var(--text-dim)]">Carregando notificacoes...</div> : null}
+              {status === 'error' ? <div className="p-5 text-mono text-[13px] text-[var(--signal-red)]">{errorMessage}</div> : null}
+              {status === 'success' && visibleNotifications.length === 0 ? <div className="p-5 text-mono text-[13px] text-[var(--text-dim)]">Nenhuma notificacao neste filtro.</div> : null}
               {status === 'success' && visibleNotifications.length > 0 ? (
                 <div className="flex flex-col gap-3 p-4">
                   {visibleNotifications.map((notification) => (
@@ -240,7 +242,7 @@ function NotificationCard({
           </div>
           <h2 className="mt-3 text-base font-semibold text-white">{notification.title}</h2>
           <p className="dash-module-copy">{notification.body}</p>
-          <div className="mt-3 flex flex-wrap gap-2 text-mono text-[9px] text-[var(--text-faint)]">
+          <div className="mt-3 flex flex-wrap gap-2 text-mono text-[13px] text-[var(--text-faint)]">
             <span>criada {formatDateTime(notification.created_at)}</span>
             <span>expira {formatDateTime(notification.expires_at)}</span>
             <span>trace {notification.trace_id}</span>

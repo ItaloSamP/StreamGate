@@ -46,7 +46,7 @@ export function SaasReadinessPanel() {
         <div className="grid gap-4 p-4">
           <div className="dash-module-grid">
             <div className="rounded-lg border border-[var(--border)] p-4">
-              <div className="text-mono text-[11px] uppercase text-[var(--text-dim)]">Compliance</div>
+              <div className="text-mono text-[13px] uppercase text-[var(--text-dim)]">Compliance</div>
               <div className="mt-2 text-lg font-semibold">{formatComplianceTarget(readiness.compliance.target)}</div>
               <div className="mt-2 flex flex-wrap gap-2">
                 <span className="dash-panel-tag">{readiness.compliance.status}</span>
@@ -54,7 +54,7 @@ export function SaasReadinessPanel() {
               </div>
             </div>
             <div className="rounded-lg border border-[var(--border)] p-4">
-              <div className="text-mono text-[11px] uppercase text-[var(--text-dim)]">Infra</div>
+              <div className="text-mono text-[13px] uppercase text-[var(--text-dim)]">Infra</div>
               <div className="mt-2 text-lg font-semibold">{formatRuntime(readiness.infrastructure.runtime)}</div>
               <div className="mt-2 flex flex-wrap gap-2">
                 <span className="dash-panel-tag">TLS {readiness.infrastructure.ingress_tls ? 'on' : 'off'}</span>
@@ -62,7 +62,7 @@ export function SaasReadinessPanel() {
               </div>
             </div>
             <div className="rounded-lg border border-[var(--border)] p-4">
-              <div className="text-mono text-[11px] uppercase text-[var(--text-dim)]">Identidade</div>
+              <div className="text-mono text-[13px] uppercase text-[var(--text-dim)]">Identidade</div>
               <div className="mt-2 text-lg font-semibold">{formatSso(readiness.identity.sso)}</div>
               <div className="mt-2 flex flex-wrap gap-2">
                 <span className="dash-panel-tag">MFA {readiness.identity.mfa.mode.toUpperCase()}</span>
@@ -70,7 +70,7 @@ export function SaasReadinessPanel() {
               </div>
             </div>
             <div className="rounded-lg border border-[var(--border)] p-4">
-              <div className="text-mono text-[11px] uppercase text-[var(--text-dim)]">Billing</div>
+              <div className="text-mono text-[13px] uppercase text-[var(--text-dim)]">Billing</div>
               <div className="mt-2 text-lg font-semibold">{readiness.billing.reason}</div>
               <div className="mt-2 flex flex-wrap gap-2">
                 <span className="dash-panel-tag">{readiness.billing.status}</span>
