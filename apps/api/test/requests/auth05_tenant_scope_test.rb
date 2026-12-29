@@ -636,7 +636,7 @@ class Auth05TenantScopeTest < ActionDispatch::IntegrationTest
          headers: auth_header(admin_token),
          as: :json
     assert_response :created
-    invite_token = parsed_json.dig("data", "debug_invite_token")
+    invite_token = OrganizationInvite.find(parsed_json.dig("data", "id")).rotate_token!
 
     post "/api/v1/organization/invites/#{invite_token}/accept",
          params: {

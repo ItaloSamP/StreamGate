@@ -23,13 +23,13 @@ module Api
       def destroy
         return unless require_admin!
 
-        change_membership({ status: "suspended" })
+        change_membership({ status: "suspended" }, removal: true)
       end
 
       private
 
       # The organization lock serializes role changes, so two owners cannot remove each other at once.
-      def change_membership(attributes)
+      def change_membership(attributes, removal: false)
         membership = nil
         denial = nil
         ApplicationRecord.transaction do
@@ -43,11 +43,39 @@ module Api
           next if denial
 
           membership.save!
+          record_change(membership, removal: removal)
           yield membership if block_given?
         end
         return render_denial(denial) if denial
 
         render_success(data: OrganizationMembershipSerializer.new(membership).serializable_hash)
+      end
+
+      def record_change(membership, removal:)
+        return unless membership.saved_changes?
+
+        AuditEvent.create!(
+          actor: current_actor,
+          auditable: membership,
+          action: removal ? "member.removed" : change_action(membership),
+          request_id: Current.request_id,
+          trace_id: Current.trace_id,
+          occurred_at: Time.current,
+          metadata: {
+            organization_id: membership.organization_id,
+            previous_role: membership.role_before_last_save,
+            role: membership.role,
+            previous_status: membership.status_before_last_save,
+            status: membership.status
+          }
+        )
+      end
+
+      # Losing access is the change that matters most when role and status change together.
+      def change_action(membership)
+        return "member.suspended" if membership.saved_change_to_status? && !membership.active?
+
+        membership.saved_change_to_role? ? "member.role_changed" : "member.reactivated"
       end
 
       def denial_for(membership)
@@ -62,10 +90,7 @@ module Api
         return false unless membership.role_was == "owner" && membership.status_was == "active"
         return false if membership.owner? && membership.active?
 
-        current_organization.organization_memberships.owner.active
-          .where.not(id: membership.id)
-          .joins(:user).merge(User.active.where(organization_id: current_organization.id))
-          .none?
+        current_organization.acting_memberships.owner.where.not(id: membership.id).none?
       end
 
       def render_denial(reason)

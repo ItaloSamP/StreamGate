@@ -37,6 +37,13 @@ class OrganizationInvite < ApplicationRecord
     [ invite, raw_token ]
   end
 
+  # The previous token stops working and the deadline starts again.
+  def rotate_token!
+    raw_token = Auth::TokenService.generate
+    update!(token_digest: Auth::TokenService.digest(raw_token), expires_at: TOKEN_TTL.from_now)
+    raw_token
+  end
+
   def accept!(user)
     transaction do
       update!(status: "accepted", accepted_by: user, accepted_at: Time.current)

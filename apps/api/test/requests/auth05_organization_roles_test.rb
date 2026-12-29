@@ -130,7 +130,7 @@ class Auth05OrganizationRolesTest < ActionDispatch::IntegrationTest
 
       invite(@owner, email: "by-owner-#{role}@example.com", role: role)
       assert_response :created
-      accept(parsed_json.dig("data", "debug_invite_token"))
+      accept(invite_token)
       assert_response :created
       assert_equal role, parsed_json.dig("data", "membership", "role")
     end
@@ -182,7 +182,7 @@ class Auth05OrganizationRolesTest < ActionDispatch::IntegrationTest
     before = target.reload.attributes
     invite(@admin, email: target.email, role: "operator")
     assert_response :created
-    token = parsed_json.dig("data", "debug_invite_token")
+    token = invite_token
 
     assert_no_difference [ "OrganizationMembership.count", "AuthSession.count" ] do
       accept(token, password: "Another-Pass456!")
@@ -222,7 +222,7 @@ class Auth05OrganizationRolesTest < ActionDispatch::IntegrationTest
       issuer = create_member(email: "issuer-#{change}@example.com", role: :admin)
       invite(issuer, email: "alternate-#{change}@example.com", role: "reviewer")
       assert_response :created
-      token = parsed_json.dig("data", "debug_invite_token")
+      token = invite_token
       membership_of(issuer).update!(change == "suspended" ? { status: :suspended } : { role: :operator })
 
       assert_no_difference("User.count") { accept(token) }
@@ -384,6 +384,11 @@ class Auth05OrganizationRolesTest < ActionDispatch::IntegrationTest
 
   def invite(actor, email:, role:)
     post "/api/v1/organization/invites", params: { invite: { email: email, role: role } }, headers: auth_header(actor), as: :json
+  end
+
+  # The response never carries the token, so the test issues another one for the invite just created.
+  def invite_token
+    OrganizationInvite.find(parsed_json.dig("data", "id")).rotate_token!
   end
 
   def accept(token, password: "StrongPass123!")
