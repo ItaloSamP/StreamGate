@@ -1,0 +1,870 @@
+paths:
+  /uploads:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: createUpload
+      summary: Abrir um envio
+      description: entry_rule_refused traz a regra em details.rule.
+      x-access:
+        who: principal
+        role: operator
+        scope:
+          - arquivos:enviar
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+        - serviceAccountToken: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - filename
+                - size_bytes
+                - content_type
+                - dataset
+              properties:
+                filename:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                size_bytes:
+                  type: integer
+                  minimum: 1
+                content_type:
+                  type: string
+                  nullable: true
+                dataset:
+                  type: string
+                  description: 'Nome do conjunto ou null para "Sem conjunto". Ausente: 422 dataset_choice_required.'
+                  nullable: true
+            example:
+              filename: vendas.csv
+              size_bytes: 48210
+              content_type: text/csv
+              dataset: null
+      responses:
+        '201':
+          description: Intenção aceita e cota reservada
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - file
+                      - upload
+                    properties:
+                      file:
+                        $ref: assets.yaml#/schemas/File
+                      upload:
+                        $ref: '#/schemas/UploadTarget'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  file:
+                    id: fil_2f8a91
+                    name: vendas.csv
+                    status: awaiting_upload
+                    dataset: null
+                    size_bytes: 48210
+                    declared_type: csv
+                    detected_type: null
+                    sha256: null
+                    inspected: false
+                    inspection_status: null
+                    hold: null
+                    failure: null
+                    decision: null
+                    next_attempt_at: null
+                    content_deleted_at: null
+                    origin:
+                      channel: web
+                      member:
+                        id: user_3b90aa
+                        name: Marina Teste
+                      service_account: null
+                      link: null
+                      connector: null
+                      path: null
+                    received_at: null
+                    available_at: null
+                  upload:
+                    url: https://armazenamento.example/exemplo
+                    method: PUT
+                    headers:
+                      Content-Length: '48210'
+                    expires_at: '2026-12-26T13:35:00Z'
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/Unauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - scope_missing
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: scope_missing
+                  message: A conta de serviço não tem o escopo necessário.
+                  request_id: req_7c1e42
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - dataset_choice_required
+            - validation_failed
+            - dataset_not_found
+            - entry_rule_refused
+            - file_too_large
+            - quota_exceeded
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: dataset_choice_required
+                  message: Escolha o conjunto de destino ou "Sem conjunto".
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: dataset
+                        reason: required
+        '429':
+          description: Limite atingido
+          headers:
+            Retry-After:
+              description: Segundos até a próxima tentativa.
+              schema:
+                type: integer
+                minimum: 1
+          x-error-codes:
+            - rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: rate_limited
+                  message: Muitas tentativas. Aguarde e tente de novo.
+                  request_id: req_7c1e42
+  /uploads/{id}/complete:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: completeUpload
+      summary: Confirmar que o arquivo subiu
+      description: 'id é o file.id devolvido por POST /uploads. Intenção vencida: 409 invalid_state.'
+      x-access:
+        who: principal
+        role: operator
+        scope:
+          - arquivos:enviar
+        mfa: none
+      x-audit: file.uploaded
+      security:
+        - sessionCookie: []
+        - serviceAccountToken: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      responses:
+        '202':
+          description: Recebido; começa a verificação
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: assets.yaml#/schemas/File
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  id: fil_2f8a91
+                  name: vendas.csv
+                  status: uploaded
+                  dataset: null
+                  size_bytes: 48210
+                  declared_type: csv
+                  detected_type: null
+                  sha256: null
+                  inspected: false
+                  inspection_status: null
+                  hold: null
+                  failure: null
+                  decision: null
+                  next_attempt_at: null
+                  content_deleted_at: null
+                  origin:
+                    channel: web
+                    member:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    service_account: null
+                    link: null
+                    connector: null
+                    path: null
+                  received_at: '2026-12-26T13:20:00Z'
+                  available_at: null
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/Unauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - scope_missing
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: scope_missing
+                  message: A conta de serviço não tem o escopo necessário.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          description: Conflito com a situação atual
+          x-error-codes:
+            - upload_incomplete
+            - invalid_state
+            - idempotency_key_reused
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: upload_incomplete
+                  message: O arquivo ainda não chegou por inteiro.
+                  request_id: req_7c1e42
+  /links:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: listLinks
+      summary: Listar links de envio
+      x-access:
+        who: principal
+        role: operator
+        scope:
+          - links:criar
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+        - serviceAccountToken: []
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum:
+              - active
+              - expired
+              - revoked
+        - $ref: ../components/common.yaml#/parameters/Cursor
+        - $ref: ../components/common.yaml#/parameters/Limit
+      responses:
+        '200':
+          description: Links da organização, sem endereço
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/schemas/Link'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/ListMeta
+              example:
+                data:
+                  - id: link_02fe6b
+                    name: Filiais
+                    requested_by: Equipe de Dados
+                    contact: ramal 1234
+                    dataset: null
+                    status: active
+                    expires_at: '2027-01-25T13:20:00Z'
+                    max_submissions: 50
+                    max_total_bytes: 1073741824
+                    accepted_types:
+                      - csv
+                    max_bytes: 52428800
+                    submissions: 3
+                    created_by:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    responsible:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    created_at: '2026-12-26T13:20:00Z'
+                meta:
+                  request_id: req_7c1e42
+                  total: 1
+                  next_cursor: null
+        '401':
+          $ref: ../components/common.yaml#/responses/Unauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - scope_missing
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: scope_missing
+                  message: A conta de serviço não tem o escopo necessário.
+                  request_id: req_7c1e42
+    post:
+      operationId: createLink
+      summary: Criar link de envio
+      description: accepted_types e max_bytes só restringem as regras de entrada, nunca ampliam.
+      x-access:
+        who: principal
+        role: operator
+        scope:
+          - links:criar
+        mfa: none
+      x-audit: link.created
+      security:
+        - sessionCookie: []
+        - serviceAccountToken: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - name
+                - requested_by
+                - dataset
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: 'Nome do pedido. Público: uma linha, sem endereço web.'
+                requested_by:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                  description: 'Quem está pedindo. Público: uma linha, sem endereço web.'
+                contact:
+                  type: string
+                  maxLength: 120
+                  description: 'Contato. Público: uma linha, sem endereço web.'
+                  nullable: true
+                dataset:
+                  type: string
+                  description: Nome do conjunto ou null para "Sem conjunto". Obrigatório.
+                  nullable: true
+                ttl_days:
+                  type: integer
+                  minimum: 1
+                  maximum: 90
+                  default: 7
+                max_submissions:
+                  type: integer
+                  minimum: 1
+                  nullable: true
+                max_total_bytes:
+                  type: integer
+                  minimum: 1
+                  nullable: true
+                accepted_types:
+                  type: array
+                  items:
+                    type: string
+                    pattern: ^[a-z0-9]+$
+                  minItems: 1
+                  uniqueItems: true
+                  nullable: true
+                max_bytes:
+                  type: integer
+                  minimum: 1
+                  nullable: true
+            example:
+              name: Filiais
+              requested_by: Equipe de Dados
+              contact: ramal 1234
+              dataset: null
+              ttl_days: 30
+              max_submissions: 50
+              max_total_bytes: 1073741824
+              accepted_types:
+                - csv
+              max_bytes: 52428800
+      responses:
+        '201':
+          description: Link criado
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/LinkWithUrl'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  link:
+                    id: link_02fe6b
+                    name: Filiais
+                    requested_by: Equipe de Dados
+                    contact: ramal 1234
+                    dataset: null
+                    status: active
+                    expires_at: '2027-01-25T13:20:00Z'
+                    max_submissions: 50
+                    max_total_bytes: 1073741824
+                    accepted_types:
+                      - csv
+                    max_bytes: 52428800
+                    submissions: 3
+                    created_by:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    responsible:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    created_at: '2026-12-26T13:20:00Z'
+                  url: https://streamgate.example/enviar#EXEMPLO
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/Unauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - scope_missing
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: scope_missing
+                  message: A conta de serviço não tem o escopo necessário.
+                  request_id: req_7c1e42
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+            - dataset_choice_required
+            - dataset_not_found
+            - public_text_not_allowed
+            - policy_above_ceiling
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: requested_by
+                        reason: required
+  /links/{id}/copy:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: copyLink
+      summary: Copiar o endereço de novo
+      description: Só o próprio link.
+      x-access:
+        who: principal
+        role: operator
+        scope:
+          - links:criar
+        mfa: none
+      x-audit: link.copied
+      security:
+        - sessionCookie: []
+        - serviceAccountToken: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      responses:
+        '200':
+          description: O mesmo endereço
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/LinkWithUrl'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  link:
+                    id: link_02fe6b
+                    name: Filiais
+                    requested_by: Equipe de Dados
+                    contact: ramal 1234
+                    dataset: null
+                    status: active
+                    expires_at: '2027-01-25T13:20:00Z'
+                    max_submissions: 50
+                    max_total_bytes: 1073741824
+                    accepted_types:
+                      - csv
+                    max_bytes: 52428800
+                    submissions: 3
+                    created_by:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    responsible:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    created_at: '2026-12-26T13:20:00Z'
+                  url: https://streamgate.example/enviar#EXEMPLO
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/Unauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - scope_missing
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          description: Conflito com a situação atual
+          x-error-codes:
+            - link_not_active
+            - idempotency_key_reused
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: link_not_active
+                  message: O link está vencido ou revogado.
+                  request_id: req_7c1e42
+  /links/{id}/rotate:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: rotateLink
+      summary: Trocar o endereço
+      description: Só o próprio link.
+      x-access:
+        who: principal
+        role: operator
+        scope:
+          - links:criar
+        mfa: none
+      x-audit: link.rotated
+      security:
+        - sessionCookie: []
+        - serviceAccountToken: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      responses:
+        '200':
+          description: Endereço novo; o antigo deixa de valer
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/LinkWithUrl'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  link:
+                    id: link_02fe6b
+                    name: Filiais
+                    requested_by: Equipe de Dados
+                    contact: ramal 1234
+                    dataset: null
+                    status: active
+                    expires_at: '2027-01-25T13:20:00Z'
+                    max_submissions: 50
+                    max_total_bytes: 1073741824
+                    accepted_types:
+                      - csv
+                    max_bytes: 52428800
+                    submissions: 3
+                    created_by:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    responsible:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    created_at: '2026-12-26T13:20:00Z'
+                  url: https://streamgate.example/enviar#EXEMPLO
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/Unauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - scope_missing
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          description: Conflito com a situação atual
+          x-error-codes:
+            - link_not_active
+            - idempotency_key_reused
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: link_not_active
+                  message: O link está vencido ou revogado.
+                  request_id: req_7c1e42
+  /links/{id}:
+    servers:
+      - url: http://localhost:23000/api/v1
+    delete:
+      operationId: revokeLink
+      summary: Revogar o link
+      description: O próprio; reviewer ou acima revoga qualquer um.
+      x-access:
+        who: principal
+        role: operator
+        scope:
+          - links:criar
+        mfa: none
+      x-audit: link.revoked
+      security:
+        - sessionCookie: []
+        - serviceAccountToken: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      responses:
+        '204':
+          description: Link revogado
+        '401':
+          $ref: ../components/common.yaml#/responses/Unauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - scope_missing
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+schemas:
+  UploadTarget:
+    type: object
+    additionalProperties: false
+    required:
+      - url
+      - method
+      - headers
+      - expires_at
+    properties:
+      url:
+        type: string
+        description: Assinada; alcança só a recepção.
+      method:
+        type: string
+        enum:
+          - PUT
+      headers:
+        type: object
+        additionalProperties:
+          type: string
+      expires_at:
+        type: string
+        format: date-time
+  Link:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - name
+      - requested_by
+      - contact
+      - dataset
+      - status
+      - expires_at
+      - max_submissions
+      - max_total_bytes
+      - accepted_types
+      - max_bytes
+      - submissions
+      - created_by
+      - responsible
+      - created_at
+    properties:
+      id:
+        $ref: ../components/common.yaml#/schemas/Id
+      name:
+        type: string
+      requested_by:
+        type: string
+      contact:
+        type: string
+        nullable: true
+      dataset:
+        type: string
+        nullable: true
+      status:
+        type: string
+        enum:
+          - active
+          - expired
+          - revoked
+      expires_at:
+        type: string
+        format: date-time
+      max_submissions:
+        type: integer
+        minimum: 1
+        nullable: true
+      max_total_bytes:
+        type: integer
+        minimum: 1
+        nullable: true
+      accepted_types:
+        type: array
+        items:
+          type: string
+        nullable: true
+      max_bytes:
+        type: integer
+        minimum: 1
+        nullable: true
+      submissions:
+        type: integer
+        minimum: 0
+        description: Envios recebidos.
+      created_by:
+        nullable: true
+        allOf:
+          - $ref: ../components/common.yaml#/schemas/Person
+      responsible:
+        $ref: ../components/common.yaml#/schemas/Person
+      created_at:
+        type: string
+        format: date-time
+  LinkWithUrl:
+    type: object
+    additionalProperties: false
+    required:
+      - link
+      - url
+    properties:
+      link:
+        $ref: '#/schemas/Link'
+      url:
+        type: string
+        pattern: ^https?://[^#]+#.+$
+        description: O token fica no fragmento, que o navegador não envia ao servidor.

@@ -1,0 +1,21 @@
+[
+  { "case": "campo a mais na rota pública", "expect": "corpo.data.dataset: campo fora do contrato",
+    "method": "GET", "path": "/public/link", "status": 200,
+    "body": { "data": { "organization_name": "Organização Exemplo", "request_name": "Filiais", "requested_by": "Equipe de Dados", "contact": null, "accepted_types": ["csv"], "max_bytes": 1000, "dataset": "vendas_filiais" } } },
+  { "case": "campo obrigatório ausente", "expect": "corpo.data.csrf_token: falta",
+    "method": "GET", "path": "/session", "status": 200,
+    "body": { "data": { "id": "sess_19cd02", "expires_at": "2026-12-27T01:20:00Z", "mfa_confirmed_at": null }, "meta": { "request_id": "req_7c1e42" } } },
+  { "case": "valor fora da lista fechada", "expect": "corpo.data.status: \"processing\" fora da lista",
+    "method": "GET", "path": "/public/submissions/exemplo-de-envio-000001", "status": 200,
+    "body": { "data": { "status": "processing" } } },
+  { "case": "tipo trocado", "expect": "corpo.meta.total: esperado integer, veio String",
+    "method": "GET", "path": "/audit", "status": 200,
+    "body": { "data": [], "meta": { "request_id": "req_7c1e42", "total": "0", "next_cursor": null } } },
+  { "case": "código de erro que a rota não declara", "expect": "corpo.error.code: \"nao_achei\" fora de x-error-codes",
+    "method": "GET", "path": "/files/fil_2f8a91", "status": 404,
+    "body": { "error": { "code": "nao_achei", "message": "Não encontrado.", "request_id": "req_7c1e42" } } },
+  { "case": "status que a rota não declara", "expect": "GET /me: status 302 fora do contrato",
+    "method": "GET", "path": "/me", "status": 302, "body": null },
+  { "case": "rota que não existe", "expect": "GET /assets: rota fora do contrato",
+    "method": "GET", "path": "/assets", "status": 200, "body": {} }
+]

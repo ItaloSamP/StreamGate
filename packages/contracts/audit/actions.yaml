@@ -1,0 +1,368 @@
+# Lista fechada das ações da trilha (spec 8.1.3). Fonte do CHECK do banco, dos tipos do web e do teste 10.3.
+# key: valor gravado. label: frase exibida depois do autor. group: valor aceito em GET /audit?kind=.
+# module: dono, quem grava. actor: member (pessoa), system (rotina ou comando no servidor) ou any
+# (também conta de serviço ou remetente por link).
+# Ação nova entra aqui e em AuditAction e AuditKind (openapi/paths/audit.yaml); validate.rb confere os três.
+version: 1
+modules:
+  - identity
+  - organizations
+  - intake
+  - assets
+  - review
+  - artifacts
+  - datasets
+  - destinations
+  - connectors
+  - requests
+  - webhooks
+  - alerts
+  - audit
+  - ops
+groups:
+  file: Arquivo
+  automatic: Automáticas
+  access: Acesso
+  accounts_links: Contas e links
+  rules: Regras
+  integration: Integração
+  support: Atendimento
+filters:
+  held_decisions:
+    label: Decisões de retidos
+    actions:
+      - file.released
+      - file.rejected
+      - file.content_purged
+      - file.retention_expired
+actions:
+  - key: file.uploaded
+    label: Enviou o arquivo
+    group: file
+    module: intake
+    actor: any
+  - key: file.imported
+    label: Importou o arquivo
+    group: file
+    module: connectors
+    actor: any
+  - key: file.released
+    label: Liberou o arquivo
+    group: file
+    module: review
+    actor: member
+  - key: file.rejected
+    label: Recusou o arquivo
+    group: file
+    module: review
+    actor: member
+  - key: file.content_purged
+    label: Apagou o conteúdo do arquivo
+    group: file
+    module: review
+    actor: member
+  - key: file.retried
+    label: Reprocessou o arquivo
+    group: file
+    module: assets
+    actor: member
+  - key: file.rescan_requested
+    label: Pediu nova varredura do arquivo
+    group: file
+    module: assets
+    actor: member
+  - key: file.preview_viewed
+    label: Viu a prévia do arquivo
+    group: file
+    module: artifacts
+    actor: member
+  - key: record.revealed
+    label: Revelou um registro
+    group: file
+    module: review
+    actor: member
+  - key: file.download_url_issued
+    label: Pediu o endereço para baixar o arquivo
+    group: file
+    module: artifacts
+    actor: any
+  - key: file.delivered
+    label: Entregou o arquivo ao destino
+    group: file
+    module: destinations
+    actor: system
+  - key: file.held
+    label: Reteve o arquivo pela regra
+    group: automatic
+    module: assets
+    actor: system
+  - key: file.infected
+    label: Encontrou ameaça no arquivo
+    group: automatic
+    module: assets
+    actor: system
+  - key: file.failed
+    label: Não conseguiu verificar o arquivo
+    group: automatic
+    module: assets
+    actor: system
+  - key: file.retention_expired
+    label: Apagou o conteúdo pelo prazo de retenção
+    group: automatic
+    module: organizations
+    actor: system
+  - key: alert.auto_resolved
+    label: Resolveu o alerta porque a nova tentativa deu certo
+    group: automatic
+    module: alerts
+    actor: system
+  - key: session.started
+    label: Entrou
+    group: access
+    module: identity
+    actor: member
+  - key: session.ended
+    label: Saiu ou teve a sessão encerrada
+    group: access
+    module: identity
+    actor: any
+  - key: real_data.granted
+    label: Concedeu acesso a dados reais
+    group: access
+    module: organizations
+    actor: member
+  - key: real_data.revoked
+    label: Retirou o acesso a dados reais
+    group: access
+    module: organizations
+    actor: member
+  - key: real_data.expired
+    label: Encerrou o acesso a dados reais no prazo
+    group: access
+    module: organizations
+    actor: system
+  - key: member.role_changed
+    label: Mudou o papel do membro
+    group: access
+    module: organizations
+    actor: any
+  - key: member.invited
+    label: Convidou uma pessoa
+    group: access
+    module: organizations
+    actor: member
+  - key: member.removed
+    label: Removeu o membro
+    group: access
+    module: organizations
+    actor: member
+  - key: member.suspended
+    label: Suspendeu o membro
+    group: access
+    module: organizations
+    actor: member
+  - key: member.reactivated
+    label: Reativou o membro
+    group: access
+    module: organizations
+    actor: member
+  - key: member.invite_reissued
+    label: Reemitiu o convite
+    group: access
+    module: organizations
+    actor: system
+  - key: mfa.changed
+    label: Mudou o segundo fator
+    group: access
+    module: identity
+    actor: member
+  - key: service_account.created
+    label: Criou a conta de serviço
+    group: accounts_links
+    module: identity
+    actor: member
+  - key: service_account.rotated
+    label: Trocou a chave da conta de serviço
+    group: accounts_links
+    module: identity
+    actor: member
+  - key: service_account.revoked
+    label: Revogou a conta de serviço
+    group: accounts_links
+    module: identity
+    actor: member
+  - key: service_account.assumed
+    label: Assumiu a conta de serviço
+    group: accounts_links
+    module: identity
+    actor: member
+  - key: link.created
+    label: Criou o link de envio
+    group: accounts_links
+    module: intake
+    actor: any
+  - key: link.rotated
+    label: Trocou o endereço do link de envio
+    group: accounts_links
+    module: intake
+    actor: any
+  - key: link.revoked
+    label: Revogou o link de envio
+    group: accounts_links
+    module: intake
+    actor: any
+  - key: link.copied
+    label: Copiou o link de envio
+    group: accounts_links
+    module: intake
+    actor: any
+  - key: link.assumed
+    label: Assumiu o link de envio
+    group: accounts_links
+    module: intake
+    actor: member
+  - key: entry_policy.changed
+    label: Mudou as regras de entrada
+    group: rules
+    module: organizations
+    actor: member
+  - key: limit.changed
+    label: Mudou um limite
+    group: rules
+    module: organizations
+    actor: member
+  - key: schema_policy.changed
+    label: Mudou a política de esquema
+    group: rules
+    module: datasets
+    actor: member
+  - key: contract.proposed
+    label: Propôs uma versão do contrato
+    group: rules
+    module: datasets
+    actor: any
+  - key: contract.activated
+    label: Ativou o contrato
+    group: rules
+    module: datasets
+    actor: member
+  - key: contract.rejected
+    label: Recusou o contrato
+    group: rules
+    module: datasets
+    actor: member
+  - key: connector.created
+    label: Criou o conector
+    group: integration
+    module: connectors
+    actor: member
+  - key: connector.updated
+    label: Alterou o conector
+    group: integration
+    module: connectors
+    actor: member
+  - key: connector.removed
+    label: Removeu o conector
+    group: integration
+    module: connectors
+    actor: member
+  - key: schedule.created
+    label: Criou a agenda de importação
+    group: integration
+    module: connectors
+    actor: member
+  - key: schedule.updated
+    label: Alterou a agenda de importação
+    group: integration
+    module: connectors
+    actor: member
+  - key: schedule.run_requested
+    label: Pediu uma busca agora
+    group: integration
+    module: connectors
+    actor: member
+  - key: schedule.paused
+    label: Pausou a agenda de importação
+    group: integration
+    module: connectors
+    actor: member
+  - key: schedule.resumed
+    label: Retomou a agenda de importação
+    group: integration
+    module: connectors
+    actor: member
+  - key: schedule.closed
+    label: Encerrou a agenda de importação
+    group: integration
+    module: connectors
+    actor: member
+  - key: destination.created
+    label: Criou o destino
+    group: integration
+    module: destinations
+    actor: member
+  - key: destination.updated
+    label: Alterou o destino
+    group: integration
+    module: destinations
+    actor: member
+  - key: destination.removed
+    label: Removeu o destino
+    group: integration
+    module: destinations
+    actor: member
+  - key: webhook.created
+    label: Criou o webhook
+    group: integration
+    module: webhooks
+    actor: member
+  - key: webhook.updated
+    label: Alterou o webhook
+    group: integration
+    module: webhooks
+    actor: member
+  - key: webhook.removed
+    label: Removeu o webhook
+    group: integration
+    module: webhooks
+    actor: member
+  - key: delivery.resent
+    label: Reenviou a entrega
+    group: integration
+    module: webhooks
+    actor: member
+  - key: replay.requested
+    label: Pediu para reexecutar a mensagem
+    group: integration
+    module: ops
+    actor: member
+  - key: replay.approved
+    label: Aprovou a reexecução da mensagem
+    group: integration
+    module: ops
+    actor: member
+  - key: replay.executed
+    label: Reexecutou a mensagem
+    group: integration
+    module: ops
+    actor: member
+  - key: request.answered
+    label: Respondeu ao pedido
+    group: support
+    module: requests
+    actor: member
+  - key: alert.resolved
+    label: Resolveu o alerta
+    group: support
+    module: alerts
+    actor: member
+  - key: audit.exported
+    label: Exportou a trilha
+    group: support
+    module: audit
+    actor: member
+  - key: audit.verified
+    label: Verificou a trilha
+    group: support
+    module: audit
+    actor: any

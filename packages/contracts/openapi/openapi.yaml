@@ -985,7 +985,7 @@ paths:
               $ref: '#/components/schemas/OrganizationInviteRequest'
       responses:
         '201':
-          description: Convite criado; token bruto nunca aparece em producao
+          description: Convite criado; a resposta nunca traz o token, em nenhum ambiente
           content:
             application/json:
               schema:
@@ -2143,6 +2143,101 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/WebhookDeliveryResponseEnvelope'
+  # --- v2 (M1) ---
+  # Caminho sem prefixo: o servidor de cada rota já inclui /api/v1, e por isso não colide com a v1.
+  /registrations:
+    $ref: 'paths/identity.yaml#/paths/~1registrations'
+  /email-verifications:
+    $ref: 'paths/identity.yaml#/paths/~1email-verifications'
+  /session:
+    $ref: 'paths/identity.yaml#/paths/~1session'
+  /me:
+    $ref: 'paths/identity.yaml#/paths/~1me'
+  /mfa/challenges/{id}/verify:
+    $ref: 'paths/identity.yaml#/paths/~1mfa~1challenges~1{id}~1verify'
+  /mfa/confirmation:
+    $ref: 'paths/identity.yaml#/paths/~1mfa~1confirmation'
+  /mfa/enrollment:
+    $ref: 'paths/identity.yaml#/paths/~1mfa~1enrollment'
+  /mfa/enrollment/confirm:
+    $ref: 'paths/identity.yaml#/paths/~1mfa~1enrollment~1confirm'
+  /mfa/recovery-codes:
+    $ref: 'paths/identity.yaml#/paths/~1mfa~1recovery-codes'
+  /mfa:
+    $ref: 'paths/identity.yaml#/paths/~1mfa'
+  /password/reset:
+    $ref: 'paths/identity.yaml#/paths/~1password~1reset'
+  /password/reset/confirm:
+    $ref: 'paths/identity.yaml#/paths/~1password~1reset~1confirm'
+  /service-accounts:
+    $ref: 'paths/identity.yaml#/paths/~1service-accounts'
+  /service-accounts/{id}/rotate:
+    $ref: 'paths/identity.yaml#/paths/~1service-accounts~1{id}~1rotate'
+  /service-accounts/{id}:
+    $ref: 'paths/identity.yaml#/paths/~1service-accounts~1{id}'
+  /members:
+    $ref: 'paths/organizations.yaml#/paths/~1members'
+  /members/{id}/real-data-access:
+    $ref: 'paths/organizations.yaml#/paths/~1members~1{id}~1real-data-access'
+  /members/{id}/departure:
+    $ref: 'paths/organizations.yaml#/paths/~1members~1{id}~1departure'
+  /members/{id}/removal:
+    $ref: 'paths/organizations.yaml#/paths/~1members~1{id}~1removal'
+  /policies:
+    $ref: 'paths/organizations.yaml#/paths/~1policies'
+  /policies/preview:
+    $ref: 'paths/organizations.yaml#/paths/~1policies~1preview'
+  /uploads:
+    $ref: 'paths/intake.yaml#/paths/~1uploads'
+  /uploads/{id}/complete:
+    $ref: 'paths/intake.yaml#/paths/~1uploads~1{id}~1complete'
+  /links:
+    $ref: 'paths/intake.yaml#/paths/~1links'
+  /links/{id}/copy:
+    $ref: 'paths/intake.yaml#/paths/~1links~1{id}~1copy'
+  /links/{id}/rotate:
+    $ref: 'paths/intake.yaml#/paths/~1links~1{id}~1rotate'
+  /links/{id}:
+    $ref: 'paths/intake.yaml#/paths/~1links~1{id}'
+  /public/link:
+    $ref: 'paths/public.yaml#/paths/~1public~1link'
+  /public/uploads:
+    $ref: 'paths/public.yaml#/paths/~1public~1uploads'
+  /public/submissions/{id}:
+    $ref: 'paths/public.yaml#/paths/~1public~1submissions~1{id}'
+  /files:
+    $ref: 'paths/assets.yaml#/paths/~1files'
+  /files/{id}:
+    $ref: 'paths/assets.yaml#/paths/~1files~1{id}'
+  /files/{id}/attempts:
+    $ref: 'paths/assets.yaml#/paths/~1files~1{id}~1attempts'
+  /files/{id}/lineage:
+    $ref: 'paths/assets.yaml#/paths/~1files~1{id}~1lineage'
+  /files/{id}/release:
+    $ref: 'paths/assets.yaml#/paths/~1files~1{id}~1release'
+  /files/{id}/reject:
+    $ref: 'paths/assets.yaml#/paths/~1files~1{id}~1reject'
+  /files/{id}/rescan:
+    $ref: 'paths/assets.yaml#/paths/~1files~1{id}~1rescan'
+  /files/{id}/retry:
+    $ref: 'paths/assets.yaml#/paths/~1files~1{id}~1retry'
+  /files/{id}/purge:
+    $ref: 'paths/assets.yaml#/paths/~1files~1{id}~1purge'
+  /files/{id}/download-url:
+    $ref: 'paths/assets.yaml#/paths/~1files~1{id}~1download-url'
+  /audit:
+    $ref: 'paths/audit.yaml#/paths/~1audit'
+  /audit/export:
+    $ref: 'paths/audit.yaml#/paths/~1audit~1export'
+  /audit/verification:
+    $ref: 'paths/audit.yaml#/paths/~1audit~1verification'
+  /audit/verify:
+    $ref: 'paths/audit.yaml#/paths/~1audit~1verify'
+  /home:
+    $ref: 'paths/overview.yaml#/paths/~1home'
+  /search:
+    $ref: 'paths/overview.yaml#/paths/~1search'
+  # --- fim v2 ---
 
 components:
   securitySchemes:
@@ -2150,6 +2245,14 @@ components:
       type: http
       scheme: bearer
       bearerFormat: Token
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: streamgate_session
+    serviceAccountToken:
+      type: http
+      scheme: bearer
+      bearerFormat: sgk
 
   parameters:
 

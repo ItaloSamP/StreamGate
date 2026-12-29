@@ -1,0 +1,343 @@
+parameters:
+  Id:
+    name: id
+    in: path
+    required: true
+    schema:
+      $ref: '#/schemas/Id'
+  IdempotencyKey:
+    name: Idempotency-Key
+    in: header
+    required: false
+    description: 'Repetir com a mesma chave e o mesmo corpo devolve o primeiro resultado sem novo efeito. Outro
+      corpo: 409 idempotency_key_reused. Segredo mostrado uma vez volta null na repetição.'
+    schema:
+      type: string
+      minLength: 8
+      maxLength: 128
+  CsrfToken:
+    name: X-CSRF-Token
+    in: header
+    required: false
+    description: Obrigatório quando a credencial é o cookie de sessão; valor de csrf_token em GET /session. Dispensado
+      só com Authorization.
+    schema:
+      type: string
+  Cursor:
+    name: cursor
+    in: query
+    description: Valor de meta.next_cursor da página anterior.
+    schema:
+      type: string
+  Limit:
+    name: limit
+    in: query
+    schema:
+      type: integer
+      minimum: 1
+      maximum: 100
+      default: 50
+responses:
+  SessionUnauthorized:
+    description: Sem sessão válida
+    x-error-codes:
+      - unauthenticated
+      - session_expired
+      - session_ended
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/Error'
+        example:
+          error:
+            code: unauthenticated
+            message: Entre para continuar.
+            request_id: req_7c1e42
+  Unauthorized:
+    description: Sem sessão ou credencial válida
+    x-error-codes:
+      - unauthenticated
+      - session_expired
+      - session_ended
+      - token_invalid
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/Error'
+        example:
+          error:
+            code: unauthenticated
+            message: Entre para continuar.
+            request_id: req_7c1e42
+  NotFound:
+    description: Não existe ou é de outra organização
+    x-error-codes:
+      - not_found
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/Error'
+        example:
+          error:
+            code: not_found
+            message: Não encontrado.
+            request_id: req_7c1e42
+  IdempotencyConflict:
+    description: Chave de repetição já usada com outro corpo
+    x-error-codes:
+      - idempotency_key_reused
+    content:
+      application/json:
+        schema:
+          $ref: '#/schemas/Error'
+        example:
+          error:
+            code: idempotency_key_reused
+            message: Esta chave de repetição já foi usada com outro conteúdo.
+            request_id: req_7c1e42
+schemas:
+  Id:
+    type: string
+    pattern: ^[a-z]+_[0-9a-f]{6,32}$
+    description: Prefixo do tipo e parte hexadecimal.
+  Meta:
+    type: object
+    additionalProperties: false
+    required:
+      - request_id
+    properties:
+      request_id:
+        type: string
+  ListMeta:
+    type: object
+    additionalProperties: false
+    required:
+      - request_id
+      - total
+      - next_cursor
+    properties:
+      request_id:
+        type: string
+      total:
+        type: integer
+        minimum: 0
+        description: Total do filtro aplicado, não da página.
+      next_cursor:
+        type: string
+        nullable: true
+  ErrorDetails:
+    type: object
+    additionalProperties: false
+    required: []
+    properties:
+      fields:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - field
+            - reason
+          properties:
+            field:
+              type: string
+            reason:
+              type: string
+              pattern: ^[a-z_]+$
+              description: Código curto e estável do problema.
+      rule:
+        type: string
+        enum:
+          - accepted_types
+          - blocked_extensions
+          - max_bytes
+        description: Regra de entrada que recusou.
+      decision:
+        $ref: '#/schemas/Decision'
+      missing:
+        type: object
+        additionalProperties: false
+        required:
+          - service_accounts
+          - links
+        properties:
+          service_accounts:
+            type: array
+            items:
+              $ref: '#/schemas/Id'
+          links:
+            type: array
+            items:
+              $ref: '#/schemas/Id'
+        description: Itens sem escolha na remoção de membro.
+  Error:
+    type: object
+    additionalProperties: false
+    required:
+      - error
+    properties:
+      error:
+        type: object
+        additionalProperties: false
+        required:
+          - code
+          - message
+          - request_id
+        properties:
+          code:
+            type: string
+            pattern: ^[a-z_]+$
+            description: Código estável; a lista de cada resposta está em x-error-codes.
+          message:
+            type: string
+          request_id:
+            type: string
+          details:
+            $ref: '#/schemas/ErrorDetails'
+  PublicError:
+    type: object
+    additionalProperties: false
+    required:
+      - error
+    properties:
+      error:
+        type: object
+        additionalProperties: false
+        required:
+          - code
+          - message
+          - request_id
+        properties:
+          code:
+            type: string
+            pattern: ^[a-z_]+$
+          message:
+            type: string
+          request_id:
+            type: string
+    description: Erro das rotas públicas, sem detalhes.
+  Person:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - name
+    properties:
+      id:
+        $ref: '#/schemas/Id'
+      name:
+        type: string
+  Role:
+    type: string
+    enum:
+      - owner
+      - admin
+      - reviewer
+      - operator
+  Scope:
+    type: string
+    enum:
+      - arquivos:enviar
+      - arquivos:ler
+      - dados:baixar
+      - dados:baixar_reais
+      - links:criar
+      - contratos:propor
+  Channel:
+    type: string
+    enum:
+      - web
+      - link
+      - api
+      - s3
+      - google_drive
+      - demo_sample
+  FileStatus:
+    type: string
+    enum:
+      - awaiting_upload
+      - fetching
+      - uploaded
+      - scanning
+      - inspecting
+      - promoting
+      - available
+      - held
+      - rejected
+      - infected
+      - failed
+      - expired
+      - purged
+  RealData:
+    type: object
+    additionalProperties: false
+    required:
+      - granted
+      - expires_at
+    properties:
+      granted:
+        type: boolean
+        description: Posse efetiva agora; false se venceu.
+      expires_at:
+        type: string
+        format: date-time
+        description: null com granted=true é sem prazo.
+        nullable: true
+  Decision:
+    type: object
+    additionalProperties: false
+    required:
+      - outcome
+      - by
+      - at
+      - reason
+    properties:
+      outcome:
+        type: string
+        enum:
+          - released
+          - rejected
+          - purged
+      by:
+        $ref: '#/schemas/Person'
+      at:
+        type: string
+        format: date-time
+      reason:
+        type: string
+  DatasetRef:
+    type: object
+    additionalProperties: false
+    required:
+      - name
+      - version
+    properties:
+      name:
+        type: string
+      version:
+        type: integer
+        minimum: 1
+        description: Só existe quando o arquivo fica disponível.
+        nullable: true
+  FileSummary:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - name
+      - status
+      - channel
+      - received_at
+    properties:
+      id:
+        $ref: '#/schemas/Id'
+      name:
+        type: string
+      status:
+        $ref: '#/schemas/FileStatus'
+      channel:
+        $ref: '#/schemas/Channel'
+      received_at:
+        type: string
+        format: date-time
+        nullable: true

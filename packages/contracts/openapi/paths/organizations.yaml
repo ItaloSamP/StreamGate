@@ -1,0 +1,1001 @@
+paths:
+  /members:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: listMembers
+      summary: Listar membros
+      x-access:
+        who: session
+        role: admin
+        scope: null
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Cursor
+        - $ref: ../components/common.yaml#/parameters/Limit
+      responses:
+        '200':
+          description: Membros com papel e acesso a dados reais
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/schemas/Member'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/ListMeta
+              example:
+                data:
+                  - id: omem_c0a411
+                    person:
+                      id: user_77ab10
+                      name: Rafael Teste
+                    email: rafael@example.com
+                    role: operator
+                    status: active
+                    real_data:
+                      granted: false
+                      expires_at: null
+                    mfa_enabled: true
+                    joined_at: '2026-12-26T13:20:00Z'
+                meta:
+                  request_id: req_7c1e42
+                  total: 1
+                  next_cursor: null
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - session_required
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+  /members/{id}/real-data-access:
+    servers:
+      - url: http://localhost:23000/api/v1
+    put:
+      operationId: grantRealDataAccess
+      summary: Conceder ou renovar acesso a dados reais
+      description: Quem concede é owner ou admin e tem o acesso naquele momento. Renovar é conceder de novo.
+      x-access:
+        who: session
+        role: admin
+        scope: null
+        mfa: recent
+      x-audit: real_data.granted
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+                duration:
+                  type: string
+                  enum:
+                    - 7d
+                    - 30d
+                    - 90d
+                    - none
+                  default: 30d
+                  description: Omitido vale 30d. Sem prazo só com none explícito.
+            example:
+              reason: Conferência da carga de dezembro
+              duration: 30d
+      responses:
+        '200':
+          description: Acesso concedido; o prazo conta de agora
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/Member'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  id: omem_c0a411
+                  person:
+                    id: user_77ab10
+                    name: Rafael Teste
+                  email: rafael@example.com
+                  role: operator
+                  status: active
+                  real_data:
+                    granted: true
+                    expires_at: '2027-01-25T13:20:00Z'
+                  mfa_enabled: true
+                  joined_at: '2026-12-26T13:20:00Z'
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - recent_mfa_required
+            - mfa_required
+            - session_required
+            - csrf_invalid
+            - real_data_required
+            - real_data_expired
+            - self_grant_forbidden
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: reason
+                        reason: required
+    delete:
+      operationId: revokeRealDataAccess
+      summary: Retirar o acesso a dados reais
+      description: 'Não exige ter o acesso. O acesso de um owner não pode ser retirado: 409 invalid_state.'
+      x-access:
+        who: session
+        role: admin
+        scope: null
+        mfa: none
+      x-audit: real_data.revoked
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      responses:
+        '204':
+          description: Vale na requisição seguinte
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          description: Conflito com a situação atual
+          x-error-codes:
+            - invalid_state
+            - idempotency_key_reused
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: invalid_state
+                  message: A situação atual do arquivo não permite esta ação.
+                  request_id: req_7c1e42
+  /members/{id}/departure:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: getMemberDeparture
+      summary: Ver o que está no nome da pessoa
+      x-access:
+        who: session
+        role: admin
+        scope: null
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+      responses:
+        '200':
+          description: Contas e links ativos sob responsabilidade dela
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/Departure'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  service_accounts:
+                    - id: sac_51be07
+                      name: Carga noturna
+                      scopes:
+                        - arquivos:enviar
+                        - dados:baixar_reais
+                      can_assume: false
+                  links:
+                    - id: link_02fe6b
+                      name: Filiais
+                      expires_at: '2027-01-25T13:20:00Z'
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - session_required
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+  /members/{id}/removal:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: removeMember
+      summary: Remover o membro
+      description: Uma escolha por item, sem valor padrão. Assumir conta com dados:baixar_reais exige o acesso a
+        dados reais. Cada item gera o próprio registro na trilha, além do da remoção.
+      x-access:
+        who: session
+        role: admin
+        scope: null
+        mfa: recent
+      x-audit: member.removed
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - service_accounts
+                - links
+              properties:
+                service_accounts:
+                  type: array
+                  items:
+                    $ref: '#/schemas/RemovalChoice'
+                links:
+                  type: array
+                  items:
+                    $ref: '#/schemas/RemovalChoice'
+            example:
+              service_accounts:
+                - id: sac_51be07
+                  choice: revoke
+              links:
+                - id: link_02fe6b
+                  choice: assume
+      responses:
+        '200':
+          description: Membro removido, sessões encerradas e escolhas aplicadas
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/RemovalResult'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  member_id: omem_c0a411
+                  service_accounts:
+                    - id: sac_51be07
+                      choice: revoke
+                      token: null
+                  links:
+                    - id: link_02fe6b
+                      choice: assume
+                      url: https://streamgate.example/enviar#EXEMPLO
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - recent_mfa_required
+            - mfa_required
+            - session_required
+            - csrf_invalid
+            - real_data_required
+            - real_data_expired
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          description: Conflito com a situação atual
+          x-error-codes:
+            - last_owner
+            - idempotency_key_reused
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: last_owner
+                  message: A organização não pode ficar sem proprietário.
+                  request_id: req_7c1e42
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - removal_choices_missing
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: removal_choices_missing
+                  message: Escolha o que fazer com cada conta e cada link.
+                  request_id: req_7c1e42
+                  details:
+                    missing:
+                      service_accounts:
+                        - sac_51be07
+                      links: []
+  /policies:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: getPolicy
+      summary: Ler as regras de entrada
+      x-access:
+        who: session
+        role: operator
+        scope: null
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Versão em vigor
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/Policy'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  version: 4
+                  accepted_types:
+                    - csv
+                    - json
+                    - xlsx
+                  blocked_extensions:
+                    - exe
+                    - js
+                  review_required_channels:
+                    - link
+                  max_bytes: 104857600
+                  ceiling_max_bytes: 209715200
+                  updated_by:
+                    id: user_3b90aa
+                    name: Marina Teste
+                  updated_at: '2026-12-26T13:20:00Z'
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - session_required
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: session_required
+                  message: Esta ação exige uma pessoa com sessão.
+                  request_id: req_7c1e42
+    put:
+      operationId: updatePolicy
+      summary: Gravar nova versão das regras
+      x-access:
+        who: session
+        role: admin
+        scope: null
+        mfa: none
+      x-audit: entry_policy.changed
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - expected_version
+                - accepted_types
+                - blocked_extensions
+                - review_required_channels
+                - max_bytes
+              properties:
+                expected_version:
+                  type: integer
+                  minimum: 0
+                  description: Versão que estava na tela.
+                accepted_types:
+                  type: array
+                  items:
+                    type: string
+                    pattern: ^[a-z0-9]+$
+                  uniqueItems: true
+                  minItems: 1
+                blocked_extensions:
+                  type: array
+                  items:
+                    type: string
+                    pattern: ^[a-z0-9]+$
+                  uniqueItems: true
+                review_required_channels:
+                  type: array
+                  items:
+                    $ref: ../components/common.yaml#/schemas/Channel
+                  uniqueItems: true
+                max_bytes:
+                  type: integer
+                  minimum: 1
+            example:
+              expected_version: 4
+              accepted_types:
+                - csv
+                - json
+                - xlsx
+              blocked_extensions:
+                - exe
+                - js
+              review_required_channels:
+                - link
+              max_bytes: 104857600
+      responses:
+        '200':
+          description: Vale para arquivos novos
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/Policy'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  version: 5
+                  accepted_types:
+                    - csv
+                    - json
+                    - xlsx
+                  blocked_extensions:
+                    - exe
+                    - js
+                  review_required_channels:
+                    - link
+                  max_bytes: 104857600
+                  ceiling_max_bytes: 209715200
+                  updated_by:
+                    id: user_3b90aa
+                    name: Marina Teste
+                  updated_at: '2026-12-26T13:20:00Z'
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '409':
+          description: Conflito com a situação atual
+          x-error-codes:
+            - policy_version_conflict
+            - idempotency_key_reused
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: policy_version_conflict
+                  message: As regras mudaram desde que você abriu a tela.
+                  request_id: req_7c1e42
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+            - policy_above_ceiling
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: max_bytes
+                        reason: invalid
+  /policies/preview:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: previewPolicy
+      summary: Ver o efeito antes de gravar
+      description: Não altera nada. Os três would_* somam changed.
+      x-access:
+        who: session
+        role: admin
+        scope: null
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - accepted_types
+                - blocked_extensions
+                - review_required_channels
+                - max_bytes
+              properties:
+                accepted_types:
+                  type: array
+                  items:
+                    type: string
+                    pattern: ^[a-z0-9]+$
+                  uniqueItems: true
+                  minItems: 1
+                blocked_extensions:
+                  type: array
+                  items:
+                    type: string
+                    pattern: ^[a-z0-9]+$
+                  uniqueItems: true
+                review_required_channels:
+                  type: array
+                  items:
+                    $ref: ../components/common.yaml#/schemas/Channel
+                  uniqueItems: true
+                max_bytes:
+                  type: integer
+                  minimum: 1
+            example:
+              accepted_types:
+                - csv
+                - json
+                - xlsx
+              blocked_extensions:
+                - exe
+                - js
+              review_required_channels:
+                - link
+              max_bytes: 104857600
+      responses:
+        '200':
+          description: Arquivos dos últimos 30 dias que teriam outro destino
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - since
+                      - evaluated
+                      - changed
+                      - would_refuse
+                      - would_hold
+                      - would_accept
+                    properties:
+                      since:
+                        type: string
+                        format: date-time
+                      evaluated:
+                        type: integer
+                        minimum: 0
+                      changed:
+                        type: integer
+                        minimum: 0
+                      would_refuse:
+                        type: integer
+                        minimum: 0
+                      would_hold:
+                        type: integer
+                        minimum: 0
+                      would_accept:
+                        type: integer
+                        minimum: 0
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  since: '2026-11-26T13:20:00Z'
+                  evaluated: 120
+                  changed: 9
+                  would_refuse: 6
+                  would_hold: 3
+                  would_accept: 0
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+            - policy_above_ceiling
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: max_bytes
+                        reason: invalid
+schemas:
+  Member:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - person
+      - email
+      - role
+      - status
+      - real_data
+      - mfa_enabled
+      - joined_at
+    properties:
+      id:
+        $ref: ../components/common.yaml#/schemas/Id
+      person:
+        $ref: ../components/common.yaml#/schemas/Person
+      email:
+        type: string
+      role:
+        $ref: ../components/common.yaml#/schemas/Role
+      status:
+        type: string
+        enum:
+          - active
+          - suspended
+      real_data:
+        $ref: ../components/common.yaml#/schemas/RealData
+      mfa_enabled:
+        type: boolean
+      joined_at:
+        type: string
+        format: date-time
+  Departure:
+    type: object
+    additionalProperties: false
+    required:
+      - service_accounts
+      - links
+    properties:
+      service_accounts:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - id
+            - name
+            - scopes
+            - can_assume
+          properties:
+            id:
+              $ref: ../components/common.yaml#/schemas/Id
+            name:
+              type: string
+            scopes:
+              type: array
+              items:
+                $ref: ../components/common.yaml#/schemas/Scope
+            can_assume:
+              type: boolean
+              description: false quando a conta baixa dados reais e quem executa não tem o acesso.
+      links:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - id
+            - name
+            - expires_at
+          properties:
+            id:
+              $ref: ../components/common.yaml#/schemas/Id
+            name:
+              type: string
+            expires_at:
+              type: string
+              format: date-time
+  RemovalChoice:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - choice
+    properties:
+      id:
+        $ref: ../components/common.yaml#/schemas/Id
+      choice:
+        type: string
+        enum:
+          - assume
+          - revoke
+  RemovalResult:
+    type: object
+    additionalProperties: false
+    required:
+      - member_id
+      - service_accounts
+      - links
+    properties:
+      member_id:
+        $ref: ../components/common.yaml#/schemas/Id
+      service_accounts:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - id
+            - choice
+            - token
+          properties:
+            id:
+              $ref: ../components/common.yaml#/schemas/Id
+            choice:
+              type: string
+              enum:
+                - assume
+                - revoke
+            token:
+              type: string
+              pattern: ^sgk_
+              description: Token novo ao assumir, mostrado uma vez.
+              nullable: true
+      links:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - id
+            - choice
+            - url
+          properties:
+            id:
+              $ref: ../components/common.yaml#/schemas/Id
+            choice:
+              type: string
+              enum:
+                - assume
+                - revoke
+            url:
+              type: string
+              description: Endereço novo ao assumir.
+              nullable: true
+  Policy:
+    type: object
+    additionalProperties: false
+    required:
+      - version
+      - accepted_types
+      - blocked_extensions
+      - review_required_channels
+      - max_bytes
+      - ceiling_max_bytes
+      - updated_by
+      - updated_at
+    properties:
+      version:
+        type: integer
+        minimum: 1
+      accepted_types:
+        type: array
+        items:
+          type: string
+          pattern: ^[a-z0-9]+$
+        uniqueItems: true
+        minItems: 1
+      blocked_extensions:
+        type: array
+        items:
+          type: string
+          pattern: ^[a-z0-9]+$
+        uniqueItems: true
+      review_required_channels:
+        type: array
+        items:
+          $ref: ../components/common.yaml#/schemas/Channel
+        uniqueItems: true
+      max_bytes:
+        type: integer
+        minimum: 1
+      ceiling_max_bytes:
+        type: integer
+        minimum: 0
+        description: Teto da instalação.
+      updated_by:
+        nullable: true
+        allOf:
+          - $ref: ../components/common.yaml#/schemas/Person
+      updated_at:
+        type: string
+        format: date-time

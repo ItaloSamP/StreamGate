@@ -3,6 +3,7 @@
 
 require "yaml"
 require "json"
+require_relative "../lib/streamgate_contract"
 
 ROOT = File.expand_path("../../..", __dir__)
 OPENAPI_PATH = File.join(ROOT, "packages/contracts/openapi/openapi.yaml")
@@ -175,3 +176,22 @@ assert!(dashboard_example.dig("data", "sections", "ingestion", "data", "enabled_
 end
 
 puts "Operational contract validation passed."
+
+contract = StreamgateContract.new
+problems = contract.errors
+problems.each { |problem| warn "ERROR: #{problem}" }
+exit(1) unless problems.empty?
+
+# Casos inválidos de propósito: se o validador deixar passar algum, ele quebrou.
+INVALID = File.expand_path("../fixtures/invalid", __dir__)
+invalid_responses = parse_json!(File.join(INVALID, "responses.json"))
+invalid_responses.each do |sample|
+  found = contract.response_errors(*sample.values_at("method", "path", "status", "body"))
+  assert!(found == [ sample["expect"] ], "invalid case #{sample['case'].inspect} returned #{found.inspect}")
+end
+broken = StreamgateContract.new(openapi: File.join(INVALID, "broken-reference.yaml")).reference_errors
+assert!(broken.size == 2 && broken.all? { |error| error.include?("referência quebrada") }, "broken references were not reported: #{broken.inspect}")
+duplicated = StreamgateContract.new(actions: File.join(INVALID, "duplicate-action.yaml")).action_errors
+assert!(duplicated.include?("actions.yaml: ação duplicada file.released"), "duplicated audit action was not reported")
+
+puts "v2 contract validation passed: #{contract.operations.size} operations, #{contract.actions['actions'].size} audit actions, #{invalid_responses.size + 2} invalid cases refused."

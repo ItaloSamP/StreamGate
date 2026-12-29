@@ -1,0 +1,291 @@
+paths:
+  /public/link:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: getPublicLink
+      summary: Ver o pedido de envio
+      description: 'Link inexistente, vencido, revogado ou esgotado: mesma resposta 404. O limite por IP vale antes
+        da consulta.'
+      x-access:
+        who: public
+        role: null
+        scope: null
+        mfa: none
+      x-audit: null
+      security: []
+      parameters:
+        - name: X-Link-Token
+          in: header
+          required: true
+          description: Token do fragmento do endereço.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Só estes campos, digitados por quem criou o link
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - organization_name
+                      - request_name
+                      - requested_by
+                      - contact
+                      - accepted_types
+                      - max_bytes
+                    properties:
+                      organization_name:
+                        type: string
+                      request_name:
+                        type: string
+                      requested_by:
+                        type: string
+                      contact:
+                        type: string
+                        nullable: true
+                      accepted_types:
+                        type: array
+                        items:
+                          type: string
+                      max_bytes:
+                        type: integer
+                        minimum: 0
+              example:
+                data:
+                  organization_name: Organização Exemplo
+                  request_name: Filiais
+                  requested_by: Equipe de Dados
+                  contact: ramal 1234
+                  accepted_types:
+                    - csv
+                  max_bytes: 52428800
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '429':
+          description: Limite atingido
+          headers:
+            Retry-After:
+              description: Segundos até a próxima tentativa.
+              schema:
+                type: integer
+                minimum: 1
+          x-error-codes:
+            - rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/PublicError
+              example:
+                error:
+                  code: rate_limited
+                  message: Muitas tentativas. Aguarde e tente de novo.
+                  request_id: req_7c1e42
+  /public/uploads:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: createPublicUpload
+      summary: Abrir envio sem conta
+      description: 'Link inexistente, vencido, revogado ou esgotado: mesma resposta 404. O limite por IP vale antes
+        da consulta. Cota da organização esgotada também responde 404.'
+      x-access:
+        who: public
+        role: null
+        scope: null
+        mfa: none
+      x-audit: file.uploaded
+      security: []
+      parameters:
+        - name: X-Link-Token
+          in: header
+          required: true
+          description: Token do fragmento do endereço.
+          schema:
+            type: string
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - filename
+                - size_bytes
+                - content_type
+              properties:
+                filename:
+                  type: string
+                  minLength: 1
+                  maxLength: 255
+                size_bytes:
+                  type: integer
+                  minimum: 1
+                content_type:
+                  type: string
+                  nullable: true
+            example:
+              filename: vendas.csv
+              size_bytes: 48210
+              content_type: text/csv
+      responses:
+        '201':
+          description: Endereço de envio e recibo
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - submission_id
+                      - upload_url
+                      - receipt_token
+                      - expires_at
+                    properties:
+                      submission_id:
+                        type: string
+                        minLength: 22
+                        description: Aleatório; não é o ID do arquivo.
+                      upload_url:
+                        type: string
+                      receipt_token:
+                        type: string
+                        minLength: 22
+                      expires_at:
+                        type: string
+                        format: date-time
+              example:
+                data:
+                  submission_id: exemplo-de-envio-000001
+                  upload_url: https://armazenamento.example/exemplo
+                  receipt_token: recibo-de-exemplo-000001
+                  expires_at: '2026-12-26T13:35:00Z'
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - entry_rule_refused
+            - file_too_large
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/PublicError
+              example:
+                error:
+                  code: entry_rule_refused
+                  message: As regras de entrada não aceitam este arquivo.
+                  request_id: req_7c1e42
+        '429':
+          description: Limite atingido
+          headers:
+            Retry-After:
+              description: Segundos até a próxima tentativa.
+              schema:
+                type: integer
+                minimum: 1
+          x-error-codes:
+            - rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/PublicError
+              example:
+                error:
+                  code: rate_limited
+                  message: Muitas tentativas. Aguarde e tente de novo.
+                  request_id: req_7c1e42
+  /public/submissions/{id}:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: getPublicSubmission
+      summary: Consultar o recibo
+      description: 'Recibo ausente, errado ou vencido: mesma resposta 404.'
+      x-access:
+        who: public
+        role: null
+        scope: null
+        mfa: none
+      x-audit: null
+      security: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            minLength: 22
+        - name: X-Receipt-Token
+          in: header
+          required: true
+          description: Recibo devolvido no envio.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Situação do próprio envio, sem motivo
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - status
+                    properties:
+                      status:
+                        type: string
+                        enum:
+                          - received
+                          - accepted
+                          - not_accepted
+              example:
+                data:
+                  status: received
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '429':
+          description: Limite atingido
+          headers:
+            Retry-After:
+              description: Segundos até a próxima tentativa.
+              schema:
+                type: integer
+                minimum: 1
+          x-error-codes:
+            - rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/PublicError
+              example:
+                error:
+                  code: rate_limited
+                  message: Muitas tentativas. Aguarde e tente de novo.
+                  request_id: req_7c1e42
+schemas: {}

@@ -1,0 +1,1399 @@
+paths:
+  /files:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: listFiles
+      summary: Listar arquivos
+      x-access:
+        who: principal
+        role: operator
+        scope:
+          - arquivos:ler
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+        - serviceAccountToken: []
+      parameters:
+        - name: status
+          in: query
+          description: failed traz só falha final, sem nova tentativa marcada.
+          schema:
+            $ref: ../components/common.yaml#/schemas/FileStatus
+        - name: channel
+          in: query
+          schema:
+            $ref: ../components/common.yaml#/schemas/Channel
+        - name: dataset
+          in: query
+          schema:
+            type: string
+        - name: q
+          in: query
+          description: Nome ou ID.
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 120
+        - name: since
+          in: query
+          description: Recebidos a partir de.
+          schema:
+            type: string
+            format: date-time
+        - name: decided
+          in: query
+          description: 'true: retidos já decididos.'
+          schema:
+            type: boolean
+        - $ref: ../components/common.yaml#/parameters/Cursor
+        - $ref: ../components/common.yaml#/parameters/Limit
+      responses:
+        '200':
+          description: Arquivos do filtro, do mais novo ao mais antigo
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/schemas/File'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/ListMeta
+              example:
+                data:
+                  - id: fil_2f8a91
+                    name: vendas.csv
+                    status: available
+                    dataset: null
+                    size_bytes: 48210
+                    declared_type: csv
+                    detected_type: csv
+                    sha256: abababababababababababababababababababababababababababababababab
+                    inspected: false
+                    inspection_status: not_applicable
+                    hold: null
+                    failure: null
+                    decision: null
+                    next_attempt_at: null
+                    content_deleted_at: null
+                    origin:
+                      channel: link
+                      member: null
+                      service_account: null
+                      link:
+                        id: link_02fe6b
+                        name: Filiais
+                      connector: null
+                      path: null
+                    received_at: '2026-12-26T13:20:00Z'
+                    available_at: '2026-12-26T13:22:00Z'
+                meta:
+                  request_id: req_7c1e42
+                  total: 1
+                  next_cursor: null
+        '401':
+          $ref: ../components/common.yaml#/responses/Unauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - scope_missing
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: scope_missing
+                  message: A conta de serviço não tem o escopo necessário.
+                  request_id: req_7c1e42
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: status
+                        reason: unknown_value
+  /files/{id}:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: getFile
+      summary: Ver um arquivo
+      x-access:
+        who: principal
+        role: operator
+        scope:
+          - arquivos:ler
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+        - serviceAccountToken: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+      responses:
+        '200':
+          description: O arquivo
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/File'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  id: fil_2f8a91
+                  name: vendas.csv
+                  status: available
+                  dataset: null
+                  size_bytes: 48210
+                  declared_type: csv
+                  detected_type: csv
+                  sha256: abababababababababababababababababababababababababababababababab
+                  inspected: false
+                  inspection_status: not_applicable
+                  hold: null
+                  failure: null
+                  decision: null
+                  next_attempt_at: null
+                  content_deleted_at: null
+                  origin:
+                    channel: link
+                    member: null
+                    service_account: null
+                    link:
+                      id: link_02fe6b
+                      name: Filiais
+                    connector: null
+                    path: null
+                  received_at: '2026-12-26T13:20:00Z'
+                  available_at: '2026-12-26T13:22:00Z'
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/Unauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - scope_missing
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: scope_missing
+                  message: A conta de serviço não tem o escopo necessário.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+  /files/{id}/attempts:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: listFileAttempts
+      summary: Ver as tentativas
+      x-access:
+        who: principal
+        role: operator
+        scope:
+          - arquivos:ler
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+        - serviceAccountToken: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/Cursor
+        - $ref: ../components/common.yaml#/parameters/Limit
+      responses:
+        '200':
+          description: Tentativas de verificação
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/schemas/Attempt'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/ListMeta
+              example:
+                data:
+                  - number: 1
+                    trigger: initial
+                    status: clean
+                    failure_code: null
+                    started_at: '2026-12-26T13:20:00Z'
+                    finished_at: '2026-12-26T13:21:00Z'
+                meta:
+                  request_id: req_7c1e42
+                  total: 1
+                  next_cursor: null
+        '401':
+          $ref: ../components/common.yaml#/responses/Unauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - scope_missing
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: scope_missing
+                  message: A conta de serviço não tem o escopo necessário.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+  /files/{id}/lineage:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: getFileLineage
+      summary: Ver o caminho do arquivo
+      x-access:
+        who: principal
+        role: operator
+        scope:
+          - arquivos:ler
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+        - serviceAccountToken: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+      responses:
+        '200':
+          description: Etapas em ordem
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - origin
+                      - events
+                    properties:
+                      origin:
+                        $ref: '#/schemas/Origin'
+                      events:
+                        type: array
+                        items:
+                          $ref: '#/schemas/LineageEvent'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  origin:
+                    channel: link
+                    member: null
+                    service_account: null
+                    link:
+                      id: link_02fe6b
+                      name: Filiais
+                    connector: null
+                    path: null
+                  events:
+                    - kind: received
+                      occurred_at: '2026-12-26T13:20:00Z'
+                      sha256: null
+                      actor: null
+                    - kind: available
+                      occurred_at: '2026-12-26T13:22:00Z'
+                      sha256: abababababababababababababababababababababababababababababababab
+                      actor: null
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/Unauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - scope_missing
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: scope_missing
+                  message: A conta de serviço não tem o escopo necessário.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+  /files/{id}/release:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: releaseFile
+      summary: Liberar um retido
+      description: 'Só retido com varredura limpa. Infectado ou não verificado: 409 invalid_state.'
+      x-access:
+        who: session
+        role: reviewer
+        scope: null
+        mfa: active
+      x-audit: file.released
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - justification
+              properties:
+                justification:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+            example:
+              justification: Conferido com a filial
+      responses:
+        '202':
+          description: Decisão gravada; o arquivo é promovido
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/File'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  id: fil_2f8a91
+                  name: vendas.csv
+                  status: promoting
+                  dataset: null
+                  size_bytes: 48210
+                  declared_type: csv
+                  detected_type: csv
+                  sha256: abababababababababababababababababababababababababababababababab
+                  inspected: false
+                  inspection_status: not_applicable
+                  hold:
+                    reason: entry_rule
+                    rule: review_required
+                    policy_version: 4
+                  failure: null
+                  decision:
+                    outcome: released
+                    by:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    at: '2026-12-26T13:20:00Z'
+                    reason: Conferido com a filial
+                  next_attempt_at: null
+                  content_deleted_at: null
+                  origin:
+                    channel: link
+                    member: null
+                    service_account: null
+                    link:
+                      id: link_02fe6b
+                      name: Filiais
+                    connector: null
+                    path: null
+                  received_at: '2026-12-26T13:20:00Z'
+                  available_at: null
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - mfa_required
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          description: Conflito com a situação atual
+          x-error-codes:
+            - invalid_state
+            - too_large_to_check
+            - already_decided
+            - idempotency_key_reused
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: invalid_state
+                  message: A situação atual do arquivo não permite esta ação.
+                  request_id: req_7c1e42
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: justification
+                        reason: required
+  /files/{id}/reject:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: rejectFile
+      summary: Recusar um retido
+      x-access:
+        who: session
+        role: reviewer
+        scope: null
+        mfa: none
+      x-audit: file.rejected
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+            example:
+              reason: Arquivo da filial errada
+      responses:
+        '200':
+          description: Arquivo recusado
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/File'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  id: fil_2f8a91
+                  name: vendas.csv
+                  status: rejected
+                  dataset: null
+                  size_bytes: 48210
+                  declared_type: csv
+                  detected_type: csv
+                  sha256: abababababababababababababababababababababababababababababababab
+                  inspected: false
+                  inspection_status: not_applicable
+                  hold:
+                    reason: entry_rule
+                    rule: review_required
+                    policy_version: 4
+                  failure: null
+                  decision:
+                    outcome: rejected
+                    by:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    at: '2026-12-26T13:20:00Z'
+                    reason: Arquivo da filial errada
+                  next_attempt_at: null
+                  content_deleted_at: null
+                  origin:
+                    channel: link
+                    member: null
+                    service_account: null
+                    link:
+                      id: link_02fe6b
+                      name: Filiais
+                    connector: null
+                    path: null
+                  received_at: '2026-12-26T13:20:00Z'
+                  available_at: null
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          description: Conflito com a situação atual
+          x-error-codes:
+            - invalid_state
+            - already_decided
+            - idempotency_key_reused
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: invalid_state
+                  message: A situação atual do arquivo não permite esta ação.
+                  request_id: req_7c1e42
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: reason
+                        reason: required
+  /files/{id}/rescan:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: rescanFile
+      summary: Pedir nova varredura
+      description: Só de available ou held.
+      x-access:
+        who: session
+        role: operator
+        scope: null
+        mfa: none
+      x-audit: file.rescan_requested
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      responses:
+        '202':
+          description: Endereços novos ficam bloqueados até o veredito
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/File'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  id: fil_2f8a91
+                  name: vendas.csv
+                  status: scanning
+                  dataset: null
+                  size_bytes: 48210
+                  declared_type: csv
+                  detected_type: csv
+                  sha256: abababababababababababababababababababababababababababababababab
+                  inspected: false
+                  inspection_status: not_applicable
+                  hold: null
+                  failure: null
+                  decision: null
+                  next_attempt_at: null
+                  content_deleted_at: null
+                  origin:
+                    channel: link
+                    member: null
+                    service_account: null
+                    link:
+                      id: link_02fe6b
+                      name: Filiais
+                    connector: null
+                    path: null
+                  received_at: '2026-12-26T13:20:00Z'
+                  available_at: null
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: session_required
+                  message: Esta ação exige uma pessoa com sessão.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          description: Conflito com a situação atual
+          x-error-codes:
+            - invalid_state
+            - idempotency_key_reused
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: invalid_state
+                  message: A situação atual do arquivo não permite esta ação.
+                  request_id: req_7c1e42
+  /files/{id}/retry:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: retryFile
+      summary: Tentar de novo depois de falha
+      description: Só de failed. Conteúdo divergente (content_mismatch) é final.
+      x-access:
+        who: session
+        role: operator
+        scope: null
+        mfa: none
+      x-audit: file.retried
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      responses:
+        '202':
+          description: Volta pelo antivírus
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/File'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  id: fil_2f8a91
+                  name: vendas.csv
+                  status: scanning
+                  dataset: null
+                  size_bytes: 48210
+                  declared_type: csv
+                  detected_type: csv
+                  sha256: abababababababababababababababababababababababababababababababab
+                  inspected: false
+                  inspection_status: not_applicable
+                  hold: null
+                  failure: null
+                  decision: null
+                  next_attempt_at: null
+                  content_deleted_at: null
+                  origin:
+                    channel: link
+                    member: null
+                    service_account: null
+                    link:
+                      id: link_02fe6b
+                      name: Filiais
+                    connector: null
+                    path: null
+                  received_at: '2026-12-26T13:20:00Z'
+                  available_at: null
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: session_required
+                  message: Esta ação exige uma pessoa com sessão.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          description: Conflito com a situação atual
+          x-error-codes:
+            - invalid_state
+            - idempotency_key_reused
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: invalid_state
+                  message: A situação atual do arquivo não permite esta ação.
+                  request_id: req_7c1e42
+  /files/{id}/purge:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: purgeFile
+      summary: Apagar o conteúdo
+      description: Repetir em arquivo já apagado não tem efeito a mais.
+      x-access:
+        who: session
+        role: admin
+        scope: null
+        mfa: active
+      x-audit: file.content_purged
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - justification
+              properties:
+                justification:
+                  type: string
+                  minLength: 1
+                  maxLength: 500
+            example:
+              justification: Enviado por engano
+      responses:
+        '202':
+          description: Conteúdo bloqueado na hora; content_deleted_at confirma a exclusão
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/File'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  id: fil_2f8a91
+                  name: vendas.csv
+                  status: purged
+                  dataset: null
+                  size_bytes: 48210
+                  declared_type: csv
+                  detected_type: csv
+                  sha256: abababababababababababababababababababababababababababababababab
+                  inspected: false
+                  inspection_status: not_applicable
+                  hold: null
+                  failure: null
+                  decision:
+                    outcome: purged
+                    by:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    at: '2026-12-26T13:20:00Z'
+                    reason: Enviado por engano
+                  next_attempt_at: null
+                  content_deleted_at: null
+                  origin:
+                    channel: link
+                    member: null
+                    service_account: null
+                    link:
+                      id: link_02fe6b
+                      name: Filiais
+                    connector: null
+                    path: null
+                  received_at: '2026-12-26T13:20:00Z'
+                  available_at: null
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - mfa_required
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          description: Conflito com a situação atual
+          x-error-codes:
+            - invalid_state
+            - idempotency_key_reused
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: invalid_state
+                  message: A situação atual do arquivo não permite esta ação.
+                  request_id: req_7c1e42
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: justification
+                        reason: required
+  /files/{id}/download-url:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: issueDownloadUrl
+      summary: Pedir endereço para baixar
+      description: 'pseudonymized: membro ou dados:baixar. real, original e não inspecionado: acesso a dados reais
+        ou dados:baixar_reais. quality_report: membro ou arquivos:ler. audit_report: reviewer ou acima, nunca conta.
+        O registro na trilha é gravado antes da resposta. variant e format não se aplicam a relatórios.'
+      x-access:
+        who: principal
+        role: operator
+        scope:
+          - dados:baixar
+          - dados:baixar_reais
+          - arquivos:ler
+        mfa: none
+      x-audit: file.download_url_issued
+      security:
+        - sessionCookie: []
+        - serviceAccountToken: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: []
+              properties:
+                kind:
+                  type: string
+                  enum:
+                    - data
+                    - quality_report
+                    - audit_report
+                  default: data
+                variant:
+                  type: string
+                  enum:
+                    - pseudonymized
+                    - real
+                  default: pseudonymized
+                format:
+                  type: string
+                  enum:
+                    - parquet
+                    - csv
+                    - ndjson
+                    - original
+                  default: parquet
+                  description: original só com variant real.
+            example:
+              kind: data
+              variant: real
+              format: original
+      responses:
+        '201':
+          description: Endereço de até 5 minutos, sempre como anexo
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - url
+                      - expires_at
+                      - filename
+                      - sha256
+                    properties:
+                      url:
+                        type: string
+                      expires_at:
+                        type: string
+                        format: date-time
+                      filename:
+                        type: string
+                      sha256:
+                        type: string
+                        pattern: ^[0-9a-f]{64}$
+                        description: Resumo do conteúdo entregue.
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  url: https://armazenamento.example/exemplo
+                  expires_at: '2026-12-26T13:25:00Z'
+                  filename: vendas.csv
+                  sha256: abababababababababababababababababababababababababababababababab
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/Unauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - scope_missing
+            - csrf_invalid
+            - real_data_required
+            - real_data_expired
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          description: Conflito com a situação atual
+          x-error-codes:
+            - not_available
+            - not_inspected
+            - idempotency_key_reused
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: not_available
+                  message: O arquivo não está disponível para baixar.
+                  request_id: req_7c1e42
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: variant
+                        reason: unknown_value
+schemas:
+  File:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - name
+      - status
+      - dataset
+      - size_bytes
+      - declared_type
+      - detected_type
+      - sha256
+      - inspected
+      - inspection_status
+      - hold
+      - failure
+      - decision
+      - next_attempt_at
+      - content_deleted_at
+      - origin
+      - received_at
+      - available_at
+    properties:
+      id:
+        $ref: ../components/common.yaml#/schemas/Id
+      name:
+        type: string
+      status:
+        $ref: ../components/common.yaml#/schemas/FileStatus
+      dataset:
+        nullable: true
+        allOf:
+          - $ref: ../components/common.yaml#/schemas/DatasetRef
+      size_bytes:
+        type: integer
+        minimum: 0
+      declared_type:
+        type: string
+        nullable: true
+      detected_type:
+        type: string
+        nullable: true
+      sha256:
+        type: string
+        pattern: ^[0-9a-f]{64}$
+        nullable: true
+      inspected:
+        type: boolean
+        description: inspection_status = inspected.
+      inspection_status:
+        type: string
+        enum:
+          - inspected
+          - not_applicable
+          - skipped_too_large
+        nullable: true
+      hold:
+        nullable: true
+        allOf:
+          - type: object
+            additionalProperties: false
+            required:
+              - reason
+              - rule
+              - policy_version
+            properties:
+              reason:
+                type: string
+                enum:
+                  - entry_rule
+                  - too_large_to_check
+                  - contract
+                  - schema_change
+                  - row_range
+                  - unreadable
+              rule:
+                type: string
+                enum:
+                  - accepted_types
+                  - blocked_extensions
+                  - macro
+                  - review_required
+                nullable: true
+              policy_version:
+                type: integer
+                minimum: 1
+                nullable: true
+      failure:
+        nullable: true
+        allOf:
+          - type: object
+            additionalProperties: false
+            required:
+              - code
+            properties:
+              code:
+                type: string
+                enum:
+                  - scanner_unavailable
+                  - scan_timeout
+                  - scan_limit_exceeded
+                  - encrypted
+                  - content_mismatch
+                  - processing_error
+      decision:
+        nullable: true
+        allOf:
+          - $ref: ../components/common.yaml#/schemas/Decision
+      next_attempt_at:
+        type: string
+        format: date-time
+        description: 'Preenchido: a verificação continua, não é falha final.'
+        nullable: true
+      content_deleted_at:
+        type: string
+        format: date-time
+        description: null com status purged é "Apagando conteúdo".
+        nullable: true
+      origin:
+        $ref: '#/schemas/Origin'
+      received_at:
+        type: string
+        format: date-time
+        nullable: true
+      available_at:
+        type: string
+        format: date-time
+        nullable: true
+  Origin:
+    type: object
+    additionalProperties: false
+    required:
+      - channel
+      - member
+      - service_account
+      - link
+      - connector
+      - path
+    properties:
+      channel:
+        $ref: ../components/common.yaml#/schemas/Channel
+      member:
+        nullable: true
+        allOf:
+          - $ref: ../components/common.yaml#/schemas/Person
+      service_account:
+        nullable: true
+        allOf:
+          - type: object
+            additionalProperties: false
+            required:
+              - id
+              - name
+            properties:
+              id:
+                $ref: ../components/common.yaml#/schemas/Id
+              name:
+                type: string
+      link:
+        nullable: true
+        allOf:
+          - type: object
+            additionalProperties: false
+            required:
+              - id
+              - name
+            properties:
+              id:
+                $ref: ../components/common.yaml#/schemas/Id
+              name:
+                type: string
+      connector:
+        nullable: true
+        allOf:
+          - type: object
+            additionalProperties: false
+            required:
+              - id
+              - name
+            properties:
+              id:
+                $ref: ../components/common.yaml#/schemas/Id
+              name:
+                type: string
+      path:
+        type: string
+        nullable: true
+    description: Por link, o remetente não é identificado. member é quem enviou ou importou.
+  Attempt:
+    type: object
+    additionalProperties: false
+    required:
+      - number
+      - trigger
+      - status
+      - failure_code
+      - started_at
+      - finished_at
+    properties:
+      number:
+        type: integer
+        minimum: 1
+      trigger:
+        type: string
+        enum:
+          - initial
+          - automatic
+          - manual
+          - rescan
+      status:
+        type: string
+        enum:
+          - queued
+          - running
+          - clean
+          - infected
+          - failed
+      failure_code:
+        type: string
+        nullable: true
+      started_at:
+        type: string
+        format: date-time
+        description: Início da varredura; a fila não conta.
+        nullable: true
+      finished_at:
+        type: string
+        format: date-time
+        nullable: true
+  LineageEvent:
+    type: object
+    additionalProperties: false
+    required:
+      - kind
+      - occurred_at
+      - sha256
+      - actor
+    properties:
+      kind:
+        type: string
+        enum:
+          - received
+          - admitted
+          - scanned
+          - held
+          - decided
+          - promoted
+          - available
+          - failed
+          - rescan_requested
+          - purged
+      occurred_at:
+        type: string
+        format: date-time
+      sha256:
+        type: string
+        pattern: ^[0-9a-f]{64}$
+        nullable: true
+      actor:
+        nullable: true
+        allOf:
+          - $ref: ../components/common.yaml#/schemas/Person
+    description: actor vem null para operator e conta de serviço.
