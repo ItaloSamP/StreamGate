@@ -105,11 +105,11 @@ export function LocalFileUploadForm({ busy, onSuccess }: { busy: boolean; onSucc
         />
       </div>
 
-      <div className="text-mono text-[11px] text-[var(--text-dim)]">
+      <div className="text-mono text-[13px] text-[var(--text-dim)]">
         {selectedFile ? `Selecionado: ${selectedFile.name} (${selectedFile.size} bytes)` : 'Nenhum arquivo selecionado.'}
       </div>
 
-      <div className="text-mono text-[11px] text-[var(--text-dim)]">
+      <div className="text-mono text-[13px] text-[var(--text-dim)]">
         Tipo detectado: {detectedContentType ?? '--'}
       </div>
 

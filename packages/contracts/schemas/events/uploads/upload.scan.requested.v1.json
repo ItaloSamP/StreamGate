@@ -20,7 +20,8 @@
         "storage_key": { "type": "string" },
         "filename": { "type": "string" },
         "content_type": { "type": "string" },
-        "byte_size": { "type": ["integer", "null"], "minimum": 1 }
+        "byte_size": { "type": ["integer", "null"], "minimum": 1 },
+        "attempt": { "type": "integer", "minimum": 1 }
       },
       "additionalProperties": false
     }

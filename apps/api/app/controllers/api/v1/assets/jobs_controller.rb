@@ -22,7 +22,7 @@ module Api
             )
           end
 
-          scope = scope.where(status: status)
+          scope = status == "failed" ? scope.merge(Job.final_failures) : scope.where(status: status)
         end
 
         search = params[:search].to_s.strip

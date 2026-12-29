@@ -335,7 +335,7 @@ class OperationalActionsTest < ActionDispatch::IntegrationTest
     assert_equal jobs(:pending_job).id, event.payload["job_id"]
     assert_equal jobs(:pending_job).trace_id, event.payload["trace_id"]
     assert_equal(
-      { "scan_id" => scan.id, "storage_key" => upload.storage_key, "checksum_sha256" => upload.checksum_sha256, "content_type" => upload.content_type, "byte_size" => upload.byte_size },
+      { "scan_id" => scan.id, "storage_key" => upload.storage_key, "checksum_sha256" => upload.checksum_sha256, "content_type" => upload.content_type, "byte_size" => upload.byte_size, "attempt" => 2 },
       event.payload["payload"]
     )
   end

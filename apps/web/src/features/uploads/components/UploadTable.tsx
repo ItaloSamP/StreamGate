@@ -4,16 +4,16 @@ import type { ListState } from '../types'
 
 export function UploadTable({ state }: { state: ListState<UploadSummary> }) {
   if (state.status === 'loading') {
-    return <div className="p-5 text-mono text-[11px] text-[var(--text-dim)]">Carregando uploads...</div>
+    return <div className="p-5 text-mono text-[13px] text-[var(--text-dim)]">Carregando uploads...</div>
   }
 
   if (state.status === 'error') {
-    return <div className="p-5 text-mono text-[11px] text-[var(--signal-red)]">{state.errorMessage ?? 'Erro ao carregar uploads.'}</div>
+    return <div className="p-5 text-mono text-[13px] text-[var(--signal-red)]">{state.errorMessage ?? 'Erro ao carregar uploads.'}</div>
   }
 
   if (state.status === 'empty') {
     return (
-      <div className="p-5 text-mono text-[11px] text-[var(--text-dim)]">
+      <div className="p-5 text-mono text-[13px] text-[var(--text-dim)]">
         Nenhum upload encontrado. Envie um arquivo ZIP ou CSV para iniciar o fluxo.
       </div>
     )

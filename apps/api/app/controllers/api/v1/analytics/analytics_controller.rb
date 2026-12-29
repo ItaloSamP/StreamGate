@@ -47,7 +47,7 @@ module Api
               jobs_total: scope.count,
               jobs_processing: scope.where(status: "processing").count,
               jobs_completed: scope.where(status: "completed").count,
-              jobs_failed: scope.where(status: "failed").count,
+              jobs_failed: scope.where(status: "failed").where.not(job_id: Job.awaiting_retry.select(:id)).count,
               jobs_quarantined: scope.where(status: "quarantined_with_warnings").count,
               quarantine_records_total: scope.sum(:quarantined_records_count),
               audit_events_total: AuditEvent.where(auditable_type: "Job", auditable_id: job_ids).count

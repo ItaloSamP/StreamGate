@@ -15,6 +15,7 @@ module Messaging
       job.reload
       raise InfectedUploadError if job.malware_detected?
 
+      start_new_attempt
       event = scan_requested_event(scans)
       OutboxEnqueueEventService.call(
         event_name: event[:event_name],
@@ -32,6 +33,13 @@ module Messaging
     private
 
     attr_reader :job, :producer, :headers
+
+    # A new attempt is waiting its turn again; a failed file goes back to pending.
+    def start_new_attempt
+      job.assign_attributes(status: :pending, error_code: nil, error_category: nil) if job.failed?
+      job.update!(attempt: job.attempt + 1, next_attempt_at: nil, stage_started_at: nil, stage_started_stage: nil)
+      AnalyticsSyncJobSnapshotService.call(job: job)
+    end
 
     def scan_requested_event(scans)
       scans.each { |scan| scan.update!(status: :pending, signature: nil, scanned_at: nil) }

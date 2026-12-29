@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comparar versões · streamgate</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+button{font:inherit;cursor:pointer;color:inherit}input,textarea,select{font:inherit}
+a{color:#C8F560}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:2px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.sg{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.railw{flex:none}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{flex:1;display:flex;flex-direction:column;gap:18px;padding:16px clamp(12px,3vw,40px) 96px;background:radial-gradient(1000px 560px at 78% 0%,#0F3A40 0%,#08232A 40%,#041316 80%)}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;animation:rise .45s both}
+.head h1{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(23px,2.2vw,31px);line-height:1.15;letter-spacing:-.025em;min-width:0}
+.h1row{display:flex;gap:10px;align-items:center}
+.why{flex:none;width:32px;height:32px;border-radius:99px;border:1px solid rgba(143,179,174,.4);background:transparent;color:#CFE3DE;font-weight:600}
+.head .whybox{margin-top:8px;padding:10px 14px;border-radius:12px;background:#0E282E;border:1px solid rgba(143,179,174,.28);color:#CFE3DE;font-size:14px}
+.head p{margin:0;color:#9FC0BB;font-size:16px;max-width:760px}
+h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;letter-spacing:-.015em;line-height:1.15}
+h3{margin:0;font-size:15px}
+.disp{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px;overflow-wrap:anywhere}
+.muted{color:#9FC0BB}
+.paper,.drawer,.modal{color:#0C1F22}
+.paper{background:#F6F9F7;border-radius:18px;padding:18px;box-shadow:0 24px 50px rgba(0,0,0,.35);min-width:0}
+.paper .muted,.drawer .muted,.modal .muted{color:#4A6366}
+.paper a,.drawer a,.modal a{color:#0B5563;font-weight:600}
+.stage{position:relative;min-width:0;border-radius:22px;padding:20px;background:linear-gradient(180deg,#0C2C32,#061A1E);border:1px solid rgba(143,179,174,.18);box-shadow:inset 0 1px 0 rgba(230,242,238,.07),0 30px 60px rgba(0,0,0,.35)}
+.gate{background:#C8F560;border-radius:9px;box-shadow:0 0 30px 7px rgba(200,245,96,.32),0 0 100px 30px rgba(200,245,96,.1);animation:breathe 4s ease-in-out infinite}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;padding:0 18px;border:1px solid rgba(143,179,174,.35);background:transparent;font-weight:600;text-decoration:none;box-sizing:border-box;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+a.btn{color:inherit}
+.btn.lime{background:#C8F560;border-color:#C8F560;color:#041316}
+.btn.ink{background:#041316;border-color:#041316;color:#fff}
+.btn.danger{background:#8A1F12;border-color:#8A1F12;color:#fff}
+.btn.off{background:transparent;color:#7A9094;border-style:dashed;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.paper .btn:not(.lime):not(.ink):not(.danger),.drawer .btn:not(.lime):not(.ink):not(.danger),.modal .btn:not(.lime):not(.ink):not(.danger){border-color:#B7C8C3}
+.link{background:none;border:0;padding:6px 0;font-weight:600;color:#C8F560;text-decoration:underline;text-underline-offset:3px}
+.paper .link,.drawer .link,.modal .link{color:#0B5563}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.ok{background:#DDF4E6;color:#0E5B37}.chip.warn{background:#FFEBCB;color:#6B4200}.chip.bad{background:#FFE1DC;color:#8A1F12}.chip.info{background:#E3ECFF;color:#173B8C}.chip.dim{background:#E2EAE7;color:#2F4C4F}
+.seg{min-height:36px;border-radius:99px;padding:0 14px;border:1px solid rgba(143,179,174,.3);background:transparent;white-space:nowrap}
+.seg.on{background:#C8F560;border-color:#C8F560;color:#041316;font-weight:600}
+.paper .seg,.drawer .seg,.modal .seg{border-color:#CBD8D4}
+.paper .seg.on,.drawer .seg.on,.modal .seg.on{background:#041316;border-color:#041316;color:#fff}
+.tw{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E2EAE7;vertical-align:middle}
+th{font-size:14px;font-weight:600;color:#4A6366;white-space:nowrap}
+tbody tr:hover{background:#EDF3F0}
+.cell{background:none;border:0;padding:6px 0;text-align:left;font-weight:600;color:#0B5563;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.cell:hover{text-decoration:underline}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:600;min-width:0}
+.field input,.field select,.field textarea,.inp{min-height:44px;border:1px solid #B7C8C3;border-radius:10px;padding:0 12px;background:#fff;color:#0C1F22;font-weight:400;box-sizing:border-box;min-width:0}
+.field textarea{padding:12px;line-height:1.6}
+.sinp{min-height:40px;border:1px solid rgba(143,179,174,.3);background:rgba(230,242,238,.07);color:#E6F2EE;border-radius:99px;padding:0 16px;min-width:0;box-sizing:border-box}
+.sinp::placeholder{color:#8FB3AE}
+.code{margin:0;background:#071A1E;color:#DCEBE7;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;word-break:break-word}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7}
+.note.warn{background:#FFEBCB;color:#6B4200}.note.bad{background:#FFE1DC;color:#8A1F12}.note.info{background:#E3ECFF;color:#173B8C}.note.ok{background:#DDF4E6;color:#0E5B37}
+.ck{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:12px}
+.ck i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #5C777A;box-sizing:border-box;margin-top:1px}
+.ck[aria-checked=true]{border-color:#041316}
+.ck[aria-checked=true] i{background:#041316;border-color:#041316;box-shadow:inset 0 0 0 3px #C8F560}
+.kv{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 14px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;min-width:0;word-break:break-word}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(2,10,12,.66);display:flex}
+.scrim.end{justify-content:flex-end}
+.scrim.mid{align-items:center;justify-content:center;padding:16px}
+.scrim.top{z-index:24}
+.drawer{width:min(580px,100%);height:100%;overflow:auto;background:#F6F9F7;padding:22px clamp(16px,3vw,28px) 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;box-shadow:-30px 0 60px rgba(0,0,0,.4);animation:slide .24s both}
+.modal{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#F6F9F7;border-radius:24px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;box-shadow:0 40px 90px rgba(0,0,0,.6);animation:rise .2s both}
+.drawer>*,.modal>*{flex-shrink:0}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;font-size:18px;line-height:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.statesbox{width:250px;overflow:auto;background:#0E282E;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:2px;z-index:46}
+.statesbox button{text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px}
+.statesbox button[aria-pressed=true]{background:rgba(200,245,96,.14);color:#C8F560;font-weight:600}
+.blank{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:56px 20px}
+.blank p{margin:0;max-width:520px;color:#9FC0BB;font-size:16px}
+.sk{height:18px;border-radius:9px;background:linear-gradient(90deg,#0E282E 0%,#1B4249 50%,#0E282E 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes drift{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.toast{bottom:80px}
+
+.sg{flex-direction:column}
+.hide-s{display:none!important}
+.paper{padding:14px}.stage{padding:14px}
+}
+/* grupo 3: alvos, título e apoio */
+.btn{min-height:44px}.btn.sm{min-height:40px}.seg{min-height:40px}.link{min-height:40px}
+.x{width:44px;height:44px}
+.head .tit{flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.head h1{overflow-wrap:anywhere}
+.fim{justify-content:flex-end}
+.modal p,.drawer p{margin:0;line-height:1.55}
+.ruim{color:#8A1F12;font-weight:600}
+.toast.ruim{background:#FFE1DC;color:#8A1F12}
+.fixo{position:sticky;top:-22px;margin:-22px 0 0;padding:16px 0 10px;background:#F6F9F7;z-index:2}
+.dica{display:inline-flex;align-items:center;gap:8px}
+textarea{resize:vertical}
+.field input,.field textarea,.inp{border-color:#6F8A85}
+@media (max-width:640px){.btn.sm,.seg,.link,.cell{min-height:44px}.head .row .btn{flex:1 1 auto}.modal .fim .btn{flex:1 1 auto}}
+
+/* no celular, a barra do protótipo fica embaixo: o fim da gaveta sobe */
+@media (max-width:640px){.drawer{padding-bottom:120px}.scrim.mid{align-items:flex-start;padding-top:24px}.modal{max-height:calc(100vh - 130px);padding:18px}}
+.cmp{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(340px,1fr);gap:18px;align-items:start;grid-template-rows:auto 1fr}
+.cmp>*{grid-column:2}.cmp>.stage{grid-column:1;grid-row:1/span 2}
+.cmp.curto>.stage{grid-row:1}.cmp.curto>.fazer{grid-column:1;grid-row:2}.cmp.curto>.resumo{grid-column:2;grid-row:1/span 2}
+.lados{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px 18px;align-items:end}
+.lados .seg{height:auto;padding:6px 11px;text-align:left;line-height:1.25;border-radius:14px}
+.lados .seg small{display:block;font-size:13px;font-weight:400;opacity:.85}
+.pickv{display:flex;gap:6px;flex-wrap:wrap}
+.river{display:grid;grid-template-columns:minmax(0,1fr) clamp(26px,9vw,120px) minmax(0,1fr);gap:5px 0;align-items:center}
+.side{min-height:42px;display:flex;justify-content:space-between;gap:2px 10px;align-items:center;padding:5px 12px;border-radius:10px;border:1px solid rgba(143,179,174,.2);background:rgba(230,242,238,.05);font:500 14px 'IBM Plex Mono',monospace;text-align:left;min-width:0;width:100%;box-sizing:border-box;transition:background .15s,border-color .15s}
+.side:hover{background:rgba(200,245,96,.1);border-color:rgba(200,245,96,.45)}
+.side span{min-width:0;overflow-wrap:anywhere}.side .t{flex:none;color:#9FC0BB}
+.side.nova,.side.saiu{border-color:#FFC266;background:#33260C;color:#FFE3B5}.side.trocada{border-color:#FF9C8F;background:#3A1512;color:#FFD2CC}
+.side.nova .t,.side.saiu .t,.side.trocada .t{color:inherit}
+.side.falta{border-style:dashed;border-color:rgba(143,179,174,.4);background:none;color:#9FC0BB}
+.vcap{font:500 15px 'IBM Plex Mono',monospace;padding:0 2px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;color:#9FC0BB}
+.leg span{display:inline-flex;align-items:center;gap:8px}
+.leg i{width:26px;height:0;border-top:3px solid #C8F560}.leg .n{border-top:3px dashed #FFC266}.leg .q{border-color:#FF9C8F}
+.med .mono{white-space:nowrap}.med td:not(:first-child),.med th:not(:first-child){text-align:right}
+.perf{min-width:1060px}.perf td{padding:8px 12px}.perf .mud{background:#FFF4DE}
+.par{display:flex;align-items:flex-end;gap:1px;height:34px;width:120px}
+.par i{flex:1;background:#2F7F79;border-radius:1px 1px 0 0;min-height:1px}
+.par.ant i{background:#A8BFBA}.par.alerta i{background:#B7791F}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.duo .par{width:100%;height:62px;margin:8px 0}
+.vazias{color:#4A6366}
+@media (max-width:1100px){.cmp,.cmp.curto{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.cmp.cmp>*{grid-column:1;grid-row:auto}}
+@media (max-width:640px){.med td,.med th{padding:10px 6px}.side{flex-direction:column;align-items:flex-start;padding:6px 9px}.lados{grid-template-columns:1fr}.lados>.btn{justify-self:start}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Comparar" hint-size="0px,0px"></dc-import>
+<dc-import name="UsarDado" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="sg">
+  <div class="railw"><dc-import name="Rail" active="datasets" hint-size="92px,100%"></dc-import></div>
+  <div class="col">
+    <dc-import name="Topo" hint-size="100%,74px"></dc-import>
+    <main class="main">
+      <dc-import name="Abas" sec="conjunto:comparar" hint-size="100%,44px"></dc-import>
+      <header class="head">
+        <div class="tit"><h1>{{headline}}</h1><p>{{sub}}</p></div>
+        <div class="row">
+          <sc-for list="{{actions}}" as="a" hint-placeholder-count="2"><button class="{{a.c}}" onClick="{{a.on}}">{{a.label}}</button></sc-for>
+          <button class="btn" onClick="{{openApi}}">{ } Pela API</button>
+        </div>
+      </header>
+      <sc-if value="{{isLive}}" hint-placeholder-val="{{true}}">
+<div class="{{gradeC}}">
+  <section class="stage stack" aria-label="Coluna por coluna" style="gap:16px">
+    <div class="lados">
+      <div class="stack" style="gap:6px"><span class="muted">De</span><div class="pickv" role="group" aria-label="Versão de origem"><sc-for list="{{fromB}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}<small>{{t.dia}}</small></button></sc-for></div></div>
+      <button class="btn sm" onClick="{{swap}}">Inverter</button>
+      <div class="stack" style="gap:6px"><span class="muted">Para</span><div class="pickv" role="group" aria-label="Versão de destino"><sc-for list="{{toB}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}<small>{{t.dia}}</small></button></sc-for></div></div>
+    </div>
+    <sc-if value="{{temRio}}" hint-placeholder-val="{{true}}">
+      <sc-if value="{{temFiltro}}" hint-placeholder-val="{{true}}"><div class="row" role="group" aria-label="Colunas"><sc-for list="{{only}}" as="t" hint-placeholder-count="2"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div></sc-if>
+      <div class="river">
+        <span class="vcap">{{capA}}</span><span></span><span class="vcap">{{capB}}</span>
+        <sc-for list="{{lanes}}" as="l" hint-placeholder-count="7">
+          <button class="{{l.lc}}" onClick="{{l.open}}" aria-label="{{l.aria}}"><span>{{l.ln}}</span><span class="t">{{l.lt}}</span></button>
+          <svg width="100%" height="40" viewBox="0 0 90 40" preserveAspectRatio="none" aria-hidden="true"><path d="{{l.d}}" fill="none" stroke="{{l.col}}" stroke-width="{{l.w}}" stroke-dasharray="{{l.dash}}" stroke-linecap="round"></path></svg>
+          <button class="{{l.rc}}" onClick="{{l.open}}" tabindex="-1" aria-hidden="true"><span>{{l.rn}}</span><span class="t">{{l.rt}}</span></button>
+        </sc-for>
+      </div>
+      <div class="leg"><span><i></i>igual</span><span><i class="q"></i>tipo trocado</span><span><i class="n"></i>só de um lado</span></div>
+    </sc-if>
+    <sc-if value="{{temAviso}}" hint-placeholder-val="{{false}}"><p class="muted" style="margin:0">{{aviso}}</p></sc-if>
+  </section>
+
+    <section class="paper stack resumo" aria-label="Resumo">
+      <div class="between"><h2>O que mudou</h2><button class="{{verdict.c}}" style="border:0;min-height:40px" onClick="{{ruleWhy}}" aria-expanded="{{why}}">{{verdict.t}} · por quê?</button></div>
+      <sc-if value="{{why}}" hint-placeholder-val="{{false}}"><div class="note"><b>Incompatível:</b> coluna removida ou tipo trocado. <b>Compatível:</b> coluna nova. Coluna renomeada aparece como uma que saiu e uma nova.</div></sc-if>
+      <p style="margin:0">{{advice}}</p>
+      <sc-if value="{{temEsperada}}" hint-placeholder-val="{{false}}"><div class="note ok"><b>{{espT}}</b> {{espD}}</div></sc-if>
+      <div class="tw"><table class="med"><thead><tr><th>Medida</th><th>{{va}}</th><th>{{vb}}</th><th>Diferença</th></tr></thead><tbody>
+        <sc-for list="{{metrics}}" as="m" hint-placeholder-count="5"><tr><td>{{m.k}}</td><td class="mono">{{m.a}}</td><td class="mono">{{m.b}}</td><td class="mono" style="{{m.s}}">{{m.d}}</td></tr></sc-for>
+      </tbody></table></div>
+      <sc-if value="{{temSem}}" hint-placeholder-val="{{false}}"><span class="muted">Traço: sem dado nesta demonstração.</span></sc-if>
+    </section>
+    <section class="paper stack fazer" aria-label="Próximo passo">
+      <h2>O que fazer</h2>
+      <div class="row"><sc-for list="{{faz}}" as="f" hint-placeholder-count="3"><button class="{{f.c}}" onClick="{{f.on}}">{{f.label}}</button></sc-for></div>
+      <span class="muted">{{politica}}</span>
+      <div class="row"><a href="{{hContrato}}">{{lContrato}}</a><button class="link" onClick="{{exportDiff}}">Baixar a diferença em JSON</button></div>
+    </section>
+</div>
+
+<sc-if value="{{temFixo}}" hint-placeholder-val="{{true}}">
+<section class="paper stack" aria-label="Correção">
+  <h2>Ler a v48 com desconto em número</h2>
+  <div class="between"><div class="row"><sc-for list="{{fixT}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div><button class="link" onClick="{{copyFix}}">Copiar correção</button></div>
+  <pre class="code">{{fix}}</pre>
+</section>
+</sc-if>
+
+
+<sc-if value="{{temPerfil}}" hint-placeholder-val="{{true}}">
+<section class="paper stack" aria-label="Perfil lado a lado">
+  <div class="between"><h2>Perfil lado a lado</h2><span class="muted">Fundo claro: algo mudou na coluna</span></div>
+  <div class="tw"><table class="perf"><thead><tr><th>Coluna</th><th>Distribuição {{va}}</th><th>Distribuição {{vb}}</th><th>Distintos</th><th>Vazios</th><th>Faixa</th><th>O que notar</th></tr></thead><tbody>
+    <sc-for list="{{perfil}}" as="p" hint-placeholder-count="8"><tr class="{{p.c}}"><td><button class="cell" onClick="{{p.open}}">{{p.n}}</button></td>
+      <td><div class="par ant" role="img" aria-label="{{p.aa}}"><sc-for list="{{p.ba}}" as="b" hint-placeholder-count="10"><i style="{{b}}"></i></sc-for></div></td>
+      <td><div class="{{p.pc}}" role="img" aria-label="{{p.ab}}"><sc-for list="{{p.bb}}" as="b" hint-placeholder-count="10"><i style="{{b}}"></i></sc-for></div></td>
+      <td class="mono">{{p.dis}}</td><td class="mono">{{p.nul}}</td><td class="mono">{{p.fx}}</td><td>{{p.nota}}</td></tr></sc-for>
+  </tbody></table></div>
+</section>
+</sc-if>
+      </sc-if>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+        <section class="stage stack" aria-busy="true" aria-label="Carregando">
+          <div class="sk" style="width:36%"></div><div class="sk" style="width:92%;height:54px"></div><div class="sk" style="width:80%;height:54px"></div><div class="sk" style="width:88%;height:54px"></div>
+          <span role="status" class="muted">{{loadingText}}</span>
+        </section>
+      </sc-if>
+      <sc-if value="{{isBlank}}" hint-placeholder-val="{{false}}">
+        <section class="stage blank">
+          <svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h40M76 32h40" stroke="#5E8A85" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/><rect x="55" y="4" width="10" height="56" rx="5" fill="{{blank.color}}"/><path d="M48 6h24M48 58h24" stroke="#E6F2EE" stroke-width="6" stroke-linecap="round"/></svg>
+          <h2>{{blank.title}}</h2>
+          <p>{{blank.text}}</p>
+          <button class="btn lime" onClick="{{blank.on}}">{{blank.label}}</button>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+<sc-if value="{{hasCol}}" hint-placeholder-val="{{false}}">
+  <div class="scrim end">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="{{col.name}}">
+      <div class="between fixo"><h2 class="mono" style="font-size:20px">{{col.name}}</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+      <span class="{{col.c}}" style="align-self:flex-start">{{col.what}}</span>
+      <div class="duo"><sc-for list="{{col.sides}}" as="s" hint-placeholder-count="2">
+        <div class="note"><b class="mono">{{s.v}}</b> <span>{{s.type}}</span>
+          <div class="{{s.pc}}" role="img" aria-label="{{s.aria}}"><sc-for list="{{s.bars}}" as="b" hint-placeholder-count="10"><i style="{{b}}"></i></sc-for></div>
+          <dl class="kv" style="grid-template-columns:auto 1fr"><sc-for list="{{s.kv}}" as="k" hint-placeholder-count="3"><dt>{{k.k}}</dt><dd>{{k.v}}</dd></sc-for></dl></div>
+      </sc-for></div>
+      <div class="{{col.nc}}"><b>Efeito em quem lê:</b> {{col.breaks}}</div>
+      <sc-if value="{{col.temCod}}" hint-placeholder-val="{{false}}"><div class="stack"><div class="row"><sc-for list="{{fixT}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div><pre class="code">{{fix}}</pre></div></sc-if>
+      <div class="row"><sc-if value="{{col.temCod}}" hint-placeholder-val="{{false}}"><button class="btn ink" onClick="{{copyFix}}">Copiar correção</button></sc-if><a href="{{col.regra}}">{{lRegra}}</a></div>
+    </aside>
+  </div>
+</sc-if>
+  <sc-if value="{{hasApi}}" hint-placeholder-val="{{false}}">
+    <div class="scrim end">
+      <aside class="drawer" role="dialog" aria-modal="true" aria-label="Por código">
+        <div class="between fixo"><h2>Por código</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+        <div class="row"><sc-for list="{{apiTabs}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+        <pre class="code">{{apiCode}}</pre>
+        <div class="row"><button class="btn ink" onClick="{{copyApi}}">Copiar trecho</button><a href="Desenvolvedor.dc.html">Instalar e entrar</a></div>
+      </aside>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasConfirm}}" hint-placeholder-val="{{false}}">
+    <div class="scrim mid top">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-label="{{cf.title}}">
+        <h2>{{cf.title}}</h2>
+        <p>{{cf.body}}</p>
+        <sc-if value="{{temCod}}" hint-placeholder-val="{{false}}"><pre class="code">{{cf.code}}</pre></sc-if>
+        <sc-if value="{{cfPara}}" hint-placeholder-val="{{false}}"><div class="field" role="group" aria-label="Quem recebe"><span>Quem recebe</span><div class="row"><sc-for list="{{cfQuem}}" as="q" hint-placeholder-count="2"><button class="{{q.c}}" onClick="{{q.pick}}" aria-pressed="{{q.on}}">{{q.label}}</button></sc-for></div></div></sc-if>
+        <sc-if value="{{cf.reason}}" hint-placeholder-val="{{false}}"><label class="field"><span>{{cf.label}}</span><textarea rows="3" value="{{reason}}" onInput="{{setReason}}" onChange="{{setReason}}"></textarea></label></sc-if>
+        <sc-if value="{{cf.mfa}}" hint-placeholder-val="{{false}}"><label class="field">Código do segundo fator<input inputmode="numeric" maxlength="6" value="{{code}}" onInput="{{setCode}}" onChange="{{setCode}}"></label></sc-if>
+        <span role="status" class="{{cfHintC}}">{{cfHint}}</span>
+        <div class="row fim"><button class="btn" onClick="{{cancel}}">Voltar</button><button class="{{cfClass}}" onClick="{{doConfirm}}" aria-disabled="{{cfBlocked}}">{{cf.ok}}</button></div>
+      </div>
+    </div>
+  </sc-if>
+  <div class="proto"><button class="statesbtn" onClick="{{toggleModes}}" aria-expanded="{{hasModes}}">Protótipo: estados</button></div>
+  <sc-if value="{{hasModes}}" hint-placeholder-val="{{false}}">
+    <div class="statesbox" role="group" aria-label="Simular estado">
+      <sc-for list="{{modeBtns}}" as="m" hint-placeholder-count="6"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}">{{m.label}}</button></sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div class="{{toastC}}" role="status">{{toast}}</div></sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
+class Component extends DCLogic {
+state=Object.assign({mode:'ok',toast:'',toastRuim:false,confirm:null,reason:'',code:'',cfErr:'',quem:[],api:false,apiLang:'Python',modes:false},this.init());
+init(){return {a:0,b:0,only:'todas',col:null,fixTool:'pandas',why:false};}
+closed(){return {col:null};}
+abrir(sg){const cat=window.sgCat;if(!cat)return null;const l=cat.versoes(sg.nomeConjunto),b=+sg.q('v')||(l[0]||{}).n||0;let a=+sg.q('de')||0;
+if(a===b||!l.some(x=>x.n===a))a=(l.find(x=>x.n<b)||l.find(x=>x.n!==b)||{n:0}).n;return {a,b};}
+nome(){return window.sg.nomeConjunto;}
+meta(sg){const c=this.nome(),{a,b}=this.state,k=sg.conjunto(c)||{};return {
+vazio:['Não há com o que comparar.',k.versao?'Esta demonstração guarda só a v'+k.versao+' de '+c+'. A comparação aparece quando houver duas versões.':c+' ainda não recebeu nenhuma entrega. A comparação aparece a partir da segunda.','Voltar ao conjunto',()=>sg.ir('Dataset',{c})],
+erro:['A comparação não foi calculada.','As duas versões continuam disponíveis. Só a diferença entre elas falhou.'],carregando:'Comparando as duas versões…',
+modes:[['naocomp','Grande demais para comparar']],
+api:{CLI:'sg diff '+c+' --from '+a+' --to '+b+' --json',Python:'import streamgate as sg\n\nd = sg.dataset("'+c+'").diff('+a+', '+b+')',HTTP:'curl -s -H "Authorization: Bearer $STREAMGATE_TOKEN" \\\n  "$STREAMGATE_URL/api/v1/datasets/'+c+'/diff?from='+a+'&to='+b+'"'}};}
+vai(a,b){const sg=window.sg,l=window.sgCat.versoes(this.nome()),s=this.state;if(a===b){if(a!==s.a)b=s.a;else a=s.b;}
+this.setState({a,b,col:null});const x=l.find(v=>v.n===b)||{};sg.endereco({de:a,v:x.soComparar?null:b});}
+usarV(n){window.dispatchEvent(new CustomEvent('sg-usar',{detail:{conj:this.nome(),ver:n}}));}
+barras(p,sem){if(!p)return [];const m=Math.max(...p[4]);return p[4].map(h=>'height:'+Math.max(4,Math.round(h/m*100))+'%');}
+esperar(k){const sg=window.sg,n=k.nome,b=this.state.b;this.ask({title:'Marcar a mudança como esperada?',body:n+' sai da lista “Mudaram”. Seu nome e o motivo ficam no conjunto e na trilha.',reason:true,label:'Por que era esperada',ok:'Marcar',
+done:(m)=>this.fim(sg.mudar((E)=>{sg.exige(3,'Marcar a mudança como esperada');const c=E.conjuntos.find(x=>x.nome===n);if(!c.mudou)sg.nao('Esta mudança já foi marcada.');const t=String(m).trim();if(!t)sg.nao('Escreva o motivo.');const era=c.mudou;c.esperada={v:c.versao,quem:sg.eu.id,quando:sg.AGORA,motivo:t};delete c.mudou;if(c.sit==='mudou'){c.sit='ok';c.titulo='Em dia';c.detalhe='mudança marcada como esperada';}return {t,era};},
+(r)=>({acao:'alert.resolve',alvo:n+' v'+b+', esquema mudou',motivo:r.t,mudou:'- mudança: '+r.era+'\n+ mudança: esperada',ref:n})),n+' saiu da lista “Mudaram”')});}
+view(s,sg){
+const cat=window.sgCat,c=this.nome(),k=sg.conjunto(c)||{},L=cat.versoes(c),num=cat.num;
+const H=(q)=>{const x=sg.hora(q);return /^\d\d:/.test(x)?'hoje '+x:x;};
+const base={gradeC:'cmp',actions:[],headline:'Comparar versões',sub:c,fromB:[],toB:[],lanes:[],only:[],metrics:[],perfil:[],faz:[],fixT:[],col:{sides:[]},verdict:{c:'chip dim',t:''},capA:'',capB:'',va:'',vb:'',advice:'',politica:'',hContrato:'',lContrato:'',lRegra:'',fix:'',aviso:'',espT:'',espD:'',temRio:false,temFiltro:false,temAviso:false,temPerfil:false,temFixo:false,temEsperada:false,temSem:false,hasCol:false,why:s.why,ruleWhy:()=>this.setState({why:!s.why}),swap:()=>{},copyFix:()=>{},exportDiff:()=>{}};
+const api={actions:[{label:'Voltar ao conjunto',c:'btn',on:()=>sg.ir('Dataset',{c})}]};
+if(L.length<2||!s.a||!s.b){const m=this.meta(sg).vazio;return Object.assign(base,{headline:'Ainda não há o que comparar.',blank:{color:'#C8F560',title:m[0],text:m[1],label:m[2],on:m[3]}});}
+if(s.mode==='naocomp')return Object.assign(base,{headline:'Estas versões não foram comparadas.',sub:c+', v'+s.a+' e v'+s.b+'.',blank:{color:'#FFC266',title:'Passa do limite de conferência.',text:'Uma das versões tem mais de 50 MB descompactados. O tamanho e o sha256 continuam na página de cada versão.',label:'Voltar ao conjunto',on:()=>sg.ir('Dataset',{c})}});
+const A=L.find(x=>x.n===s.a)||L[1],B=L.find(x=>x.n===s.b)||L[0],d=cat.comparar(c,A.n,B.n),dl=d?d.l:[],mud=dl.filter(x=>x.tipo!=='igual'),quebra=cat.quebra(d);
+const pa=cat.perfil(c,A.n),pb=cat.perfil(c,B.n),ult=B.n===k.versao;
+const W={nova:'coluna nova',saiu:'coluna removida',trocada:'tipo trocado',igual:'sem mudança'};
+const only=mud.length?s.only:'todas';
+const lanes=dl.filter(x=>only==='todas'||x.tipo!=='igual').map(x=>{const t=x.tipo;return {ln:x.de?x.n:'não existe',lt:x.de,rn:x.para?x.n:'não existe',rt:x.para,lc:'side '+(x.de?t:'falta'),rc:'side '+(x.para?t:'falta'),aria:x.n+', '+W[t]+(t==='trocada'?', de '+x.de+' para '+x.para:'')+'. Ver o efeito',d:t==='trocada'?'M2 20H36L42 8L50 32L56 20H88':'M2 20H88',col:t==='trocada'?'#FF9C8F':t==='igual'?'#C8F560':'#FFC266',w:t==='igual'?2:3,dash:t==='nova'||t==='saiu'?'3 7':'0',open:this.open({col:x.n})};});
+const seg=(lado)=>L.map(x=>({label:'v'+x.n,dia:H(x.quando),on:s[lado]===x.n,c:'seg'+(s[lado]===x.n?' on':''),pick:()=>lado==='a'?this.vai(x.n,s.b===x.n?s.a:s.b):this.vai(s.a===x.n?s.b:s.a,x.n)}));
+// medidas: só o que existe; traço quando falta de um lado
+let sem=false;const Z='—',val=(x,f)=>{if(x===null||x===undefined||x===''){sem=true;return Z;}return f?f(x):x;};
+const linha=(q,a,b,f,un)=>{const falta=[a,b].some(x=>x===null||x===undefined);if([a,b].every(x=>x===null||x===undefined))return null;const df=falta?null:Math.round((b-a)*10)/10;return {k:q,a:val(a,f),b:val(b,f),d:df===null?Z:df===0?'igual':(df>0?'+':'−')+num(Math.abs(df))+(un||''),s:q==='Em quarentena'&&df>0?'background:#FFEBCB;color:#6B4200':''};};
+const mb=(v)=>{const a=v.arq&&sg.arquivo(v.arq);return a?parseFloat(a.tam.replace(',','.')):null;},cols=(v)=>{const x=cat.colunas(c,v.n);return x?x.length:v.colunas===undefined?null:v.colunas;},fMB=(x)=>num(x)+' MB';
+const metrics=[linha('Linhas',A.linhas,B.linhas,num),linha('Colunas',cols(A),cols(B),num),linha('Em quarentena',A.quarentena,B.quarentena,num),linha('Vazios em desconto',pa&&pa.desconto?pa.desconto[1]:null,pb&&pb.desconto?pb.desconto[1]:null,x=>num(x)+'%',' p.p.'),linha('Tamanho',mb(A),mb(B),fMB,' MB')].filter(Boolean);
+const perfil=pa&&pb?dl.filter(x=>only==='todas'||x.tipo!=='igual').map(x=>{const p=pa[x.n],q=pb[x.n],dif=(i,f)=>{const u=p?f(p[i]):'não existe',w=q?f(q[i]):'não existe';return u===w?u:u+' → '+w;};const I=(v)=>String(v),mudou=x.tipo!=='igual';return {n:x.n,c:mudou?'mud':'',open:this.open({col:x.n}),aa:x.n+' na v'+A.n,ab:x.n+' na v'+B.n,ba:this.barras(p),bb:this.barras(q),pc:'par'+(x.tipo==='trocada'?' alerta':''),dis:dif(0,I),nul:dif(1,v=>num(v)+'%'),fx:dif(2,I),nota:(q||p)[3]};}):[];
+// coluna aberta
+let col={sides:[],kv:[]};const X=s.col&&dl.find(x=>x.n===s.col);
+if(X){const t=X.tipo,lado=(v,p,tp)=>({v:'v'+v.n,type:tp||'não existe',pc:'par'+(v===A?' ant':t==='trocada'?' alerta':''),aria:'Distribuição na v'+v.n,bars:tp&&p?this.barras(p[X.n]):[],kv:!tp?[]:p&&p[X.n]?[['Distintos',p[X.n][0]],['Vazios',num(p[X.n][1])+'%'],['Faixa',p[X.n][2]],['Nota',p[X.n][3]]].map(y=>({k:y[0],v:y[1]})):[{k:'Perfil',v:cat.SEM}]});
+const conv=t==='trocada'&&X.n==='desconto'&&cat.precisaFix(c,B.n);
+col={name:X.n,what:W[t],c:'chip '+(t==='igual'?'ok':t==='trocada'||t==='saiu'?'bad':'warn'),nc:'note '+(t==='igual'?'':t==='nova'?'info':'warn'),sides:[lado(A,pa,X.de),lado(B,pb,X.para)],
+breaks:t==='trocada'?(conv?'soma, média e junção numérica param de funcionar. 312 linhas trazem “%”; sem conversão, viram vazio ou erro.':'o tipo deixou de ser '+X.de+'. Código que espera '+X.de+' precisa mudar.'):t==='nova'?'nenhum para quem lê colunas pelo nome. Quem usa select * recebe uma coluna a mais.':t==='saiu'?'qualquer leitura que peça '+X.n+' pelo nome falha.':'nenhum.',temCod:conv,regra:sg.url('Contrato',{c,regra:X.n})};}
+const conv=cat.precisaFix(c,B.n)&&mud.some(x=>x.n==='desconto'&&x.para==='texto'),fix=cat.fix(s.fixTool);
+const v=!d?{c:'chip dim',t:'Colunas sem dado'}:!mud.length?{c:'chip ok',t:'Colunas iguais'}:quebra?{c:'chip bad',t:'Incompatível'}:{c:'chip ok',t:'Compatível'};
+const esp=k.esperada&&k.esperada.v===B.n&&mud.length?k.esperada:null,podeMarcar=k.mudou&&ult&&mud.length&&A.n<B.n;
+const faz=[];if(!A.soComparar)faz.push({label:'Ler a v'+A.n,c:'btn'+(quebra?' ink':''),on:()=>this.usarV(A.n)});if(!B.soComparar)faz.push({label:'Ler a v'+B.n,c:'btn'+(quebra?'':' ink'),on:()=>this.usarV(B.n)});if(podeMarcar&&sg.eu.administra)faz.push({label:'Marcar como esperada',c:'btn',on:()=>this.esperar(k)});
+const P={aceitar:'Aceitar: a mudança passa sem aviso',avisar:'Avisar: a mudança passa e aparece em “Mudaram”',reter:'Reter o arquivo: mudança incompatível espera uma pessoa'}[k.politica];
+const nomes=mud.map(x=>x.n).join(' e ');
+return Object.assign(base,api,{gradeC:'cmp'+(lanes.length<6?' curto':''),
+headline:!d?'v'+A.n+' e v'+B.n+': só as medidas.':!mud.length?'As colunas são as mesmas.':quebra?(mud.filter(x=>x.tipo==='trocada'||x.tipo==='saiu').length===1?'Uma mudança quebra quem lê '+c+'.':'As mudanças quebram quem lê '+c+'.'):'Mudou sem quebrar quem lê.',
+sub:c+': v'+A.n+', recebida '+H(A.quando)+', contra v'+B.n+', '+H(B.quando)+'.'+(mud.length?' Mudou: '+nomes+'.':''),
+fromB:seg('a'),toB:seg('b'),swap:()=>this.vai(s.b,s.a),temRio:!!lanes.length,temFiltro:!!mud.length&&!d.parcial,
+only:this.segs('only',[['todas','Todas as colunas ('+dl.length+')'],['mud','Só o que mudou ('+mud.length+')']]),lanes,capA:'v'+A.n,capB:'v'+B.n,va:'v'+A.n,vb:'v'+B.n,
+temAviso:!d||!!d.parcial,aviso:!d?'As colunas da v'+(cat.colunas(c,B.n)?A.n:B.n)+' estão sem dado nesta demonstração.':'As demais colunas de '+c+' estão sem dado nesta demonstração.',
+verdict:v,metrics,temSem:sem,perfil,temPerfil:!!perfil.length,
+advice:!d?'Confira linhas e tamanho antes de trocar de versão.':!mud.length?'O código que lê a v'+A.n+' lê a v'+B.n+' sem ajuste.':quebra?(conv?'Leia a v'+A.n+' enquanto a origem corrige, ou converta a coluna ao ler a v'+B.n+'.':'Ajuste o código antes de passar da v'+A.n+' para a v'+B.n+'.'):'Quem lê colunas pelo nome não precisa mudar nada. Quem usa select * recebe uma coluna a mais.',
+temEsperada:!!esp,espT:esp?'Mudança esperada, segundo '+sg.nome(esp.quem)+', '+sg.hora(esp.quando)+'.':'',espD:esp?esp.motivo:'',
+faz,politica:'Quando o esquema muda, este conjunto está em '+P+'.'+(podeMarcar&&!sg.eu.administra?' Quem marca como esperada: Administrador ou Proprietário.':''),
+hContrato:sg.url('Contrato',{c}),lContrato:'Abrir contrato e regras',lRegra:sg.eu.administra?'Criar regra no contrato':'Ver a regra no contrato',
+fixT:this.segs('fixTool',['pandas','Polars','DuckDB']),fix,copyFix:()=>this.copy(fix,'Correção para '+s.fixTool),temFixo:conv,
+exportDiff:()=>this.salvar(c+'_v'+A.n+'_v'+B.n+'.json',JSON.stringify({dataset:c,from:A.n,to:B.n,compatible:d?!quebra:null,partial:!!(d&&d.parcial),changes:mud.map(x=>({column:x.n,change:{nova:'added',saiu:'removed',trocada:'type_changed'}[x.tipo],from:x.de||null,to:x.para||null})),rows:{from:A.linhas===undefined?null:A.linhas,to:B.linhas===undefined?null:B.linhas},quarantined:{from:A.quarentena===undefined?null:A.quarentena,to:B.quarentena}},null,2),'application/json'),
+hasCol:!!X,col});}
+who(){return window.sg.eu.id;}
+say(t,extra,ruim){clearTimeout(this.tt);this.setState(Object.assign({toast:t,toastRuim:!!ruim},extra||{}));this.tt=setTimeout(()=>this.setState({toast:''}),ruim?6000:3800);}
+// resultado de uma ação da base: só diz que deu certo quando o estado mudou
+fim(r,texto,extra){if(r.ok)this.say(texto,extra);else this.say(r.erro,null,true);return r;}
+copy(t,q){window.sgCat.copiar(t).then(ok=>this.say(ok?q+' na área de transferência':'O navegador não deixou copiar. Selecione o texto e use Ctrl+C.',null,!ok));}
+salvar(nome,t,mime){const ok=window.sgCat.baixar(nome,t,mime);this.say(ok?nome+' baixado':'O navegador não deixou baixar.',null,!ok);return ok;}
+ask(c){this.setState({confirm:Object.assign({reason:false,mfa:false,danger:false,ok:'Confirmar',code:'',para:null,label:'Motivo'},c),reason:c.texto||'',code:'',cfErr:'',quem:c.quem||[]});}
+overlays(){return Object.assign({confirm:null,api:false,modes:false,cfErr:''},this.closed());}
+shut(extra){this.setState(Object.assign(this.overlays(),extra||{}));}
+open(o){return ()=>this.shut(o);}
+set(o){return ()=>this.setState(o);}
+field(k){return (e)=>this.setState({[k]:e.target.value});}
+segs(key,list,ao){const cur=this.state[key];return list.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return {label:l,on:cur===v,c:'seg'+(cur===v?' on':''),pick:()=>{this.setState({[key]:v});if(ao)ao(v);}};});}
+componentDidMount(){
+if(typeof document==='undefined')return;
+this.onKey=(e)=>{
+if(e.key==='Escape'){if(this.state.confirm)this.setState({confirm:null});else this.shut();return;}
+const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;
+if(this.key)this.key(e.key);};
+document.addEventListener('keydown',this.onKey);}
+componentWillUnmount(){if(this.onKey)document.removeEventListener('keydown',this.onKey);clearTimeout(this.tt);clearTimeout(this.tw);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}if(!window.sgCat){(window.sgEsperaCat=window.sgEsperaCat||[]).push(this);return {};}return sg.porta(this,'Comparar')?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const s=this.state,m=this.meta(sg),v=this.view(s,sg),c=s.confirm||{};
+const falta=c.para&&!s.quem.length?'Escolha quem recebe.':c.reason&&!s.reason.trim()?(c.para?'Escreva o pedido.':'Escreva o motivo para continuar.'):c.mfa&&!/^\d{6}$/.test(s.code)?'Digite os 6 dígitos. Nesta demonstração, '+sg.MFA+'.':'';
+const B={vazio:{color:'#C8F560',title:m.vazio[0],text:m.vazio[1],label:m.vazio[2],on:m.vazio[3]},
+erro:{color:'#FF9C8F',title:m.erro[0],text:m.erro[1],label:'Tentar de novo',on:()=>{this.shut({mode:'carregando'});this.tw=setTimeout(()=>this.setState({mode:'ok'}),900);}}};
+const b=v.blank||B[s.mode],api=m.api,lang=api[s.apiLang]?s.apiLang:Object.keys(api)[0];
+return Object.assign({
+isLoading:s.mode==='carregando',isBlank:!!b,isLive:!b&&s.mode!=='carregando',loadingText:m.carregando,
+hasApi:s.api,openApi:()=>this.shut({api:true}),closeAll:()=>this.shut(),
+apiTabs:Object.keys(api).map(k=>({label:k,on:lang===k,c:'seg'+(lang===k?' on':''),pick:()=>this.setState({apiLang:k})})),apiCode:api[lang],copyApi:()=>this.copy(api[lang],'Trecho'),
+hasConfirm:!!s.confirm,cf:Object.assign({title:'',body:'',code:'',label:'',ok:''},c),temCod:!!c.code,cfPara:!!c.para,
+cfQuem:(c.para||[]).map(id=>({label:sg.nome(id),on:s.quem.includes(id),c:'seg'+(s.quem.includes(id)?' on':''),pick:()=>this.setState({quem:s.quem.includes(id)?s.quem.filter(x=>x!==id):s.quem.concat(id)})})),
+reason:s.reason,code:s.code,setReason:this.field('reason'),setCode:this.field('code'),
+cfBlocked:!!falta,cfClass:'btn '+(falta?'off':c.danger?'danger':'ink'),cfHint:s.cfErr||falta,cfHintC:s.cfErr?'ruim':'muted',cancel:()=>this.setState({confirm:null}),
+doConfirm:()=>{if(falta)return;const r=c.done?c.done(s.reason,s.code,s.quem):{ok:true};if(r&&!r.ok){this.setState({cfErr:r.erro});return;}this.setState({confirm:null});},
+hasModes:s.modes,toggleModes:()=>this.setState({modes:!s.modes}),
+modeBtns:[['ok','Normal'],['carregando','Carregando'],['vazio','Vazio'],['erro','Erro']].concat(m.modes||[]).map(x=>({label:x[1],on:s.mode===x[0],pick:()=>this.shut({mode:x[0]})})),
+hasToast:!!s.toast,toast:s.toast,toastC:'toast'+(s.toastRuim?' ruim':'')
+},v,{blank:b||B.vazio});}
+}
+</script>
+</body>
+</html>

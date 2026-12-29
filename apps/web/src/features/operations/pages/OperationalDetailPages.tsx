@@ -90,7 +90,7 @@ export function JobDetailPage() {
   }, [id])
 
   return (
-    <WorkspacePageFrame pathname="/jobs" eyebrow="Detalhe operacional" title="Jobs Operacionais">
+    <WorkspacePageFrame pathname="/jobs" title="Processamento">
       <DetailShell title="Detalhe do job" status={state.status} errorMessage={state.errorMessage} emptyMessage="Job nao encontrado.">
         {state.item ? (
           <DetailPanel
@@ -144,9 +144,9 @@ function ArtifactsHistory({
         </div>
       </div>
 
-      {state.status === 'loading' ? <div className="p-4 text-mono text-[11px] text-[var(--text-dim)]">Carregando artefatos...</div> : null}
-      {state.status === 'error' ? <div className="p-4 text-mono text-[11px] text-[var(--signal-red)]">{state.errorMessage}</div> : null}
-      {state.status === 'success' && state.artifacts.length === 0 ? <div className="p-4 text-mono text-[11px] text-[var(--text-dim)]">Worker ainda nao gerou artefatos para este job.</div> : null}
+      {state.status === 'loading' ? <div className="p-4 text-mono text-[13px] text-[var(--text-dim)]">Carregando artefatos...</div> : null}
+      {state.status === 'error' ? <div className="p-4 text-mono text-[13px] text-[var(--signal-red)]">{state.errorMessage}</div> : null}
+      {state.status === 'success' && state.artifacts.length === 0 ? <div className="p-4 text-mono text-[13px] text-[var(--text-dim)]">Worker ainda nao gerou artefatos para este job.</div> : null}
       {state.status === 'success' && state.artifacts.length > 0 ? (
         <div className="flex flex-col gap-4 p-4">
           {Object.entries(grouped).map(([type, artifacts]) => (
@@ -227,7 +227,7 @@ export function QuarantineDetailPage() {
   }, [id])
 
   return (
-    <WorkspacePageFrame pathname="/quarantine" eyebrow="Detalhe operacional" title="Quarentena">
+    <WorkspacePageFrame pathname="/quarantine" title="Registro em quarentena">
       <DetailShell title="Detalhe da quarentena" status={state.status} errorMessage={state.errorMessage} emptyMessage="Registro nao encontrado.">
         {state.item ? (
           <DetailPanel
@@ -283,7 +283,7 @@ export function AuditDetailPage() {
   }, [id])
 
   return (
-    <WorkspacePageFrame pathname="/audit" eyebrow="Detalhe operacional" title="Auditoria">
+    <WorkspacePageFrame pathname="/audit" title="Registro de auditoria">
       <DetailShell title="Detalhe de auditoria" status={state.status} errorMessage={state.errorMessage} emptyMessage="Evento nao encontrado.">
         {state.item ? (
           <DetailPanel
@@ -339,7 +339,7 @@ export function DlqDetailPage() {
   }, [messageId])
 
   return (
-    <WorkspacePageFrame pathname="/quarantine" eyebrow="Detalhe operacional" title="DLQ">
+    <WorkspacePageFrame pathname="/quarantine" title="Mensagem na fila de falhas">
       <DetailShell title="Detalhe da DLQ" status={state.status} errorMessage={state.errorMessage} emptyMessage="Mensagem DLQ nao encontrada.">
         {state.item ? (
           <DetailPanel

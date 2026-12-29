@@ -4,15 +4,15 @@ import type { ListState } from '../types'
 
 export function JobTable({ state }: { state: ListState<JobSummary> }) {
   if (state.status === 'loading') {
-    return <div className="p-5 text-mono text-[11px] text-[var(--text-dim)]">Carregando jobs recentes...</div>
+    return <div className="p-5 text-mono text-[13px] text-[var(--text-dim)]">Carregando jobs recentes...</div>
   }
 
   if (state.status === 'error') {
-    return <div className="p-5 text-mono text-[11px] text-[var(--signal-red)]">{state.errorMessage ?? 'Erro ao carregar jobs.'}</div>
+    return <div className="p-5 text-mono text-[13px] text-[var(--signal-red)]">{state.errorMessage ?? 'Erro ao carregar jobs.'}</div>
   }
 
   if (state.status === 'empty') {
-    return <div className="p-5 text-mono text-[11px] text-[var(--text-dim)]">Nenhum job encontrado para este filtro.</div>
+    return <div className="p-5 text-mono text-[13px] text-[var(--text-dim)]">Nenhum job encontrado para este filtro.</div>
   }
 
   return (

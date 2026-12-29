@@ -34,6 +34,11 @@ class Organization < ApplicationRecord
     quotas.fetch(key.to_s, DEFAULT_QUOTAS.fetch(key.to_s))
   end
 
+  # Memberships of who can act here now: both membership and account active, working in this organization.
+  def acting_memberships
+    organization_memberships.active.joins(:user).merge(User.active.where(organization_id: id))
+  end
+
   private
 
   def set_defaults

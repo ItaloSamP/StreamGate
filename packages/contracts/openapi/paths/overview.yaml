@@ -1,0 +1,266 @@
+paths:
+  /home:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: getHome
+      summary: O que exige ação
+      description: pending.total é igual a meta.total de GET /files com o mesmo filter. operator recebe awaiting_reviewer
+        no lugar de held.
+      x-access:
+        who: session
+        role: operator
+        scope: null
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Já filtrado pelo papel
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/Home'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  pending:
+                    - key: held
+                      total: 1
+                      filter:
+                        status: held
+                        since: null
+                      items:
+                        - id: fil_2f8a91
+                          name: vendas.csv
+                          status: held
+                          channel: link
+                          received_at: '2026-12-26T13:20:00Z'
+                  flow:
+                    - channel: link
+                      received: 8
+                      available: 7
+                      held: 1
+                      infected: 0
+                      failed: 0
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - session_required
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: session_required
+                  message: Esta ação exige uma pessoa com sessão.
+                  request_id: req_7c1e42
+  /search:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: search
+      summary: Buscar arquivos e conjuntos
+      x-access:
+        who: session
+        role: operator
+        scope: null
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Nome ou ID. Não vai para log.
+          schema:
+            type: string
+            minLength: 2
+            maxLength: 120
+        - name: types
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum:
+                - files
+                - datasets
+            uniqueItems: true
+          style: form
+          explode: false
+      responses:
+        '200':
+          description: Até 10 por tipo
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - files
+                      - datasets
+                    properties:
+                      files:
+                        type: array
+                        items:
+                          $ref: ../components/common.yaml#/schemas/FileSummary
+                        maxItems: 10
+                      datasets:
+                        type: array
+                        items:
+                          type: object
+                          additionalProperties: false
+                          required:
+                            - name
+                          properties:
+                            name:
+                              type: string
+                        maxItems: 10
+                    description: Tipo não pedido vem vazio.
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  files:
+                    - id: fil_2f8a91
+                      name: vendas.csv
+                      status: held
+                      channel: link
+                      received_at: '2026-12-26T13:20:00Z'
+                  datasets: []
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - session_required
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: session_required
+                  message: Esta ação exige uma pessoa com sessão.
+                  request_id: req_7c1e42
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: q
+                        reason: too_short
+schemas:
+  Home:
+    type: object
+    additionalProperties: false
+    required:
+      - pending
+      - flow
+    properties:
+      pending:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - key
+            - total
+            - filter
+            - items
+          properties:
+            key:
+              type: string
+              enum:
+                - held
+                - awaiting_reviewer
+                - failed
+                - infected
+            total:
+              type: integer
+              minimum: 0
+            filter:
+              type: object
+              additionalProperties: false
+              required:
+                - status
+                - since
+              properties:
+                status:
+                  $ref: ../components/common.yaml#/schemas/FileStatus
+                since:
+                  type: string
+                  format: date-time
+                  nullable: true
+              description: Parâmetros de GET /files.
+            items:
+              type: array
+              items:
+                $ref: ../components/common.yaml#/schemas/FileSummary
+              maxItems: 5
+      flow:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - channel
+            - received
+            - available
+            - held
+            - infected
+            - failed
+          properties:
+            channel:
+              $ref: ../components/common.yaml#/schemas/Channel
+            received:
+              type: integer
+              minimum: 0
+            available:
+              type: integer
+              minimum: 0
+            held:
+              type: integer
+              minimum: 0
+            infected:
+              type: integer
+              minimum: 0
+            failed:
+              type: integer
+              minimum: 0
+        description: Hoje, por canal.

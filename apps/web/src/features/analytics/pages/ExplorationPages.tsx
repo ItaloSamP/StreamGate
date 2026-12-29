@@ -67,7 +67,7 @@ export function ClickHousePage() {
   const model = useMemo(() => buildWarehouseModel(state.data), [state.data])
 
   return (
-    <WorkspacePageFrame pathname="/clickhouse" eyebrow="Exploracao analitica" title="ClickHouse" secondaryActionLabel={null}>
+    <WorkspacePageFrame pathname="/clickhouse">
       <div className="dash-content dash-content--module">
         <section className="dash-panel">
           <div className="dash-panel-head">
@@ -218,7 +218,7 @@ export function EtlExplorerPage() {
   const model = useMemo(() => buildLineageModel(lineageState.data), [lineageState.data])
 
   return (
-    <WorkspacePageFrame pathname="/etl-explorer" eyebrow="Fluxos e lineage" title="ETL Explorer" secondaryActionLabel={null}>
+    <WorkspacePageFrame pathname="/etl-explorer">
       <div className="dash-content dash-content--module">
         <section className="dash-panel">
           <div className="dash-panel-head">

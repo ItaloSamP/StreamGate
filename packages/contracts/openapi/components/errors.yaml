@@ -1,0 +1,125 @@
+# Lista fechada de error.code. O código é contrato; a mensagem é o texto padrão em português.
+codes:
+  unauthenticated:
+    status: 401
+    message: Entre para continuar.
+  session_expired:
+    status: 401
+    message: Sua sessão expirou. Entre de novo.
+  session_ended:
+    status: 401
+    message: Esta sessão foi encerrada. Entre de novo.
+  token_invalid:
+    status: 401
+    message: Chave de acesso inválida, vencida ou revogada.
+  invalid_credentials:
+    status: 401
+    message: E-mail ou senha incorretos.
+  forbidden:
+    status: 403
+    message: Seu papel não permite esta ação.
+  csrf_invalid:
+    status: 403
+    message: Recarregue a página e tente de novo.
+  scope_missing:
+    status: 403
+    message: A conta de serviço não tem o escopo necessário.
+  session_required:
+    status: 403
+    message: Esta ação exige uma pessoa com sessão.
+  mfa_required:
+    status: 403
+    message: Ative o segundo fator para fazer isto.
+  recent_mfa_required:
+    status: 403
+    message: Confirme o segundo fator para continuar.
+  real_data_required:
+    status: 403
+    message: Você não tem acesso a dados reais.
+  real_data_expired:
+    status: 403
+    message: Seu acesso a dados reais venceu.
+  self_grant_forbidden:
+    status: 403
+    message: Ninguém concede acesso a dados reais a si mesmo.
+  not_found:
+    status: 404
+    message: Não encontrado.
+  idempotency_key_reused:
+    status: 409
+    message: Esta chave de repetição já foi usada com outro conteúdo.
+  already_decided:
+    status: 409
+    message: Este arquivo já foi decidido.
+  invalid_state:
+    status: 409
+    message: A situação atual do arquivo não permite esta ação.
+  too_large_to_check:
+    status: 409
+    message: Arquivo grande demais para conferir. Ele não pode ser liberado.
+  not_available:
+    status: 409
+    message: O arquivo não está disponível para baixar.
+  not_inspected:
+    status: 409
+    message: O arquivo não foi inspecionado; não há variante pseudonimizada.
+  upload_incomplete:
+    status: 409
+    message: O arquivo ainda não chegou por inteiro.
+  last_owner:
+    status: 409
+    message: A organização não pode ficar sem proprietário.
+  policy_version_conflict:
+    status: 409
+    message: As regras mudaram desde que você abriu a tela.
+  link_not_active:
+    status: 409
+    message: O link está vencido ou revogado.
+  service_account_not_active:
+    status: 409
+    message: A conta de serviço está vencida ou revogada.
+  verification_in_progress:
+    status: 409
+    message: Já há uma verificação da trilha em andamento.
+  validation_failed:
+    status: 422
+    message: Confira os campos indicados.
+  dataset_choice_required:
+    status: 422
+    message: Escolha o conjunto de destino ou "Sem conjunto".
+  dataset_not_found:
+    status: 422
+    message: O conjunto de destino não existe.
+  entry_rule_refused:
+    status: 422
+    message: As regras de entrada não aceitam este arquivo.
+  file_too_large:
+    status: 422
+    message: O arquivo passa do tamanho máximo.
+  quota_exceeded:
+    status: 422
+    message: O limite de uso da organização foi atingido.
+  removal_choices_missing:
+    status: 422
+    message: Escolha o que fazer com cada conta e cada link.
+  public_text_not_allowed:
+    status: 422
+    message: Este texto não pode ser publicado no link.
+  link_token_invalid:
+    status: 422
+    message: O link é inválido ou venceu. Peça outro.
+  mfa_code_invalid:
+    status: 422
+    message: Código incorreto ou já usado.
+  policy_above_ceiling:
+    status: 422
+    message: O tamanho máximo passa do teto da instalação.
+  rate_limited:
+    status: 429
+    message: Muitas tentativas. Aguarde e tente de novo.
+  mfa_attempts_exceeded:
+    status: 429
+    message: Tentativas esgotadas. Entre de novo.
+  email_unavailable:
+    status: 503
+    message: Esta instalação não envia e-mail. Fale com quem a administra.

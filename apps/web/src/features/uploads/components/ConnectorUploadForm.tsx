@@ -178,13 +178,13 @@ export function ConnectorUploadForm({
               </select>
             </div>
             {driveItemsState === 'idle' ? (
-              <div className="text-mono text-[11px] text-[var(--text-dim)]">Liste os itens do Drive para escolher arquivo ou pasta.</div>
+              <div className="text-mono text-[13px] text-[var(--text-dim)]">Liste os itens do Drive para escolher arquivo ou pasta.</div>
             ) : null}
             {driveItemsState === 'empty' ? (
-              <div className="text-mono text-[11px] text-[var(--text-dim)]">Nenhum item do Google Drive disponivel.</div>
+              <div className="text-mono text-[13px] text-[var(--text-dim)]">Nenhum item do Google Drive disponivel.</div>
             ) : null}
             {driveItemsState === 'error' ? (
-              <div className="text-mono text-[11px] text-[var(--signal-red)]">Nao foi possivel listar itens do Google Drive.</div>
+              <div className="text-mono text-[13px] text-[var(--signal-red)]">Nao foi possivel listar itens do Google Drive.</div>
             ) : null}
           </div>
         ) : (
@@ -220,12 +220,12 @@ export function ConnectorUploadForm({
         </div>
       </div>
 
-      <div className="text-mono text-[11px] text-[var(--text-dim)]">
+      <div className="text-mono text-[13px] text-[var(--text-dim)]">
         Perfis e segredos ficam no backend; a UI nunca exibe tokens internos, bucket/key completo ou headers sensiveis retornados.
       </div>
 
       {connectorProfileState === 'error' ? (
-        <div className="text-mono text-[11px] text-[var(--signal-red)]">Nao foi possivel carregar perfis de conectores.</div>
+        <div className="text-mono text-[13px] text-[var(--signal-red)]">Nao foi possivel carregar perfis de conectores.</div>
       ) : null}
 
       <FlowReadout flowState={flowState} flowError={flowError} flowSummary={flowSummary} />

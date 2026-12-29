@@ -9,7 +9,7 @@ module Api
           return render_api_error(code: "access_denied", message: "Acesso negado para esta operacao.", status: :forbidden)
         end
 
-        invite, raw_token = OrganizationInvite.issue!(
+        invite, = OrganizationInvite.issue!(
           organization: current_organization,
           email: invite_params[:email],
           role: invite_params[:role],
@@ -26,9 +26,7 @@ module Api
           metadata: { organization_id: current_organization.id, invite_id: invite.id, role: invite.role }
         )
 
-        payload = OrganizationInviteSerializer.new(invite).serializable_hash
-        payload[:debug_invite_token] = raw_token unless Rails.env.production?
-        render_success(data: payload, status: :created)
+        render_success(data: OrganizationInviteSerializer.new(invite).serializable_hash, status: :created)
       end
 
       def accept

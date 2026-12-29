@@ -1,0 +1,1790 @@
+paths:
+  /registrations:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: createRegistration
+      summary: Pedir cadastro por e-mail
+      x-access:
+        who: public
+        role: null
+        scope: null
+        mfa: none
+      x-audit: null
+      security: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  maxLength: 254
+            example:
+              email: pessoa@example.com
+      responses:
+        '202':
+          description: Mesma resposta para e-mail novo ou existente
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - status
+                    properties:
+                      status:
+                        type: string
+                        enum:
+                          - sent
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  status: sent
+                meta:
+                  request_id: req_7c1e42
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: email
+                        reason: invalid
+        '429':
+          description: Limite atingido
+          headers:
+            Retry-After:
+              description: Segundos até a próxima tentativa.
+              schema:
+                type: integer
+                minimum: 1
+          x-error-codes:
+            - rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: rate_limited
+                  message: Muitas tentativas. Aguarde e tente de novo.
+                  request_id: req_7c1e42
+        '503':
+          description: Serviço indisponível
+          x-error-codes:
+            - email_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: email_unavailable
+                  message: Esta instalação não envia e-mail. Fale com quem a administra.
+                  request_id: req_7c1e42
+  /email-verifications:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: createEmailVerification
+      summary: Definir a senha e abrir a organização
+      x-access:
+        who: public
+        role: null
+        scope: null
+        mfa: none
+      x-audit: session.started
+      security: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - token
+                - name
+                - organization_name
+                - password
+              properties:
+                token:
+                  type: string
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                organization_name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                password:
+                  type: string
+                  minLength: 12
+                  maxLength: 128
+                  format: password
+            example:
+              token: token-de-exemplo
+              name: Marina Teste
+              organization_name: Organização Exemplo
+              password: senha-de-exemplo
+      responses:
+        '201':
+          description: Conta verificada, organização criada e sessão aberta
+          headers:
+            Set-Cookie:
+              description: Cookie de sessão HttpOnly, SameSite e, fora do local, Secure.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/Session'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  id: sess_19cd02
+                  expires_at: '2026-12-27T01:20:00Z'
+                  mfa_confirmed_at: null
+                  csrf_token: csrf-exemplo
+                meta:
+                  request_id: req_7c1e42
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+            - link_token_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: password
+                        reason: too_short
+        '429':
+          description: Limite atingido
+          headers:
+            Retry-After:
+              description: Segundos até a próxima tentativa.
+              schema:
+                type: integer
+                minimum: 1
+          x-error-codes:
+            - rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: rate_limited
+                  message: Muitas tentativas. Aguarde e tente de novo.
+                  request_id: req_7c1e42
+  /session:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: createSession
+      summary: Entrar
+      x-access:
+        who: public
+        role: null
+        scope: null
+        mfa: none
+      x-audit: session.started
+      security: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - email
+                - password
+              properties:
+                email:
+                  type: string
+                password:
+                  type: string
+                  format: password
+            example:
+              email: pessoa@example.com
+              password: senha-de-exemplo
+      responses:
+        '201':
+          description: Sessão aberta, ou desafio do segundo fator sem sessão
+          headers:
+            Set-Cookie:
+              description: Cookie de sessão HttpOnly, SameSite e, fora do local, Secure.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - session
+                      - mfa_challenge
+                    properties:
+                      session:
+                        nullable: true
+                        allOf:
+                          - $ref: '#/schemas/Session'
+                      mfa_challenge:
+                        nullable: true
+                        allOf:
+                          - type: object
+                            additionalProperties: false
+                            required:
+                              - id
+                              - expires_at
+                            properties:
+                              id:
+                                $ref: ../components/common.yaml#/schemas/Id
+                              expires_at:
+                                type: string
+                                format: date-time
+                    description: Exatamente um dos dois vem preenchido.
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  session: null
+                  mfa_challenge:
+                    id: mfach_40aa19
+                    expires_at: '2026-12-26T13:25:00Z'
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          description: Sem sessão ou credencial válida
+          x-error-codes:
+            - invalid_credentials
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: invalid_credentials
+                  message: E-mail ou senha incorretos.
+                  request_id: req_7c1e42
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: email
+                        reason: required
+        '429':
+          description: Limite atingido
+          headers:
+            Retry-After:
+              description: Segundos até a próxima tentativa.
+              schema:
+                type: integer
+                minimum: 1
+          x-error-codes:
+            - rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: rate_limited
+                  message: Muitas tentativas. Aguarde e tente de novo.
+                  request_id: req_7c1e42
+    get:
+      operationId: getSession
+      summary: Conferir a sessão
+      x-access:
+        who: session
+        role: operator
+        scope: null
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Sessão válida
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/Session'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  id: sess_19cd02
+                  expires_at: '2026-12-27T01:20:00Z'
+                  mfa_confirmed_at: null
+                  csrf_token: csrf-exemplo
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - session_required
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: session_required
+                  message: Esta ação exige uma pessoa com sessão.
+                  request_id: req_7c1e42
+    delete:
+      operationId: deleteSession
+      summary: Sair
+      x-access:
+        who: session
+        role: operator
+        scope: null
+        mfa: none
+      x-audit: session.ended
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      responses:
+        '204':
+          description: Sessão encerrada no servidor
+          headers:
+            Clear-Site-Data:
+              description: '"cache", "storage"'
+              schema:
+                type: string
+            Set-Cookie:
+              description: Cookie de sessão HttpOnly, SameSite e, fora do local, Secure.
+              schema:
+                type: string
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: session_required
+                  message: Esta ação exige uma pessoa com sessão.
+                  request_id: req_7c1e42
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+  /me:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: getMe
+      summary: Pessoa, organização, papel e acesso a dados reais
+      x-access:
+        who: session
+        role: operator
+        scope: null
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: Quem está na sessão
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/Me'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  person:
+                    id: user_3b90aa
+                    name: Marina Teste
+                    email: marina@example.com
+                  organization:
+                    id: org_8812fe
+                    name: Organização Exemplo
+                  role: admin
+                  real_data:
+                    granted: true
+                    expires_at: '2027-01-25T13:20:00Z'
+                  mfa:
+                    enabled: true
+                    required: false
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - session_required
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: session_required
+                  message: Esta ação exige uma pessoa com sessão.
+                  request_id: req_7c1e42
+  /mfa/challenges/{id}/verify:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: verifyMfaChallenge
+      summary: Concluir a entrada com o segundo fator
+      description: 'Até 5 tentativas por desafio. Desafio vencido ou inexistente: 404.'
+      x-access:
+        who: public
+        role: null
+        scope: null
+        mfa: none
+      x-audit: session.started
+      security: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - code
+              properties:
+                code:
+                  type: string
+                  minLength: 6
+                  maxLength: 32
+                  description: Código do aplicativo ou de recuperação.
+            example:
+              code: '000000'
+      responses:
+        '201':
+          description: Sessão aberta
+          headers:
+            Set-Cookie:
+              description: Cookie de sessão HttpOnly, SameSite e, fora do local, Secure.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/Session'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  id: sess_19cd02
+                  expires_at: '2026-12-27T01:20:00Z'
+                  mfa_confirmed_at: '2026-12-26T13:20:00Z'
+                  csrf_token: csrf-exemplo
+                meta:
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - mfa_code_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: mfa_code_invalid
+                  message: Código incorreto ou já usado.
+                  request_id: req_7c1e42
+        '429':
+          description: Limite atingido
+          headers:
+            Retry-After:
+              description: Segundos até a próxima tentativa.
+              schema:
+                type: integer
+                minimum: 1
+          x-error-codes:
+            - mfa_attempts_exceeded
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: mfa_attempts_exceeded
+                  message: Tentativas esgotadas. Entre de novo.
+                  request_id: req_7c1e42
+  /mfa/confirmation:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: confirmMfa
+      summary: Confirmar o segundo fator (MFA recente)
+      x-access:
+        who: session
+        role: operator
+        scope: null
+        mfa: active
+      x-audit: null
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - code
+              properties:
+                code:
+                  type: string
+                  minLength: 6
+                  maxLength: 32
+                  description: Código do aplicativo ou de recuperação.
+            example:
+              code: '000000'
+      responses:
+        '200':
+          description: Confirmado por 10 minutos
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - confirmed_at
+                      - valid_until
+                    properties:
+                      confirmed_at:
+                        type: string
+                        format: date-time
+                      valid_until:
+                        type: string
+                        format: date-time
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  confirmed_at: '2026-12-26T13:20:00Z'
+                  valid_until: '2026-12-26T13:30:00Z'
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - mfa_required
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: mfa_required
+                  message: Ative o segundo fator para fazer isto.
+                  request_id: req_7c1e42
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - mfa_code_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: mfa_code_invalid
+                  message: Código incorreto ou já usado.
+                  request_id: req_7c1e42
+        '429':
+          description: Limite atingido
+          headers:
+            Retry-After:
+              description: Segundos até a próxima tentativa.
+              schema:
+                type: integer
+                minimum: 1
+          x-error-codes:
+            - mfa_attempts_exceeded
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: mfa_attempts_exceeded
+                  message: Tentativas esgotadas. Entre de novo.
+                  request_id: req_7c1e42
+  /mfa/enrollment:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: startMfaEnrollment
+      summary: Começar a ativar ou trocar o fator
+      description: Com fator já ativo é uma troca e exige MFA recente.
+      x-access:
+        who: session
+        role: operator
+        scope: null
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - password
+              properties:
+                password:
+                  type: string
+                  format: password
+            example:
+              password: senha-de-exemplo
+      responses:
+        '201':
+          description: Segredo para o aplicativo, ainda sem efeito
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - secret
+                      - otpauth_uri
+                      - expires_at
+                    properties:
+                      secret:
+                        type: string
+                        nullable: true
+                      otpauth_uri:
+                        type: string
+                        nullable: true
+                      expires_at:
+                        type: string
+                        format: date-time
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  secret: SEGREDO-DE-EXEMPLO
+                  otpauth_uri: otpauth://totp/StreamGate:exemplo
+                  expires_at: '2026-12-26T13:30:00Z'
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - session_required
+            - csrf_invalid
+            - recent_mfa_required
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: session_required
+                  message: Esta ação exige uma pessoa com sessão.
+                  request_id: req_7c1e42
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+        '429':
+          description: Limite atingido
+          headers:
+            Retry-After:
+              description: Segundos até a próxima tentativa.
+              schema:
+                type: integer
+                minimum: 1
+          x-error-codes:
+            - rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: rate_limited
+                  message: Muitas tentativas. Aguarde e tente de novo.
+                  request_id: req_7c1e42
+  /mfa/enrollment/confirm:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: confirmMfaEnrollment
+      summary: Ativar o fator
+      x-access:
+        who: session
+        role: operator
+        scope: null
+        mfa: none
+      x-audit: mfa.changed
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - code
+              properties:
+                code:
+                  type: string
+                  minLength: 6
+                  maxLength: 32
+                  description: Código do aplicativo ou de recuperação.
+            example:
+              code: '000000'
+      responses:
+        '200':
+          description: Códigos de recuperação, mostrados uma vez
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - recovery_codes
+                      - confirmed_at
+                    properties:
+                      recovery_codes:
+                        type: array
+                        items:
+                          type: string
+                        minItems: 1
+                        nullable: true
+                      confirmed_at:
+                        type: string
+                        format: date-time
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  recovery_codes:
+                    - exemplo-01
+                    - exemplo-02
+                  confirmed_at: '2026-12-26T13:20:00Z'
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: session_required
+                  message: Esta ação exige uma pessoa com sessão.
+                  request_id: req_7c1e42
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - mfa_code_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: mfa_code_invalid
+                  message: Código incorreto ou já usado.
+                  request_id: req_7c1e42
+        '429':
+          description: Limite atingido
+          headers:
+            Retry-After:
+              description: Segundos até a próxima tentativa.
+              schema:
+                type: integer
+                minimum: 1
+          x-error-codes:
+            - mfa_attempts_exceeded
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: mfa_attempts_exceeded
+                  message: Tentativas esgotadas. Entre de novo.
+                  request_id: req_7c1e42
+  /mfa/recovery-codes:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: regenerateRecoveryCodes
+      summary: Gerar novos códigos de recuperação
+      x-access:
+        who: session
+        role: operator
+        scope: null
+        mfa: recent
+      x-audit: mfa.changed
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      responses:
+        '200':
+          description: Os códigos antigos deixam de valer
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - recovery_codes
+                      - confirmed_at
+                    properties:
+                      recovery_codes:
+                        type: array
+                        items:
+                          type: string
+                        minItems: 1
+                        nullable: true
+                      confirmed_at:
+                        type: string
+                        format: date-time
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  recovery_codes:
+                    - exemplo-01
+                    - exemplo-02
+                  confirmed_at: '2026-12-26T13:20:00Z'
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - recent_mfa_required
+            - mfa_required
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: recent_mfa_required
+                  message: Confirme o segundo fator para continuar.
+                  request_id: req_7c1e42
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+  /mfa:
+    servers:
+      - url: http://localhost:23000/api/v1
+    delete:
+      operationId: disableMfa
+      summary: Desativar o segundo fator
+      x-access:
+        who: session
+        role: operator
+        scope: null
+        mfa: recent
+      x-audit: mfa.changed
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      responses:
+        '204':
+          description: Fator desativado
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - recent_mfa_required
+            - mfa_required
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: recent_mfa_required
+                  message: Confirme o segundo fator para continuar.
+                  request_id: req_7c1e42
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+  /password/reset:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: startPasswordReset
+      summary: Pedir redefinição de senha
+      x-access:
+        who: public
+        role: null
+        scope: null
+        mfa: none
+      x-audit: null
+      security: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - email
+              properties:
+                email:
+                  type: string
+                  maxLength: 254
+            example:
+              email: pessoa@example.com
+      responses:
+        '202':
+          description: Mesma resposta para e-mail conhecido ou não
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: object
+                    additionalProperties: false
+                    required:
+                      - status
+                    properties:
+                      status:
+                        type: string
+                        enum:
+                          - sent
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  status: sent
+                meta:
+                  request_id: req_7c1e42
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: email
+                        reason: invalid
+        '429':
+          description: Limite atingido
+          headers:
+            Retry-After:
+              description: Segundos até a próxima tentativa.
+              schema:
+                type: integer
+                minimum: 1
+          x-error-codes:
+            - rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: rate_limited
+                  message: Muitas tentativas. Aguarde e tente de novo.
+                  request_id: req_7c1e42
+        '503':
+          description: Serviço indisponível
+          x-error-codes:
+            - email_unavailable
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: email_unavailable
+                  message: Esta instalação não envia e-mail. Fale com quem a administra.
+                  request_id: req_7c1e42
+  /password/reset/confirm:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: finishPasswordReset
+      summary: Definir a nova senha
+      x-access:
+        who: public
+        role: null
+        scope: null
+        mfa: none
+      x-audit: session.ended
+      security: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - token
+                - password
+              properties:
+                token:
+                  type: string
+                password:
+                  type: string
+                  minLength: 12
+                  maxLength: 128
+                  format: password
+            example:
+              token: token-de-exemplo
+              password: senha-de-exemplo
+      responses:
+        '204':
+          description: Senha trocada e todas as sessões encerradas
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+            - link_token_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: password
+                        reason: too_short
+        '429':
+          description: Limite atingido
+          headers:
+            Retry-After:
+              description: Segundos até a próxima tentativa.
+              schema:
+                type: integer
+                minimum: 1
+          x-error-codes:
+            - rate_limited
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: rate_limited
+                  message: Muitas tentativas. Aguarde e tente de novo.
+                  request_id: req_7c1e42
+  /service-accounts:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: listServiceAccounts
+      summary: Listar contas de serviço
+      x-access:
+        who: session
+        role: admin
+        scope: null
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Cursor
+        - $ref: ../components/common.yaml#/parameters/Limit
+      responses:
+        '200':
+          description: Contas da organização, sem token
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/schemas/ServiceAccount'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/ListMeta
+              example:
+                data:
+                  - id: sac_51be07
+                    name: Carga noturna
+                    scopes:
+                      - arquivos:enviar
+                      - arquivos:ler
+                    status: active
+                    expires_at: '2027-03-26T13:20:00Z'
+                    created_by:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    responsible:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    last_used_at: null
+                    previous_token_valid_until: null
+                    created_at: '2026-12-26T13:20:00Z'
+                meta:
+                  request_id: req_7c1e42
+                  total: 1
+                  next_cursor: null
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - session_required
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+    post:
+      operationId: createServiceAccount
+      summary: Criar conta de serviço
+      description: 'Com dados:baixar_reais vale a política de concessão de dado real: quem cria precisa ter o acesso
+        naquele momento e MFA recente.'
+      x-access:
+        who: session
+        role: admin
+        scope: null
+        mfa: active
+      x-audit: service_account.created
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - name
+                - scopes
+              properties:
+                name:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+                scopes:
+                  type: array
+                  items:
+                    $ref: ../components/common.yaml#/schemas/Scope
+                  minItems: 1
+                  uniqueItems: true
+                expires_in_days:
+                  type: integer
+                  minimum: 1
+                  maximum: 365
+                  default: 90
+            example:
+              name: Carga noturna
+              scopes:
+                - arquivos:enviar
+                - arquivos:ler
+              expires_in_days: 90
+      responses:
+        '201':
+          description: Conta criada; o token aparece só aqui
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/ServiceAccountWithToken'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  service_account:
+                    id: sac_51be07
+                    name: Carga noturna
+                    scopes:
+                      - arquivos:enviar
+                      - arquivos:ler
+                    status: active
+                    expires_at: '2027-03-26T13:20:00Z'
+                    created_by:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    responsible:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    last_used_at: null
+                    previous_token_valid_until: null
+                    created_at: '2026-12-26T13:20:00Z'
+                  token: sgk_EXEMPLO
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - mfa_required
+            - session_required
+            - csrf_invalid
+            - recent_mfa_required
+            - real_data_required
+            - real_data_expired
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: scopes
+                        reason: required
+  /service-accounts/{id}/rotate:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: rotateServiceAccount
+      summary: Trocar a chave
+      x-access:
+        who: session
+        role: admin
+        scope: null
+        mfa: active
+      x-audit: service_account.rotated
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: []
+              properties:
+                expires_in_days:
+                  type: integer
+                  minimum: 1
+                  maximum: 365
+                  default: 90
+            example:
+              expires_in_days: 90
+      responses:
+        '200':
+          description: Token novo; o anterior vale por uma sobreposição curta
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/ServiceAccountWithToken'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  service_account:
+                    id: sac_51be07
+                    name: Carga noturna
+                    scopes:
+                      - arquivos:enviar
+                      - arquivos:ler
+                    status: active
+                    expires_at: '2027-03-26T13:20:00Z'
+                    created_by:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    responsible:
+                      id: user_3b90aa
+                      name: Marina Teste
+                    last_used_at: null
+                    previous_token_valid_until: '2026-12-26T14:20:00Z'
+                    created_at: '2026-12-26T13:20:00Z'
+                  token: sgk_EXEMPLO
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - mfa_required
+            - session_required
+            - csrf_invalid
+            - recent_mfa_required
+            - real_data_required
+            - real_data_expired
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          description: Conflito com a situação atual
+          x-error-codes:
+            - service_account_not_active
+            - idempotency_key_reused
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: service_account_not_active
+                  message: A conta de serviço está vencida ou revogada.
+                  request_id: req_7c1e42
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: expires_in_days
+                        reason: out_of_range
+  /service-accounts/{id}:
+    servers:
+      - url: http://localhost:23000/api/v1
+    delete:
+      operationId: revokeServiceAccount
+      summary: Revogar a conta
+      x-access:
+        who: session
+        role: admin
+        scope: null
+        mfa: active
+      x-audit: service_account.revoked
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/Id
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      responses:
+        '204':
+          description: A chave deixa de valer na requisição seguinte
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - mfa_required
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '404':
+          $ref: ../components/common.yaml#/responses/NotFound
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+schemas:
+  Session:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - expires_at
+      - mfa_confirmed_at
+      - csrf_token
+    properties:
+      id:
+        $ref: ../components/common.yaml#/schemas/Id
+      expires_at:
+        type: string
+        format: date-time
+      mfa_confirmed_at:
+        type: string
+        format: date-time
+        description: MFA recente vale 10 minutos a partir daqui.
+        nullable: true
+      csrf_token:
+        type: string
+  Me:
+    type: object
+    additionalProperties: false
+    required:
+      - person
+      - organization
+      - role
+      - real_data
+      - mfa
+    properties:
+      person:
+        type: object
+        additionalProperties: false
+        required:
+          - id
+          - name
+          - email
+        properties:
+          id:
+            $ref: ../components/common.yaml#/schemas/Id
+          name:
+            type: string
+          email:
+            type: string
+      organization:
+        type: object
+        additionalProperties: false
+        required:
+          - id
+          - name
+        properties:
+          id:
+            $ref: ../components/common.yaml#/schemas/Id
+          name:
+            type: string
+      role:
+        $ref: ../components/common.yaml#/schemas/Role
+      real_data:
+        $ref: ../components/common.yaml#/schemas/RealData
+      mfa:
+        type: object
+        additionalProperties: false
+        required:
+          - enabled
+          - required
+        properties:
+          enabled:
+            type: boolean
+          required:
+            type: boolean
+            description: A organização exige o segundo fator de todos.
+  ServiceAccount:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - name
+      - scopes
+      - status
+      - expires_at
+      - created_by
+      - responsible
+      - last_used_at
+      - previous_token_valid_until
+      - created_at
+    properties:
+      id:
+        $ref: ../components/common.yaml#/schemas/Id
+      name:
+        type: string
+      scopes:
+        type: array
+        items:
+          $ref: ../components/common.yaml#/schemas/Scope
+      status:
+        type: string
+        enum:
+          - active
+          - expired
+          - revoked
+      expires_at:
+        type: string
+        format: date-time
+        description: Com dados:baixar_reais é também o prazo do acesso real.
+      created_by:
+        $ref: ../components/common.yaml#/schemas/Person
+      responsible:
+        $ref: ../components/common.yaml#/schemas/Person
+      last_used_at:
+        type: string
+        format: date-time
+        nullable: true
+      previous_token_valid_until:
+        type: string
+        format: date-time
+        description: Fim da sobreposição depois da troca.
+        nullable: true
+      created_at:
+        type: string
+        format: date-time
+  ServiceAccountWithToken:
+    type: object
+    additionalProperties: false
+    required:
+      - service_account
+      - token
+    properties:
+      service_account:
+        $ref: '#/schemas/ServiceAccount'
+      token:
+        type: string
+        pattern: ^sgk_
+        description: Mostrado uma vez; null na repetição com a mesma Idempotency-Key.
+        nullable: true

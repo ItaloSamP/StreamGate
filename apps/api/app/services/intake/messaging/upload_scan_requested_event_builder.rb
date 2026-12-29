@@ -24,6 +24,7 @@ module Messaging
         job_id: job.id,
         payload: {
           scan_id: scan.id,
+          attempt: job.attempt,
           storage_key: upload.storage_key,
           checksum_sha256: upload.checksum_sha256,
           content_type: upload.content_type,

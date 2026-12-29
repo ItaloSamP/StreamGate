@@ -1,0 +1,604 @@
+paths:
+  /audit:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: queryAudit
+      summary: Consultar a trilha
+      x-access:
+        who: session
+        role: reviewer
+        scope: null
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+      parameters:
+        - name: from
+          in: query
+          schema:
+            type: string
+            format: date-time
+            description: Início do período, com fuso.
+        - name: to
+          in: query
+          schema:
+            type: string
+            format: date-time
+            description: Fim do período, com fuso.
+        - name: kind
+          in: query
+          schema:
+            $ref: '#/schemas/AuditKind'
+        - name: actor
+          in: query
+          schema:
+            type: string
+            description: ID do autor ou "system".
+        - name: resource
+          in: query
+          schema:
+            $ref: ../components/common.yaml#/schemas/Id
+        - $ref: ../components/common.yaml#/parameters/Cursor
+        - $ref: ../components/common.yaml#/parameters/Limit
+      responses:
+        '200':
+          description: Registros do filtro, do mais novo ao mais antigo
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/schemas/AuditEvent'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/ListMeta
+              example:
+                data:
+                  - id: audit_90ac11
+                    seq: 812
+                    occurred_at: '2026-12-26T13:20:00Z'
+                    action: file.released
+                    actor:
+                      kind: member
+                      id: user_3b90aa
+                      name: Marina Teste
+                    resource:
+                      type: file
+                      id: fil_2f8a91
+                      name: vendas.csv
+                    reason: Conferido com a filial
+                    rule: null
+                    changes:
+                      - field: status
+                        before: held
+                        after: promoting
+                meta:
+                  request_id: req_7c1e42
+                  total: 1
+                  next_cursor: null
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - session_required
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: kind
+                        reason: unknown_value
+  /audit/export:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: exportAudit
+      summary: Exportar a trilha filtrada
+      x-access:
+        who: session
+        role: reviewer
+        scope: null
+        mfa: none
+      x-audit: audit.exported
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+                - from
+                - to
+              properties:
+                from:
+                  type: string
+                  format: date-time
+                  description: Início do período, com fuso.
+                to:
+                  type: string
+                  format: date-time
+                  description: Fim do período, com fuso.
+                kind:
+                  $ref: '#/schemas/AuditKind'
+                actor:
+                  type: string
+                  description: ID do autor ou "system".
+                resource:
+                  $ref: ../components/common.yaml#/schemas/Id
+            example:
+              from: '2026-12-01T00:00:00-03:00'
+              to: '2026-12-26T23:59:59-03:00'
+              kind: held_decisions
+      responses:
+        '200':
+          description: CSV só com o filtrado, sem fórmula executável
+          content:
+            text/csv:
+              schema:
+                type: string
+              example: 'seq,quando,autor,acao,recurso
+
+                812,2026-12-26T13:20:00Z,Marina Teste,file.released,fil_2f8a91
+
+                '
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '409':
+          $ref: ../components/common.yaml#/responses/IdempotencyConflict
+        '422':
+          description: Entrada recusada
+          x-error-codes:
+            - validation_failed
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: validation_failed
+                  message: Confira os campos indicados.
+                  request_id: req_7c1e42
+                  details:
+                    fields:
+                      - field: from
+                        reason: required
+  /audit/verification:
+    servers:
+      - url: http://localhost:23000/api/v1
+    get:
+      operationId: getAuditVerification
+      summary: Ver a última verificação
+      x-access:
+        who: session
+        role: reviewer
+        scope: null
+        mfa: none
+      x-audit: null
+      security:
+        - sessionCookie: []
+      responses:
+        '200':
+          description: never quando ainda não houve verificação
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/AuditVerification'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  status: intact
+                  checked_at: '2026-12-26T13:20:00Z'
+                  from_seq: 1
+                  to_seq: 812
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - session_required
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+  /audit/verify:
+    servers:
+      - url: http://localhost:23000/api/v1
+    post:
+      operationId: verifyAudit
+      summary: Verificar a trilha agora
+      x-access:
+        who: session
+        role: reviewer
+        scope: null
+        mfa: none
+      x-audit: audit.verified
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: ../components/common.yaml#/parameters/IdempotencyKey
+        - $ref: ../components/common.yaml#/parameters/CsrfToken
+      responses:
+        '202':
+          description: Verificação iniciada
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                  - meta
+                properties:
+                  data:
+                    $ref: '#/schemas/AuditVerification'
+                  meta:
+                    $ref: ../components/common.yaml#/schemas/Meta
+              example:
+                data:
+                  status: running
+                  checked_at: null
+                  from_seq: null
+                  to_seq: null
+                meta:
+                  request_id: req_7c1e42
+        '401':
+          $ref: ../components/common.yaml#/responses/SessionUnauthorized
+        '403':
+          description: Ação não permitida
+          x-error-codes:
+            - forbidden
+            - session_required
+            - csrf_invalid
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: forbidden
+                  message: Seu papel não permite esta ação.
+                  request_id: req_7c1e42
+        '409':
+          description: Conflito com a situação atual
+          x-error-codes:
+            - verification_in_progress
+            - idempotency_key_reused
+          content:
+            application/json:
+              schema:
+                $ref: ../components/common.yaml#/schemas/Error
+              example:
+                error:
+                  code: verification_in_progress
+                  message: Já há uma verificação da trilha em andamento.
+                  request_id: req_7c1e42
+schemas:
+  AuditAction:
+    type: string
+    enum:
+      - file.uploaded
+      - file.imported
+      - file.released
+      - file.rejected
+      - file.content_purged
+      - file.retried
+      - file.rescan_requested
+      - file.preview_viewed
+      - record.revealed
+      - file.download_url_issued
+      - file.delivered
+      - file.held
+      - file.infected
+      - file.failed
+      - file.retention_expired
+      - alert.auto_resolved
+      - session.started
+      - session.ended
+      - real_data.granted
+      - real_data.revoked
+      - real_data.expired
+      - member.role_changed
+      - member.invited
+      - member.removed
+      - member.suspended
+      - member.reactivated
+      - member.invite_reissued
+      - mfa.changed
+      - service_account.created
+      - service_account.rotated
+      - service_account.revoked
+      - service_account.assumed
+      - link.created
+      - link.rotated
+      - link.revoked
+      - link.copied
+      - link.assumed
+      - entry_policy.changed
+      - limit.changed
+      - schema_policy.changed
+      - contract.proposed
+      - contract.activated
+      - contract.rejected
+      - connector.created
+      - connector.updated
+      - connector.removed
+      - schedule.created
+      - schedule.updated
+      - schedule.run_requested
+      - schedule.paused
+      - schedule.resumed
+      - schedule.closed
+      - destination.created
+      - destination.updated
+      - destination.removed
+      - webhook.created
+      - webhook.updated
+      - webhook.removed
+      - delivery.resent
+      - replay.requested
+      - replay.approved
+      - replay.executed
+      - request.answered
+      - alert.resolved
+      - audit.exported
+      - audit.verified
+    description: Igual a audit/actions.yaml.
+  AuditKind:
+    type: string
+    enum:
+      - file
+      - automatic
+      - access
+      - accounts_links
+      - rules
+      - integration
+      - support
+      - held_decisions
+      - file.uploaded
+      - file.imported
+      - file.released
+      - file.rejected
+      - file.content_purged
+      - file.retried
+      - file.rescan_requested
+      - file.preview_viewed
+      - record.revealed
+      - file.download_url_issued
+      - file.delivered
+      - file.held
+      - file.infected
+      - file.failed
+      - file.retention_expired
+      - alert.auto_resolved
+      - session.started
+      - session.ended
+      - real_data.granted
+      - real_data.revoked
+      - real_data.expired
+      - member.role_changed
+      - member.invited
+      - member.removed
+      - member.suspended
+      - member.reactivated
+      - member.invite_reissued
+      - mfa.changed
+      - service_account.created
+      - service_account.rotated
+      - service_account.revoked
+      - service_account.assumed
+      - link.created
+      - link.rotated
+      - link.revoked
+      - link.copied
+      - link.assumed
+      - entry_policy.changed
+      - limit.changed
+      - schema_policy.changed
+      - contract.proposed
+      - contract.activated
+      - contract.rejected
+      - connector.created
+      - connector.updated
+      - connector.removed
+      - schedule.created
+      - schedule.updated
+      - schedule.run_requested
+      - schedule.paused
+      - schedule.resumed
+      - schedule.closed
+      - destination.created
+      - destination.updated
+      - destination.removed
+      - webhook.created
+      - webhook.updated
+      - webhook.removed
+      - delivery.resent
+      - replay.requested
+      - replay.approved
+      - replay.executed
+      - request.answered
+      - alert.resolved
+      - audit.exported
+      - audit.verified
+    description: Ação, grupo ou filtro de audit/actions.yaml.
+  AuditEvent:
+    type: object
+    additionalProperties: false
+    required:
+      - id
+      - seq
+      - occurred_at
+      - action
+      - actor
+      - resource
+      - reason
+      - rule
+      - changes
+    properties:
+      id:
+        $ref: ../components/common.yaml#/schemas/Id
+      seq:
+        type: integer
+        minimum: 1
+      occurred_at:
+        type: string
+        format: date-time
+      action:
+        $ref: '#/schemas/AuditAction'
+      actor:
+        type: object
+        additionalProperties: false
+        required:
+          - kind
+          - id
+          - name
+        properties:
+          kind:
+            type: string
+            enum:
+              - member
+              - service_account
+              - link
+              - system
+          id:
+            nullable: true
+            allOf:
+              - $ref: ../components/common.yaml#/schemas/Id
+          name:
+            type: string
+            nullable: true
+      resource:
+        type: object
+        additionalProperties: false
+        required:
+          - type
+          - id
+          - name
+        properties:
+          type:
+            type: string
+            pattern: ^[a-z_]+$
+          id:
+            $ref: ../components/common.yaml#/schemas/Id
+          name:
+            type: string
+            nullable: true
+      reason:
+        type: string
+        nullable: true
+      rule:
+        type: string
+        description: Regra aplicada nas ações automáticas.
+        nullable: true
+      changes:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required:
+            - field
+            - before
+            - after
+          properties:
+            field:
+              type: string
+            before:
+              type: string
+              nullable: true
+            after:
+              type: string
+              nullable: true
+        description: 'Valor de contato nunca aparece: before e after vêm null.'
+  AuditVerification:
+    type: object
+    additionalProperties: false
+    required:
+      - status
+      - checked_at
+      - from_seq
+      - to_seq
+    properties:
+      status:
+        type: string
+        enum:
+          - never
+          - running
+          - intact
+          - tampered
+      checked_at:
+        type: string
+        format: date-time
+        nullable: true
+      from_seq:
+        type: integer
+        minimum: 0
+        nullable: true
+      to_seq:
+        type: integer
+        minimum: 0
+        nullable: true

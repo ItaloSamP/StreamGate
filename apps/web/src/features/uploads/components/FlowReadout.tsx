@@ -17,14 +17,14 @@ export function FlowReadout({
 }) {
   return (
     <>
-      <div className="rounded-lg border border-[var(--border)] bg-[color:rgb(255_255_255_/_0.02)] px-3 py-2 text-mono text-[11px] text-[var(--text-soft)]">
+      <div className="rounded-lg border border-[var(--border)] bg-[color:rgb(255_255_255_/_0.02)] px-3 py-2 text-mono text-[13px] text-[var(--text-soft)]">
         Etapa atual: {flowStepLabel(flowState)}
       </div>
 
-      {flowError ? <div className="text-mono text-[11px] text-[var(--signal-red)]">{flowError}</div> : null}
+      {flowError ? <div className="text-mono text-[13px] text-[var(--signal-red)]">{flowError}</div> : null}
 
       {flowSummary ? (
-        <div className="rounded-lg border border-[color:rgb(62_207_142_/_0.3)] bg-[color:rgb(62_207_142_/_0.08)] px-3 py-2 text-mono text-[11px] text-[var(--signal-green)]">
+        <div className="rounded-lg border border-[color:rgb(200_245_96_/_0.3)] bg-[color:rgb(200_245_96_/_0.08)] px-3 py-2 text-mono text-[13px] text-[var(--signal-green)]">
           {flowSummary.mode === 'public_link'
             ? `Link publico aceito: upload ${flowSummary.uploadId} e job ${flowSummary.jobId} criados${flowSummary.idempotent ? ' (idempotente).' : '.'}`
             : flowSummary.mode === 'connector'

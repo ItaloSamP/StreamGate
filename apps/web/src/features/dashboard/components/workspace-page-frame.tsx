@@ -1,54 +1,29 @@
 import type { ReactNode } from 'react'
-import { useNavigate } from 'react-router-dom'
 
-import { DashboardSurface } from '@/features/dashboard/components/dashboard-surface'
-import type { WorkspaceRoute } from '@/features/dashboard/components/workspace-config'
-import { useAuth } from '@/features/auth/auth-context'
-import { showSingletonToast } from '@/shared/lib/toast'
+import '@/features/dashboard/components/dashboard-surface.css'
+
+import { screenFor, type WorkspaceRoute } from '@/features/workspace/navigation'
+import { useTitleFocus } from '@/shared/hooks/use-title-focus'
 
 export function WorkspacePageFrame({
   pathname,
-  eyebrow,
-  title,
+  title = screenFor(pathname)?.label,
   children,
-  primaryActionLabel = '+ Upload',
-  secondaryActionLabel,
   alertStrip,
 }: {
   pathname: WorkspaceRoute
-  eyebrow: string
-  title: string
+  title?: string
   children: ReactNode
-  primaryActionLabel?: string
-  secondaryActionLabel?: string | null
   alertStrip?: ReactNode
 }) {
-  const navigate = useNavigate()
-  const { session, logout } = useAuth()
-
-  async function handleLogout() {
-    await logout()
-    showSingletonToast('info', 'Sessao encerrada. Voce voltou para a landpage.')
-    navigate('/', { replace: true })
-  }
+  const titleRef = useTitleFocus()
 
   return (
-    <main className="h-screen overflow-hidden bg-[#0a0a0a] text-foreground">
-      <DashboardSurface
-        profileName={session?.user.full_name ?? 'Operator'}
-        email={session?.user.email ?? 'operator@streamgate.local'}
-        role={session?.user.role ?? 'operator'}
-        onLogout={handleLogout}
-        pathname={pathname}
-        eyebrow={eyebrow}
-        title={title}
-        primaryActionLabel={primaryActionLabel}
-        secondaryActionLabel={secondaryActionLabel}
-        enableOperationalBadges={pathname === '/dashboard'}
-        alertStrip={alertStrip}
-      >
-        {children}
-      </DashboardSurface>
-    </main>
+    <>
+      <title>{`${title} · streamgate`}</title>
+      <h1 ref={titleRef} tabIndex={-1} data-testid="page-title" className="sg-page-title">{title}</h1>
+      {alertStrip}
+      {children}
+    </>
   )
 }

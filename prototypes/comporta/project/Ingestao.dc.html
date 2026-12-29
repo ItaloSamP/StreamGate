@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>streamgate, arquivos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+*{box-sizing:border-box}
+a{color:#C8F560}a:hover{color:#E4FFA8}
+button{font:inherit;cursor:pointer;color:inherit}
+input,textarea,select{font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:3px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.app{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.bare{min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.railw{flex:none;display:flex}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+main{padding:22px clamp(14px,3vw,40px) 90px;display:flex;flex-direction:column;gap:20px;min-width:0;flex:1}
+.stage{background:radial-gradient(900px 460px at 70% 40%,#0F3A40 0%,#08232A 46%,#061A1E 100%);border:1px solid rgba(143,179,174,.16);border-radius:24px;padding:clamp(16px,2.4vw,30px);box-shadow:0 30px 70px rgba(0,0,0,.4);position:relative}
+.h1{margin:0;font:800 clamp(23px,2.2vw,31px)/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere}
+.h2{margin:0;font:700 24px/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.h3{margin:0;font:700 17px/1.25 'Bricolage Grotesque',sans-serif}
+.sub{margin:0;color:#9FC0BB;font-size:16px}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px}
+.big{font:700 34px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.dim{color:#9FC0BB}
+.paper{background:#F6F9F7;color:#0C1F22;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);min-width:0}
+.paper a,.drawer a,.modal a{color:#0B5563}
+.paper .dim,.drawer .dim,.modal .dim{color:#4A6366}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.push{margin-left:auto}
+.btn{min-height:42px;border-radius:99px;border:1px solid transparent;padding:6px 18px;font-weight:600;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.sm{min-height:36px;padding:4px 14px;font-size:14px}
+.lime,.paper a.lime,.drawer a.lime,.modal a.lime{background:#C8F560;color:#041316}.lime:hover{background:#E4FFA8;color:#041316}
+.ink,.paper a.ink,.drawer a.ink,.modal a.ink{background:#071A1E;color:#fff}.ink:hover{background:#153238;color:#fff}
+.line{border-color:#B9C9C4;background:#fff;color:#0C1F22}.line:hover{border-color:#0C1F22}
+.paper a.line,.drawer a.line,.modal a.line{color:#0C1F22}
+.ghost,.paper .stage a.ghost{border-color:rgba(143,179,174,.34);color:#E6F2EE}.ghost:hover{background:rgba(200,245,96,.12);color:#fff}
+.danger{background:#8A1F12;color:#fff}
+.btn.off{background:#E2EAE7;color:#5C7174;border-color:#CBD8D4;cursor:not-allowed}
+.txt{background:none;border:0;padding:4px 0;font-weight:600;color:#0B5563;text-decoration:underline;text-underline-offset:3px}
+.stage .txt,.dark .txt{color:#C8F560}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22}
+.tag{display:inline-flex;align-items:center;gap:7px;border-radius:8px;padding:3px 10px;font-weight:600;font-size:14px;white-space:nowrap;background:#E2EAE7;color:#2F4C4F}
+.tag.ok{background:#DDF4E6;color:#0E5B37}.tag.hold{background:#FFEBCB;color:#6B4200}.tag.bad{background:#FFE1DC;color:#8A1F12}.tag.info{background:#E3ECFF;color:#173B8C}
+.tag:before{content:'';width:7px;height:7px;background:currentColor;border-radius:99px}
+.tag.bad:before{border-radius:1px}.tag.info:before{transform:rotate(45deg);border-radius:1px}.tag.ok:before{height:4px;width:9px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #CBD8D4;padding:0 6px;scrollbar-width:thin}
+.tab{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px 10px;color:#3A5052;font-weight:600}
+.tab.on{color:#0C1F22;border-color:#0C1F22}
+.chip{min-height:36px;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22;padding:4px 14px;font-size:14px}
+.chip.on{background:#071A1E;border-color:#071A1E;color:#fff}
+.stage .chip{background:rgba(230,242,238,.06);border-color:rgba(143,179,174,.3);color:#E6F2EE}
+.stage .chip.on{background:#C8F560;border-color:#C8F560;color:#041316}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label{font-weight:600}
+.inp{width:100%;min-height:44px;border:1px solid #B9C9C4;border-radius:10px;padding:8px 12px;background:#fff;color:#0C1F22}
+textarea.inp{min-height:88px;resize:vertical}
+.err{color:#8A1F12;font-weight:600;margin:0}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7;color:#0C1F22;margin:0}
+.note.hold{background:#FFEBCB;color:#4D3000}.note.bad{background:#FFE1DC;color:#6E170C}.note.ok{background:#DDF4E6;color:#0A4429}.note.info{background:#E3ECFF;color:#10275F}
+.code{margin:0;background:#071A1E;color:#D7F5EE;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.overlay{position:fixed;inset:0;background:rgba(2,10,12,.64);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.overlay.side{justify-content:flex-end;padding:0}
+.modal{width:min(480px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#F6F9F7;color:#0C1F22;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px;animation:rise .2s both;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.drawer{width:min(500px,100%);height:100%;overflow:auto;background:#F6F9F7;color:#0C1F22;padding:24px;display:flex;flex-direction:column;gap:16px;animation:slide .25s both}
+.drawer>*,.modal>*{flex:none}
+.pop{position:absolute;z-index:20;background:#fff;color:#0C1F22;border-radius:14px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.45);border:1px solid #CBD8D4;width:min(320px,86vw);display:flex;flex-direction:column;gap:6px;animation:rise .18s both}
+.anchor{position:relative;display:inline-block}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;z-index:70;width:max-content;max-width:calc(100vw - 24px);text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.scen{position:fixed;right:14px;bottom:14px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.scen-btn{min-height:36px;border-radius:99px;border:1px dashed rgba(143,179,174,.6);background:#0E282E;color:#CFE3DE;padding:4px 14px;font-size:14px}
+.scen-pop{background:#0E282E;border:1px solid rgba(143,179,174,.34);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;width:250px;max-height:70vh;overflow:auto;color:#E6F2EE}
+.scen-pop b{padding:4px 8px;font-size:14px;color:#9FC0BB}
+.scen-pop button{flex:none;text-align:left;background:none;border:0;border-radius:8px;padding:8px}
+.scen-pop button:hover{background:rgba(200,245,96,.12)}
+.scen-pop button.on{background:#C8F560;color:#041316;font-weight:600}
+.tbl{overflow-x:auto}
+.tr{display:grid;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #E2EAE7;min-height:56px}
+.tr.th{min-height:40px;border-top:0;color:#4A6366;font-weight:600;font-size:14px}
+.tr:not(.th):hover{background:#EDF1EE}
+.tr>*{min-width:0;overflow-wrap:anywhere}
+.name{background:none;border:0;padding:6px 0;text-align:left;font:500 14px 'IBM Plex Mono',monospace;color:#0C1F22;overflow-wrap:anywhere}
+.name:hover{color:#0B5563;text-decoration:underline}
+.check{width:24px;height:24px;flex:none;border-radius:6px;border:2px solid #6B8083;background:#fff;padding:0;font:700 14px/1 'IBM Plex Sans';color:#fff}
+.check[aria-checked="true"],.check[aria-checked="mixed"]{background:#071A1E;border-color:#071A1E}
+.kv{display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:6px 12px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;overflow-wrap:anywhere}
+.skel{border-radius:10px;background:linear-gradient(90deg,#10343A,#1A4A50,#10343A);background-size:200% 100%;animation:sk 1.4s linear infinite;height:18px}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes sk{to{background-position:-200% 0}}
+@keyframes flow{from{background-position:0 0}to{background-position:36px 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.app main{padding-bottom:96px}
+.app .toast{bottom:80px}
+.hide-sm{display:none!important}
+.drawer,.modal{padding:18px}
+.tag{white-space:normal;overflow-wrap:normal;word-break:normal}
+}
+.form a,.card a,.pop a{color:#0B5563}.card a.ink,.form a.ink{color:#fff}.card a.line,.form a.line{color:#0C1F22}
+.form .dim,.card .dim,.pop .dim{color:#4A6366}
+.form .txt,.card .txt{color:#0B5563}
+.paper{position:relative}
+.btn{min-height:44px}.btn.sm{min-height:40px}.x{width:44px;height:44px}
+.btn.falta{background:#FFF6E6;color:#5A3700;border:1px dashed #8A5A00}
+.stage .btn.falta{background:rgba(255,194,102,.1);color:#FFE3B5;border-color:#FFC266}
+.stage .err{color:#FFC1B8}
+.mono-c{font:500 14px 'IBM Plex Mono',monospace}
+.chip{min-height:40px}
+.vaz{font-style:normal;color:#9FC0BB}
+.scen-pop a{padding:8px;color:#C8F560}
+@media (max-width:640px){.btn.sm,.chip,.txt,.name{min-height:44px}.scen-pop button{min-height:44px}}
+.abre{cursor:pointer;min-height:44px;display:list-item;padding:11px 0;color:#C8F560;font-weight:600;width:max-content}
+#ne:focus{outline:none}#ne{scroll-margin-top:24px}
+.toast{pointer-events:none}
+.modal .end span,.modal .mono{overflow-wrap:anywhere}
+.app:has(.drawer,.modal) .scen{visibility:hidden}
+.hours{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:6px;height:180px;align-items:end;margin-top:22px}
+.hour{background:none;border:0;border-radius:10px;padding:4px 2px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;align-items:stretch;min-width:0}
+.hour:hover,.hour.on{background:rgba(200,245,96,.13)}
+.hour i{display:block;border-radius:4px}
+.hour small{font:14px 'IBM Plex Mono';color:#9FC0BB;text-align:center}
+.key{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px}
+.fc{grid-template-columns:28px minmax(200px,1.5fr) 200px minmax(150px,1.1fr) minmax(110px,.8fr) 104px 66px}
+.fc .tag{white-space:normal}
+.nm{display:block;font:500 14px 'IBM Plex Mono',monospace;overflow-wrap:anywhere;padding:6px 0}
+.paper a.nm{color:#0C1F22;text-decoration:none}.paper a.nm:hover{color:#0B5563;text-decoration:underline}
+.sob{display:none}
+.pop{max-height:60vh;overflow:auto}
+.pop .chip{flex:none;text-align:left}
+.end{border-top:1px solid #CBD8D4;padding:10px 0;display:flex;flex-direction:column;gap:6px}
+@media(max-width:1180px){.fc{grid-template-columns:28px minmax(0,1fr) auto}.fc>.hide-md{display:none}.tr.th.fc>*:not(.check):not(.ord){display:none}.sob{display:block;font-size:14px}}
+@media(max-width:640px){.hours{gap:2px;height:176px}.hour:nth-child(even) small{visibility:hidden}.hour small{margin:0 -8px}.fc{grid-template-columns:28px minmax(0,1fr)}.fc .st{grid-column:2}.tr.fc{gap:4px 12px}.tr.fc .check{align-self:start;margin-top:8px}}
+.barra{position:sticky;top:8px;z-index:4}
+.check{position:relative}.check::after{content:"";position:absolute;inset:-12px}
+@media (min-width:641px){.app .scen,.scen{left:8px;right:auto;bottom:14px;align-items:flex-start}.scen-btn{width:76px;padding:4px 0}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Ingestao" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="app">
+<div class="railw"><dc-import name="Rail" active="ingestao" hint-size="92px,100%"></dc-import></div>
+<div class="col"><dc-import name="Topo" hint-size="100%,74px"></dc-import>
+<main>
+  <dc-import name="Abas" sec="arquivos:lista" hint-size="100%,44px"></dc-import>
+  <section class="stage" aria-labelledby="t">
+    <div class="row">
+      <div style="flex:1 1 320px"><h1 id="t" class="h1">{{headline}}</h1><sc-if value="{{temSub}}" hint-placeholder-val="{{true}}"><p class="dim" style="margin:6px 0 0;font-size:16px">{{sub}}</p></sc-if></div>
+      <sc-if value="{{normal}}" hint-placeholder-val="{{true}}"><div class="row"><a class="btn lime" href="Envio.dc.html">Enviar do computador</a><a class="btn ghost" href="Conectores.dc.html?importar=1">Importar do Drive ou S3</a></div></sc-if>
+    </div>
+    <sc-if value="{{normal}}" hint-placeholder-val="{{false}}">
+      <div class="hours" role="group" aria-label="Arquivos de hoje por hora. Escolha uma hora para filtrar a lista">
+        <sc-for list="{{hours}}" as="h" hint-placeholder-count="3"><button class="{{h.cls}}" aria-pressed="{{h.sel}}" aria-label="{{h.aria}}" onClick="{{h.pick}}"><i style="{{h.stop}}"></i><i style="{{h.a}}"></i><i style="{{h.b}}"></i><i style="{{h.c}}"></i><small>{{h.h}}</small></button></sc-for>
+      </div>
+      <div class="row dim" style="margin-top:10px;gap:6px 18px;font-size:14px"><span><i class="key" style="background:#C8F560"></i>API e CLI</span><span><i class="key" style="background:#7FC8BC"></i>Conectores</span><span><i class="key" style="background:#3E7F7A"></i>Web e links</span><span><i class="key" style="background:#FFC266"></i>Hora com arquivo parado</span></div>
+    </sc-if>
+    <sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><div class="hours" aria-busy="true"><sc-for list="{{skels}}" as="k" hint-placeholder-count="3"><div class="skel" style="{{k.s}}"></div></sc-for></div></sc-if>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><div class="stack" style="margin-top:22px"><p class="dim" style="margin:0">Há quatro jeitos de fazer o primeiro arquivo chegar.</p><div class="row"><a class="btn lime" href="Envio.dc.html">Enviar do computador</a><a class="btn ghost" href="Links.dc.html?novo=1">Pedir por link</a><a class="btn ghost" href="Conectores.dc.html?importar=1">Importar do Drive ou S3</a><a class="btn ghost" href="Desenvolvedor.dc.html">Usar a CLI ou a API</a></div></div></sc-if>
+    <sc-if value="{{failed}}" hint-placeholder-val="{{false}}"><div class="note bad" style="margin-top:20px"><b>A lista não carregou.</b> O recebimento continua funcionando.<br><button class="btn ink" style="margin-top:10px" onClick="{{retry}}">Tentar de novo</button></div></sc-if>
+  </section>
+
+  <sc-if value="{{normal}}" hint-placeholder-val="{{false}}">
+  <section class="paper" aria-label="Arquivos">
+    <div class="row" style="padding:14px 16px 4px">
+      <sc-for list="{{views}}" as="v" hint-placeholder-count="3"><button class="{{v.cls}}" aria-pressed="{{v.sel}}" onClick="{{v.pick}}">{{v.label}}</button></sc-for>
+    </div>
+    <div class="row" style="padding:6px 16px 12px">
+      <label class="sr" for="q">Procurar por nome, ID ou resumo</label><input id="q" class="inp" style="flex:0 1 260px" placeholder="Nome, ID ou resumo" value="{{q}}" onInput="{{setQ}}">
+      <sc-for list="{{filters}}" as="f" hint-placeholder-count="4">
+        <div class="anchor"><button class="{{f.cls}}" aria-expanded="{{f.open}}" onClick="{{f.toggle}}">{{f.label}}</button>
+          <sc-if value="{{f.open}}" hint-placeholder-val="{{false}}"><div class="pop" role="group" aria-label="{{f.nome}}" style="left:0;top:44px;width:240px"><sc-for list="{{f.opts}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></sc-if></div>
+      </sc-for>
+      <sc-if value="{{filtered}}" hint-placeholder-val="{{false}}"><button class="txt" onClick="{{clear}}">Limpar filtros</button></sc-if>
+      <span class="push"></span>
+      <button class="btn sm line" onClick="{{copyUrl}}">Copiar endereço desta visão</button>
+      <div class="anchor hide-sm"><button class="btn sm line" onClick="{{popCols}}" aria-expanded="{{isCols}}">Colunas</button><sc-if value="{{isCols}}" hint-placeholder-val="{{false}}"><div class="pop" role="group" aria-label="Escolha duas colunas" style="right:0;top:44px;width:200px"><span class="dim">Duas por vez</span><sc-for list="{{colOpts}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" aria-pressed="{{o.sel}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></sc-if></div>
+      <button class="btn sm line" onClick="{{abrirApi}}">Pela CLI</button>
+    </div>
+    <sc-if value="{{hasSel}}" hint-placeholder-val="{{false}}">
+      <div class="row dark barra" style="margin:0 12px 10px;background:#071A1E;color:#E6F2EE;border-radius:14px;padding:10px 14px">
+        <b role="status">{{selText}}</b><span class="push"></span>
+        <sc-if value="{{podeBaixar}}" hint-placeholder-val="{{true}}"><button class="btn sm ghost" onClick="{{bDown}}">{{bDownT}}</button></sc-if><sc-if value="{{podeScan}}" hint-placeholder-val="{{true}}"><button class="btn sm ghost" onClick="{{bScan}}">{{bScanT}}</button></sc-if><sc-if value="{{podeApagar}}" hint-placeholder-val="{{true}}"><button class="btn sm ghost" onClick="{{bPurge}}">Apagar conteúdo</button></sc-if><button class="btn sm ghost" onClick="{{clearSel}}">Desmarcar</button>
+      </div>
+    </sc-if>
+    <div role="table" aria-label="Lista de arquivos">
+      <div role="row" class="tr th fc"><button class="check" role="checkbox" aria-checked="{{allState}}" aria-label="Selecionar todos desta página" onClick="{{toggleAll}}">{{allMark}}</button><button class="txt ord" style="text-align:left;text-decoration:none;color:#3A5052" onClick="{{sortName}}">Arquivo {{sn}}</button><span>Situação</span><span>{{h1}}</span><span>{{h2}}</span><button class="txt" style="text-align:left;text-decoration:none;color:#3A5052" onClick="{{sortTime}}">Chegou {{st}}</button><span></span></div>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="3">
+        <div role="row" class="tr fc">
+          <button class="check" role="checkbox" aria-checked="{{r.sel}}" aria-label="{{r.selAria}}" onClick="{{r.toggle}}">{{r.mark}}</button>
+          <div><a class="nm" href="{{r.href}}">{{r.nome}}</a><span class="sob dim">{{r.sob}}</span></div>
+          <span class="st"><span class="{{r.tag}}">{{r.sit}}</span></span>
+          <span class="hide-md">{{r.c1}}<br><span class="dim">{{r.d1}}</span></span><span class="hide-md">{{r.c2}}<br><span class="dim">{{r.d2}}</span></span>
+          <span class="hide-md mono">{{r.hora}}</span>
+          <button class="btn sm line hide-md" aria-label="{{r.moreAria}}" onClick="{{r.open}}">Ver</button>
+        </div>
+      </sc-for>
+    </div>
+    <sc-if value="{{noRows}}" hint-placeholder-val="{{false}}"><div style="padding:34px 20px;text-align:center"><p style="font-size:16px">{{vazioT}}</p><button class="btn line" onClick="{{clear}}">Limpar filtros</button></div></sc-if>
+    <div class="row" style="padding:14px 16px;border-top:1px solid #E2EAE7"><span class="dim">{{pageText}}</span><span class="push"></span><sc-if value="{{temPaginas}}" hint-placeholder-val="{{true}}"><button class="{{prevCls}}" aria-disabled="{{semPrev}}" onClick="{{prev}}">Anterior</button><button class="{{nextCls}}" aria-disabled="{{semNext}}" onClick="{{next}}">Próxima</button></sc-if></div>
+  </section>
+  </sc-if>
+  <p class="dim" style="margin:0">Dados fictícios. Horários de Brasília.</p>
+</main>
+</div>
+
+<sc-if value="{{isDrawer}}" hint-placeholder-val="{{false}}"><div class="overlay side"><aside class="drawer" role="dialog" aria-modal="true" aria-label="Resumo do arquivo">
+  <div class="row"><span class="{{f.tag}}">{{f.sit}}</span><button class="x push" onClick="{{close}}" aria-label="Fechar">✕</button></div>
+  <h2 class="h2">{{f.nome}}</h2>
+  <p style="margin:0;font-size:16px">{{f.plain}}</p>
+  <dl class="kv"><dt>Veio por</dt><dd>{{f.canal}}<br><span class="dim">{{f.origem}}</span></dd><sc-if value="{{f.temQuem}}" hint-placeholder-val="{{false}}"><dt>{{f.quemT}}</dt><dd>{{f.quem}}</dd></sc-if><dt>Conjunto</dt><dd>{{f.conj}}</dd><dt>Chegou</dt><dd>{{f.hora}}</dd><dt>Tamanho</dt><dd>{{f.tam}}</dd><dt>ID</dt><dd class="mono">{{f.id}}</dd><dt>SHA-256</dt><dd class="mono">{{f.hash}}</dd></dl>
+  <button class="txt" style="align-self:flex-start" onClick="{{copyId}}">Copiar ID</button>
+  <a class="btn ink" style="margin-top:auto" href="{{f.href}}">{{f.cta}}</a>
+</aside></div></sc-if>
+
+<sc-if value="{{isApi}}" hint-placeholder-val="{{false}}"><div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="Esta lista pela CLI">
+  <div class="row" style="flex-wrap:nowrap"><h2 class="h2">Esta lista pela CLI</h2><button class="x push" onClick="{{close}}" aria-label="Fechar">✕</button></div>
+  <pre class="code">{{apiText}}</pre><button class="btn ink" onClick="{{copyApi}}">Copiar comando</button>
+</div></div></sc-if>
+
+<sc-if value="{{isDown}}" hint-placeholder-val="{{false}}"><div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="Endereços de download">
+  <div class="row" style="flex-wrap:nowrap"><h2 class="h2">{{downT}}</h2><button class="x push" onClick="{{close}}" aria-label="Fechar">✕</button></div>
+  <p style="margin:0">Cada endereço vale 5 minutos, traz o dado pseudonimizado e está registrado na auditoria.</p>
+  <sc-for list="{{downs}}" as="d" hint-placeholder-count="2"><div class="end"><b class="mono">{{d.nome}}</b><span class="{{d.cls}}">{{d.t}}</span></div></sc-for>
+  <sc-if value="{{temEnd}}" hint-placeholder-val="{{true}}"><button class="btn ink" onClick="{{copyEnds}}">Copiar todos</button></sc-if>
+</div></div></sc-if>
+
+<sc-if value="{{isBulk}}" hint-placeholder-val="{{false}}"><div class="overlay"><div class="modal" role="alertdialog" aria-modal="true" aria-label="{{bulk.title}}">
+  <h2 class="h2">{{bulk.title}}</h2>
+  <p class="note {{bulk.tone}}">{{bulk.text}}</p>
+  <sc-if value="{{bulk.purge}}" hint-placeholder-val="{{false}}"><div class="field"><label for="why">Motivo</label><textarea id="why" class="inp" value="{{why}}" onInput="{{setWhy}}"></textarea></div><div class="field"><label for="mfa">Código do segundo fator</label><input id="mfa" class="inp mono" maxlength="6" inputmode="numeric" value="{{code}}" onInput="{{setCode}}"><span class="dim">Na demonstração, use 123456.</span></div></sc-if>
+  <sc-if value="{{hasErr}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{err}}</p></sc-if>
+  <div class="row" style="justify-content:flex-end"><button class="btn line" onClick="{{close}}">Voltar</button><button class="{{bulk.cls}}" onClick="{{bulk.go}}">{{bulk.btn}}</button></div>
+</div></div></sc-if>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div role="status" class="toast">{{toast}}</div></sc-if>
+<div class="scen">
+  <sc-if value="{{scOpen}}" hint-placeholder-val="{{false}}"><div class="scen-pop" role="group" aria-label="Estados desta tela"><b>Ver esta tela como</b><sc-for list="{{scens}}" as="x" hint-placeholder-count="4"><button class="{{x.cls}}" aria-pressed="{{x.on}}" onClick="{{x.pick}}">{{x.label}}</button></sc-for></div></sc-if>
+  <button class="scen-btn" onClick="{{toggleScen}}" aria-expanded="{{scOpen}}">Protótipo: estados</button>
+</div>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1250}}'>
+class Component extends DCLogic {
+flash(t,extra){this.setState({modal:null,toast:t,...(extra||{})});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:''}),3600);}
+open(modal,extra){return()=>this.setState({modal,scOpen:false,err:'',...(extra||{})});}
+set(o){return()=>this.setState(o);}
+field(k){return(e)=>this.setState({[k]:e.target.value,err:''});}
+// diz "copiado" só quando copiou
+copy(text,msg,extra){const nao=()=>this.flash('Não deu para copiar. Selecione o texto na tela.',extra);try{navigator.clipboard.writeText(text).then(()=>this.flash(msg,extra),nao);}catch(e){nao();}}
+componentDidMount(){this._k=(e)=>{if(e.key==='Escape')this.setState({modal:null,scOpen:false,pop:null});};window.addEventListener('keydown',this._k);if(this.liga)this.liga();}
+componentWillUnmount(){window.removeEventListener('keydown',this._k);clearTimeout(this._t);clearInterval(this._i);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,'Ingestao')?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const s=this.state,cur=s.sc||this.scens[0][0];
+return {...this.vals(sg,s,cur),toast:s.toast||'',hasToast:!!s.toast,scOpen:!!s.scOpen,toggleScen:()=>this.setState({scOpen:!s.scOpen}),close:this.set({modal:null}),
+scens:this.scens.map(x=>({label:x[1],on:x[0]===cur,cls:x[0]===cur?'on':'',pick:()=>this.setState({sc:x[0],modal:null,scOpen:false,toast:'',...(this.aoTrocar?this.aoTrocar(x[0]):{})})}))};
+}
+scens=[['normal','Dia em andamento'],['carregando','Carregando'],['vazio','Nenhum arquivo ainda'],['erro','Erro']];
+LIMPO={q:'',sit:'',canal:'',conj:'',dia:'',hora:null,sel:[],page:0};
+state={...this.LIMPO,pop:null,modal:null,ord:'hora',dir:-1,cols:['Veio por','Conjunto'],fid:'',why:'',code:'',err:'',downs:[]};
+// quem passou por hora hoje: 1.249, o mesmo número do Início e de Análises
+HORA=[12,10,9,8,14,22,61,84,118,142,161,188,170,196,54];
+GRUPO={parou:['Tudo que parou',a=>['retido','infectado','naover','falhou'].includes(a.sit)],conf:['Em conferência',a=>['verificando','conferindo'].includes(a.sit),'scanning'],disponivel:['Disponível',0,'available'],retido:['Retido',0,'held'],infectado:['Infectado',0,'infected'],naover:['Não foi possível verificar'],falhou:['Falhou',0,'failed'],recusado:['Recusado',0,'rejected'],apagado:['Conteúdo apagado',a=>/^apaga/.test(a.sit),'purged']};
+CANAIS=['API','CLI','Envio web','Link de envio','Google Drive','Amazon S3'];
+abrir(sg){const o={};if(this.GRUPO[sg.q('sit')])o.sit=sg.q('sit');if(this.CANAIS.includes(sg.q('canal')))o.canal=sg.q('canal');const c=sg.q('c');if(c==='nenhum'||sg.conjunto(c))o.conj=c;if(['hoje','ontem'].includes(sg.q('dia')))o.dia=sg.q('dia');if(sg.q('q'))o.q=sg.q('q');return o;}
+filtra(o){const s={...this.state,...o,page:0,sel:[]};this.setState({...o,page:0,sel:[],pop:null});window.sg.endereco({sit:s.sit,canal:s.canal,c:s.conj,dia:s.dia,q:s.q});}
+quem(sg,a){if(a.link)return ['Quem enviou','Remetente não identificado'];const ev=!a.por&&sg.trilha(e=>e.ref===a.id&&e.acao==='file.receive')[0],q=a.por||(ev&&ev.quem);
+if(a.canal==='Google Drive'||a.canal==='Amazon S3')return q?['Quem importou',sg.nome(q)]:null;return a.canal==='Envio web'?['Quem enviou',q?sg.nome(q):a.origem]:null;}
+plain(sg,a){return a.sit==='verificando'?(a.proxima||a.fila)&&a.motivo||'O antivírus está olhando o arquivo.':a.sit==='conferindo'?'Passou no antivírus. Falta conferir as regras.':a.sit==='disponivel'?(a.seminsp?'Passou no antivírus. O conteúdo não foi conferido.':'Passou pelo antivírus e pelas regras.'+(a.quarentena?' '+a.quarentena+' registros ficaram em quarentena.':'')):a.sit==='recusado'&&a.decisao?sg.nome(a.decisao.quem)+' recusou: '+a.decisao.motivo:a.sit==='apagando'?'Ninguém mais baixa. O apagamento ainda está sendo confirmado.':a.sit==='apagado'?'Ficam o nome, o resumo e a trilha.':a.motivo||'';}
+vals(sg,s,sc){
+const all=sg.arquivos(),hoje=sg.AGORA.slice(0,10),h=a=>+a.hora.slice(11,13),G=this.GRUPO,busca=s.q.trim().toLowerCase();
+const passa=(k,a)=>!k||(G[k][1]?G[k][1](a):a.sit===k);
+const base=all.filter(a=>(a.nome+' '+a.id+' '+a.hash).toLowerCase().includes(busca)&&passa(s.sit,a)&&(!s.canal||a.canal===s.canal)&&(!s.conj||(s.conj==='nenhum'?!a.conj:a.conj===s.conj))&&(!s.dia||(s.dia==='hoje')===(a.hora.slice(0,10)===hoje))&&(s.hora===null||(a.hora.slice(0,10)===hoje&&h(a)===s.hora)))
+.sort((a,b)=>(s.ord==='hora'?a.hora.localeCompare(b.hora):a.nome.localeCompare(b.nome))*s.dir);
+const per=10,pages=Math.max(1,Math.ceil(base.length/per)),page=Math.min(s.page,pages-1),list=base.slice(page*per,page*per+per);
+const sel=s.sel.filter(i=>base.some(a=>a.id===i)),picks=sel.map(i=>sg.arquivo(i));
+const novos=sg.passaram()-this.HORA.reduce((a,b)=>a+b,0),vol=this.HORA.map((v,i)=>v+(i===14?novos:0)),total=vol.reduce((a,b)=>a+b,0),max=Math.max(...vol);
+const hours=vol.map((v,i)=>{const k=v/max*(118),n=all.filter(a=>a.hora.slice(0,10)===hoje&&h(a)===i&&passa('parou',a)).length,on=s.hora===i,l=String(i).padStart(2,'0');return {h:l,sel:on,cls:'hour'+(on?' on':''),aria:'Das '+l+' às '+String(i+1).padStart(2,'0')+' horas: '+v+' passaram'+(n?', '+n+(n===1?' parado':' parados'):''),pick:()=>this.filtra({hora:on?null:i}),stop:'height:'+(n?6+n*4:0)+'px;background:#FFC266',a:'height:'+k*.5+'px;background:#C8F560',b:'height:'+k*.3+'px;background:#7FC8BC',c:'height:'+k*.2+'px;background:#3E7F7A'};});
+const mk=(key,nome,opts)=>{const at=opts.find(o=>o[0]===s[key]);return {nome,label:s[key]&&at?at[1]:nome,open:s.pop===key,cls:'chip'+(s[key]?' on':''),toggle:()=>this.setState({pop:s.pop===key?null:key}),opts:opts.map(o=>({label:o[1],on:s[key]===o[0],cls:'chip'+(s[key]===o[0]?' on':''),pick:()=>this.filtra({[key]:o[0]})}))};};
+const avail=picks.filter(a=>a.sit==='disponivel'),scan=picks.filter(a=>['retido','naover'].includes(a.sit)),apaga=picks.filter(a=>!/^apaga/.test(a.sit)&&!a.t0);
+const col=(a,n)=>({'Veio por':[a.canal,a.origem===a.canal?'':a.origem],'Conjunto':[a.conj||'Sem conjunto',a.versao?'v'+a.versao:''],'Tamanho':[a.tam,''],'Resumo SHA-256':[a.hash,'']})[n]||['',''];
+const vis=a=>{const t=sg.sit(a),q=a.sit==='disponivel'&&a.quarentena;return {id:a.id,nome:a.nome,sit:t[0]+(q?', com '+a.quarentena+' registros em quarentena':a.sit==='disponivel'&&a.seminsp?', não inspecionado':''),tag:'tag '+(q?'hold':t[1]),hora:sg.hora(a.hora),href:sg.destinoDe(a.id)};};
+const n=(k)=>k.length+(k.length===1?' arquivo':' arquivos');
+const bulk=s.modal==='purge'?{title:'Apagar o conteúdo de '+n(apaga)+'?',tone:'bad',text:'O conteúdo some de vez. Ficam o nome, o resumo e a trilha.',purge:true,btn:'Apagar conteúdo',cls:'btn danger',go:()=>{let k=0;for(const a of apaga){const r=sg.apagar(a.id,s.why,s.code);if(!r.ok)return this.setState({err:r.erro});k++;}this.flash('Apagando o conteúdo de '+k+(k===1?' arquivo':' arquivos')+', com registro na auditoria',{sel:[]});}}
+:{title:'Verificar '+n(scan)+' de novo?',tone:'',text:'O antivírus e as regras rodam outra vez. Nada é liberado sozinho por isso.',purge:false,btn:'Verificar',cls:'btn ink',go:()=>{let k=0,e='';scan.forEach(a=>{const r=sg.verificarDeNovo(a.id);if(r.ok)k++;else e=r.erro;});this.flash(k?k+(k===1?' arquivo em nova verificação':' arquivos em nova verificação'):e,{sel:[]});}};
+const views=[['Todos',{}],['O que parou',{sit:'parou'}],['Em conferência',{sit:'conf'}],['Por link',{canal:'Link de envio'}]];
+const filtered=!!(s.q||s.sit||s.canal||s.conj||s.dia||s.hora!==null),igual=v=>!s.q&&!s.conj&&!s.dia&&s.hora===null&&s.sit===(v.sit||'')&&s.canal===(v.canal||'');
+const F=sg.arquivo(s.fid),q=F&&this.quem(sg,F),st=s.sit&&G[s.sit][2],cli='sg ls'+(st?' --status '+st:'')+(s.conj&&s.conj!=='nenhum'?' --dataset '+s.conj:'')+(s.dia==='hoje'?' --since 24h':'')+' --limit 50';
+const ends=s.downs.filter(d=>d.u);
+return {
+headline:sc==='vazio'?'Nada chegou ainda.':sc==='carregando'?'Trazendo o dia...':sc==='erro'?'Sem resposta agora.':total.toLocaleString('pt-BR')+' arquivos passaram hoje.',
+sub:s.hora===null?'A lista abaixo traz uma amostra de '+all.length+', com tudo que parou.':'Mostrando o que chegou entre '+s.hora+'h e '+(s.hora+1)+'h.',temSub:sc==='normal',
+normal:sc==='normal',loading:sc==='carregando',empty:sc==='vazio',failed:sc==='erro',retry:this.set({sc:'normal'}),
+skels:[40,60,70,80,90,100,110,120,130,120,140,150,130,140,50].map(k=>({s:'height:'+k+'px'})),hours,
+views:views.map(v=>({label:v[0],sel:igual(v[1]),cls:'chip'+(igual(v[1])?' on':''),pick:()=>this.filtra({...this.LIMPO,...v[1]})})),
+q:s.q,setQ:(e)=>{const v=e.target.value;this.setState({q:v,page:0});sg.endereco({q:v});},
+filters:[mk('sit','Situação',[['','Todas'],...Object.keys(G).map(k=>[k,G[k][0]])]),mk('canal','Canal',[['','Todos'],...this.CANAIS.map(k=>[k,k])]),mk('conj','Conjunto',[['','Todos'],['nenhum','Sem conjunto'],...sg.conjuntos().map(c=>[c.nome,c.nome])]),mk('dia','Dia',[['','Todos'],['hoje','Hoje'],['ontem','Ontem']])],
+filtered,clear:()=>this.filtra(this.LIMPO),copyUrl:()=>this.copy(window.location.href,'Endereço copiado, com os filtros'),
+popCols:()=>this.setState({pop:s.pop==='cols'?null:'cols'}),isCols:s.pop==='cols',colOpts:['Veio por','Conjunto','Tamanho','Resumo SHA-256'].map(c=>({label:c,sel:s.cols.includes(c),cls:'chip'+(s.cols.includes(c)?' on':''),pick:()=>{if(!s.cols.includes(c))this.setState({cols:[s.cols[1],c]});}})),h1:s.cols[0],h2:s.cols[1],
+abrirApi:this.open('api',{pop:null}),isApi:s.modal==='api',apiText:cli,copyApi:()=>this.copy(cli,'Comando copiado'),
+hasSel:sel.length>0,selText:sel.length+(sel.length===1?' selecionado':' selecionados'),clearSel:this.set({sel:[]}),podeBaixar:avail.length>0,podeScan:scan.length>0,podeApagar:sg.eu.administra&&apaga.length>0,
+bDownT:'Baixar '+avail.length+(avail.length===1?' disponível':' disponíveis'),bScanT:'Verificar '+scan.length+' de novo',
+bDown:()=>{const downs=avail.map(a=>{const r=sg.emitirEndereco(a.id,a.seminsp?'real':'pseudo');return r.ok?{nome:a.nome,u:'https://streamgate.example/baixar/'+a.id}:{nome:a.nome,e:r.erro};});this.setState({downs,modal:'down'});},
+isDown:s.modal==='down',downT:ends.length===1?'1 endereço emitido':ends.length+' endereços emitidos',downs:s.downs.map(d=>({nome:d.nome,t:d.u||'Não emitido. '+d.e,cls:d.u?'mono':'err'})),temEnd:ends.length>0,copyEnds:()=>this.copy(ends.map(d=>d.u).join('\n'),'Endereços copiados'),
+bScan:this.open('scan'),bPurge:this.open('purge',{why:'',code:''}),isBulk:s.modal==='scan'||s.modal==='purge',bulk,why:s.why,code:s.code,setWhy:this.field('why'),setCode:this.field('code'),err:s.err,hasErr:!!s.err,
+allState:!sel.length?false:list.every(a=>sel.includes(a.id))?true:'mixed',allMark:sel.length?'✓':'',toggleAll:()=>this.setState({sel:list.every(a=>sel.includes(a.id))?[]:list.map(a=>a.id)}),
+sn:s.ord==='nome'?(s.dir>0?'↑':'↓'):'',st:s.ord==='hora'?(s.dir>0?'↑':'↓'):'',sortName:this.set({ord:'nome',dir:s.ord==='nome'?-s.dir:1}),sortTime:this.set({ord:'hora',dir:s.ord==='hora'?-s.dir:-1}),
+rows:list.map(a=>{const c1=col(a,s.cols[0]),c2=col(a,s.cols[1]),on=sel.includes(a.id);return {...vis(a),c1:c1[0],d1:c1[1],c2:c2[0],d2:c2[1],sob:sg.hora(a.hora)+' · '+a.canal+' · '+(a.conj||'sem conjunto'),sel:on,mark:on?'✓':'',selAria:'Selecionar '+a.nome,moreAria:'Ver o resumo de '+a.nome,toggle:()=>this.setState({sel:on?sel.filter(i=>i!==a.id):[...sel,a.id]}),open:this.open('drawer',{fid:a.id,pop:null})};}),
+noRows:!list.length,vazioT:s.hora!==null&&!s.sit&&!s.canal&&!s.conj&&!s.q?'A demonstração não lista os arquivos desta hora.':'Nenhum arquivo com esses filtros.',pageText:base.length+(base.length===1?' arquivo':' arquivos')+(pages>1?', página '+(page+1)+' de '+pages:''),temPaginas:pages>1,
+prevCls:'btn sm '+(page?'line':'off'),nextCls:'btn sm '+(page<pages-1?'line':'off'),semPrev:!page,semNext:page>=pages-1,prev:()=>page&&this.setState({page:page-1}),next:()=>page<pages-1&&this.setState({page:page+1}),
+isDrawer:s.modal==='drawer'&&!!F,f:F?{...vis(F),plain:this.plain(sg,F),canal:F.canal,origem:F.origem===F.canal?'':F.origem,temQuem:!!q,quemT:q?q[0]:'',quem:q?q[1]:'',conj:F.conj?F.conj+(F.versao?', v'+F.versao:''):'Sem conjunto',tam:F.tam,hash:F.hash,cta:F.sit==='retido'?(sg.eu.decide&&F.libera?'Decidir':'Ver o motivo'):F.sit==='disponivel'?'Abrir e usar':'Abrir o arquivo'}:{},copyId:()=>this.copy(s.fid,'ID copiado')
+};
+}
+}
+</script>
+</body>
+</html>

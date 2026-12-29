@@ -234,7 +234,7 @@ export function ConnectorProfilesPanel() {
           </div>
         )}
 
-        <div className="text-mono text-[11px] text-[var(--text-dim)]">
+        <div className="text-mono text-[13px] text-[var(--text-dim)]">
           A resposta publica mostra apenas configuracao sanitizada; credenciais, URLs completas, bucket e object keys ficam fora da UI.
         </div>
         <Button type="submit" variant="panel" size="xl" disabled={!form.name.trim() || (['google_drive', 'oauth_delegated'].includes(form.kind) && !form.oauthConnectionId.trim())}>

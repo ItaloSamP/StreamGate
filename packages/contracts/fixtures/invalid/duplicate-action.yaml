@@ -1,0 +1,7 @@
+# Inválido de propósito: validate.rb falha se deixar de acusar.
+modules: [review]
+groups: { file: Arquivo }
+filters: {}
+actions:
+  - { key: file.released, label: Liberou o arquivo, group: file, module: review, actor: member }
+  - { key: file.released, label: Liberou de novo, group: file, module: review, actor: member }

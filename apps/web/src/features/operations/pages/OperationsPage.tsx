@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 
 import { OperationalStateBlock } from '@/features/operations/components/operational-readout'
 import { WorkspacePageFrame } from '@/features/dashboard/components/workspace-page-frame'
+import { refreshShellCounts } from '@/features/workspace/shell-counts'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
@@ -127,6 +128,7 @@ export function OperationsPage() {
         setResult(`Retry solicitado: ${response.data.status} | attempt ${response.data.attempt_id ?? '--'}`)
       } else if (operation === 'resolve') {
         const response = await streamgateApi.resolveQuarantine(targetId.trim(), { reason })
+        refreshShellCounts()
         setResult(`Quarentena ${response.data.id} marcada como ${response.data.resolution_status}.`)
       } else {
         const payload = typeof selectedDlqMessage?.payload === 'object' && selectedDlqMessage.payload !== null
@@ -168,7 +170,7 @@ export function OperationsPage() {
   }
 
   return (
-    <WorkspacePageFrame pathname="/operations" eyebrow="Governanca operacional" title="Operacoes Seguras" primaryActionLabel="Executar" secondaryActionLabel="Auditar">
+    <WorkspacePageFrame pathname="/operations">
       <div className="dash-content dash-content--module">
         <div className="dash-module-shell">
           <section className="dash-panel dash-module-card">
@@ -227,7 +229,7 @@ export function OperationsPage() {
                         <Label htmlFor="operation-reason">Motivo operacional</Label>
                         <Input id="operation-reason" value={reason} onChange={(event) => setReason(event.target.value)} />
                       </div>
-                      <div className="rounded-lg border border-[rgba(224,92,92,0.35)] bg-[rgba(224,92,92,0.08)] p-3 text-mono text-[10px] text-[var(--signal-red)]">
+                      <div className="rounded-lg border border-[rgba(255,156,143,0.35)] bg-[rgba(255,156,143,0.08)] p-3 text-mono text-[13px] text-[var(--signal-red)]">
                         Confirme apenas se o alvo foi revisado. A acao sera auditada.
                       </div>
                       <Button type="button" variant="panel" disabled={loading} onClick={executeOperation}>
@@ -259,7 +261,7 @@ export function OperationsPage() {
                     </>
                   ) : null}
 
-                  {errorMessage ? <div className="text-mono text-[11px] text-[var(--signal-red)]">{errorMessage}</div> : null}
+                  {errorMessage ? <div className="text-mono text-[13px] text-[var(--signal-red)]">{errorMessage}</div> : null}
                 </div>
               </section>
 

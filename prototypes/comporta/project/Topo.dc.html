@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Barra superior</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.tp{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px clamp(12px,3vw,40px);background:#041316;color:#E6F2EE;font:14px 'IBM Plex Sans',system-ui,sans-serif;border-bottom:1px solid rgba(143,179,174,.14)}
+.tp button{font:inherit;cursor:pointer;color:inherit}.tp input{font:inherit}
+.tp button:focus-visible,.tp input:focus-visible,.tp a:focus-visible{outline:2px solid #C8F560;outline-offset:3px}
+.tp .pill{height:40px;border-radius:99px;border:1px solid rgba(143,179,174,.3);background:transparent}
+.tp .veil{position:fixed;inset:0;background:rgba(2,10,12,.66);z-index:55;display:flex;justify-content:center;padding:16px}
+.tp .card{width:min(500px,100%);max-height:calc(100vh - 32px);overflow:auto;box-sizing:border-box;background:#F6F9F7;color:#0C1F22;border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:12px;animation:tpin .2s both}
+.tp .card a{color:#0B5563;font-weight:600}
+.tp .menu{position:fixed;top:68px;right:12px;z-index:56;width:min(330px,calc(100vw - 24px));max-height:calc(100vh - 90px);overflow:auto;box-sizing:border-box;background:#F6F9F7;color:#0C1F22;border-radius:18px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:6px;animation:tpin .18s both}
+.tp .menu a,.tp .menu>button{display:block;text-align:left;border:0;background:none;border-radius:10px;padding:10px 12px;color:#0C1F22;text-decoration:none}
+.tp .menu a:hover,.tp .menu>button:hover{background:#E2EAE7}
+.tp .menu>button[aria-pressed=true]{background:#E2EAE7;font-weight:600}
+.tp .menu b,.tp .menu a{overflow-wrap:anywhere}
+.tp .menu a:focus-visible,.tp .menu>button:focus-visible,.tp .card a:focus-visible,.tp .card button:focus-visible{outline:2px solid #0B5563;outline-offset:2px}
+.tp .alca{position:relative}.tp .mais{display:none;width:44px;height:44px;align-items:center;justify-content:center;border:0;border-radius:99px;background:#C8F560;color:#041316;flex:none}
+.tp dl{margin:0;display:grid;gap:10px}.tp dt{font-weight:600}.tp dd{margin:0;color:#2F4C4F;line-height:1.5}
+.tp .ln{margin:0;line-height:1.55}
+.tp .x{width:44px;height:44px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff}
+.tp .via{display:flex;gap:14px;align-items:center;border:1px solid #CBD8D4!important;border-radius:14px!important;padding:12px 14px!important}
+.tp .via svg{flex:none}
+.tp .faixa{flex:1 1 100%;background:#FFEBCB;color:#6B4200;border-radius:12px;padding:10px 14px}
+.tp .tipo{margin-left:auto;color:#A9C9C4;font-size:14px;white-space:nowrap}
+.tp .demo{border-top:2px dashed #9BB0AB;margin-top:6px;padding-top:8px;color:#4A6366}
+.tp .opt{display:flex;gap:12px;align-items:baseline;color:#E6F2EE;overflow-wrap:anywhere;padding:12px;border-radius:10px;text-decoration:none}.tp .opt:hover,.tp .opt:focus-visible{background:rgba(200,245,96,.12)}
+@keyframes tpin{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.tp *{animation:none!important}}
+@media (max-width:640px){.tp .find{order:3;flex:1 1 100%!important;margin-left:0!important}.tp .wide,.tp .quem{display:none!important}.tp .mais{display:flex!important}.tp .conta{padding:0 5px!important}.tp .marca{font-size:19px!important}}
+
+/* alvos, em um lugar só porque toda tela interna traz o Topo: 24 px sempre, 44 px em tela estreita */
+body .row>a:not([class]){display:inline-flex;align-items:center;min-height:24px}
+@media (max-width:800px){body .btn,body .btn.sm,body button.chip,body a.chip,body .seg,body .link,body .tab,body button.cell,body button.dname,body button.name,body button.txt,body .sinp,body .row>a:not([class]){min-height:44px}}
+</style>
+</helmet>
+<sc-if value="{{semBase}}" hint-placeholder-val="{{false}}"><dc-import name="Base" so="1" hint-size="0px,0px"></dc-import></sc-if>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<header class="tp">
+  <span class="marca" style="font:800 22px 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em">stream<span style="color:#C8F560">|</span>gate</span>
+  <button class="pill find" onClick="{{openSearch}}" style="margin-left:14px;flex:0 1 320px;height:44px;display:flex;align-items:center;gap:10px;padding:0 8px 0 16px;color:#A9C9C4;background:rgba(230,242,238,.07)">Procurar ou fazer algo<span class="wide" style="margin-left:auto;font:14px 'IBM Plex Mono';background:rgba(230,242,238,.1);border-radius:99px;padding:2px 9px">Ctrl K</span></button>
+  <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+    <button class="pill" onClick="{{openWhy}}" aria-label="Sobre esta tela" title="Sobre esta tela" style="width:44px;height:44px;font:700 18px 'Bricolage Grotesque',sans-serif">?</button>
+    <button class="pill" onClick="{{toggleNotes}}" aria-label="{{bell}}" aria-expanded="{{hasNotes}}" style="position:relative;min-width:44px;height:44px;padding:0 10px;display:flex;align-items:center;justify-content:center;gap:6px">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4"/></svg>
+      <sc-if value="{{temNovos}}" hint-placeholder-val="{{true}}"><span style="color:#FFC266;font-weight:600">{{novos}}</span></sc-if>
+    </button>
+    <button class="wide" onClick="{{openAdd}}" aria-expanded="{{adding}}" style="height:44px;border-radius:99px;border:0;background:#C8F560;color:#041316;font-weight:600;padding:0 18px">Adicionar arquivos</button>
+    <button class="mais" onClick="{{openAdd}}" aria-expanded="{{adding}}" aria-label="Adicionar arquivos"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="pill conta" onClick="{{toggleMe}}" aria-expanded="{{hasMe}}" aria-label="{{meLabel}}" style="height:44px;display:flex;align-items:center;gap:8px;padding:0 12px 0 5px">
+      <span aria-hidden="true" style="width:34px;height:34px;border-radius:99px;background:#C8F560;color:#041316;display:flex;align-items:center;justify-content:center;font-weight:600">{{me.ini}}</span>
+      <span class="quem" style="display:flex;flex-direction:column;align-items:flex-start;line-height:1.15"><b style="font-size:14px">{{me.first}}</b><span style="color:#A9C9C4;font-size:14px">{{me.role}}</span></span>
+    </button>
+  </div>
+  <sc-if value="{{semGuarda}}" hint-placeholder-val="{{false}}"><div class="faixa" role="status">Este navegador não guarda a demonstração. Você pode ler tudo; as ações estão desligadas.</div></sc-if>
+
+  <sc-if value="{{hasMe}}" hint-placeholder-val="{{false}}">
+    <div class="menu" role="dialog" aria-modal="true" aria-label="Sua conta">
+      <div style="padding:6px 12px"><b style="font-size:16px">{{me.name}}</b><br><span style="color:#4A6366">Rede Aurora · {{me.role}}</span><br><span style="{{me.realStyle}}">{{me.real}}</span></div>
+      <a href="Acesso.dc.html?aba=seguranca">Segurança e segundo fator</a>
+      <button onClick="{{openAdd}}">Adicionar arquivos</button>
+      <button onClick="{{openHelp}}">Ajuda</button>
+      <button onClick="{{leave}}">Sair</button>
+      <div class="demo">Só na demonstração: ver como</div>
+      <sc-for list="{{people}}" as="p" hint-placeholder-count="4"><button onClick="{{p.pick}}" aria-pressed="{{p.on}}">{{p.label}}</button></sc-for>
+      <button onClick="{{askReset}}">Reiniciar a demonstração</button>
+      <button onClick="{{close}}">Fechar</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{hasNotes}}" hint-placeholder-val="{{false}}">
+    <div class="menu" role="dialog" aria-modal="true" aria-label="Avisos">
+      <sc-for list="{{notes}}" as="n" hint-placeholder-count="3"><a href="{{n.href}}" onClick="{{n.ler}}"><b>{{n.titulo}}</b><br><span style="color:#2F4C4F">{{n.texto}}</span></a></sc-for>
+      <sc-if value="{{semNovos}}" hint-placeholder-val="{{false}}"><span style="padding:10px 12px;color:#2F4C4F">Nenhum aviso por ler.</span></sc-if>
+      <sc-if value="{{temFalhas}}" hint-placeholder-val="{{false}}"><a href="Avisos.dc.html?ver=alertas"><b>{{falhasT}}</b><br><span style="color:#2F4C4F">Aberto em “A resolver”.</span></a></sc-if>
+      <a href="Avisos.dc.html" style="font-weight:600">{{verAvisos}}</a>
+      <button onClick="{{close}}">Fechar</button>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{hasSearch}}" hint-placeholder-val="{{false}}">
+    <div class="veil" style="align-items:flex-start;padding-top:min(90px,10vh)">
+      <div role="dialog" aria-modal="true" aria-label="Procurar ou fazer algo" style="width:min(620px,100%);max-height:80vh;box-sizing:border-box;display:flex;flex-direction:column;background:#0E282E;border:1px solid rgba(143,179,174,.28);border-radius:20px;padding:12px;animation:tpin .2s both">
+        <div style="display:flex;gap:8px"><label for="cmd" style="position:absolute;left:-9999px">O que você procura</label><input id="cmd" autocomplete="off" placeholder="Tela, arquivo, conjunto ou ação" value="{{q}}" onInput="{{setQ}}" onChange="{{setQ}}" onKeyDown="{{qKey}}" style="flex:1;min-width:0;height:48px;background:transparent;border:0;color:#E6F2EE;font-size:18px;padding:0 10px"><button onClick="{{close}}" aria-label="Fechar a busca" style="min-width:48px;border:1px solid rgba(143,179,174,.28);background:transparent;border-radius:12px;padding:0 12px">Esc</button></div>
+        <div style="border-top:1px solid rgba(143,179,174,.2);margin-top:8px;padding-top:8px;display:flex;flex-direction:column;overflow:auto">
+          <sc-for list="{{cmds}}" as="c" hint-placeholder-count="4"><a class="opt" href="{{c.href}}" onClick="{{c.ao}}"><span>{{c.rotulo}}</span><span class="tipo">{{c.tipo}}</span></a></sc-for>
+          <sc-if value="{{noCmd}}" hint-placeholder-val="{{false}}"><span role="status" style="padding:12px;color:#CFE3DE">Nada encontrado para “{{q}}”. Tente o nome de uma tela, de um arquivo ou de um conjunto.</span></sc-if>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{adding}}" hint-placeholder-val="{{false}}">
+    <div class="veil" style="align-items:center">
+      <div class="card" role="dialog" aria-modal="true" aria-label="Adicionar arquivos">
+        <div style="display:flex;justify-content:space-between;gap:12px"><h2 style="margin:0;font:700 26px 'Bricolage Grotesque',sans-serif">Adicionar arquivos</h2><button class="x" onClick="{{close}}" aria-label="Fechar">✕</button></div>
+        <a class="via" href="Envio.dc.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v10H4zM9 20h6M12 15v5"/></svg><span>Enviar do computador<br><span style="font-weight:400;color:#2F4C4F">Até 200 MB por arquivo.</span></span></a>
+        <a class="via" href="Links.dc.html?novo=1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg><span>Pedir por link<br><span style="font-weight:400;color:#2F4C4F">Para quem está fora e não tem conta.</span></span></a>
+        <a class="via" href="Conectores.dc.html?importar=1"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B5563" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 20h16"/></svg><span>Importar do Drive ou S3<br><span style="font-weight:400;color:#2F4C4F">Pelas conexões que já existem.</span></span></a>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{hasWhy}}" hint-placeholder-val="{{false}}">
+    <div class="veil" style="align-items:center">
+      <div class="card" role="dialog" aria-modal="true" aria-label="Sobre esta tela">
+        <div style="display:flex;justify-content:space-between;gap:12px"><h2 style="margin:0;font:700 26px 'Bricolage Grotesque',sans-serif">{{why.t}}</h2><button class="x" onClick="{{close}}" aria-label="Fechar">✕</button></div>
+        <p class="ln">{{why.serve}}</p>
+        <p class="ln"><b>Como {{me.role}}:</b> {{why.papel}}</p>
+        <sc-if value="{{why.tem}}" hint-placeholder-val="{{true}}"><p class="ln" style="color:#2F4C4F">{{why.termos}}</p></sc-if>
+        <button onClick="{{openHelp}}" style="align-self:flex-start;min-height:44px;border:0;background:none;padding:0;color:#0B5563;font-weight:600">Abrir a Ajuda</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{hasHelp}}" hint-placeholder-val="{{false}}">
+    <div class="veil" style="align-items:center">
+      <div class="card" role="dialog" aria-modal="true" aria-label="Ajuda" style="width:min(640px,100%)">
+        <div style="display:flex;justify-content:space-between;gap:12px"><h2 style="margin:0;font:700 26px 'Bricolage Grotesque',sans-serif">Ajuda</h2><button class="x" onClick="{{close}}" aria-label="Fechar">✕</button></div>
+        <p class="ln" style="font-size:16px">{{produto}}</p>
+        <p class="ln"><b>Você está como {{me.role}}.</b> {{papelTxt}}</p>
+        <h3 style="margin:8px 0 0;font:700 20px 'Bricolage Grotesque',sans-serif">Glossário</h3>
+        <dl><sc-for list="{{glossario}}" as="g" hint-placeholder-count="6"><div><dt>{{g.t}}</dt><dd>{{g.d}}</dd></div></sc-for></dl>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{resetting}}" hint-placeholder-val="{{false}}">
+    <div class="veil" style="align-items:center">
+      <div class="card" role="alertdialog" aria-modal="true" aria-label="Reiniciar a demonstração?">
+        <h2 style="margin:0;font:700 26px 'Bricolage Grotesque',sans-serif">Reiniciar a demonstração?</h2>
+        <p class="ln">Tudo que você fez nesta visita some, e a ficha volta ao começo.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end"><button onClick="{{close}}" style="min-height:44px;border-radius:99px;border:1px solid #6F8A85;background:#fff;padding:0 20px">Voltar</button><button onClick="{{reset}}" style="min-height:44px;border-radius:99px;border:0;background:#041316;color:#fff;font-weight:600;padding:0 22px">Reiniciar</button></div>
+      </div>
+    </div>
+  </sc-if>
+</header>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1348,"height":74}}'>
+class Component extends DCLogic {
+state={ver:null,q:''};
+semBase=typeof window!=='undefined'&&!window.sg;
+abre(v){return (e)=>{if(e&&e.preventDefault)e.preventDefault();this.setState({ver:this.state.ver===v?null:v,q:''});};}
+componentDidMount(){
+this.k=(e)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();this.setState({ver:'busca',q:''});}
+else if(e.key==='Escape'&&this.state.ver)this.setState({ver:null});};
+document.addEventListener('keydown',this.k);}
+componentWillUnmount(){document.removeEventListener('keydown',this.k);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {semBase:this.semBase};}sg.usar(this);return {...this.peca(sg),pronto:true,semBase:this.semBase};}
+peca(sg){
+const s=this.state,v=s.ver,eu=sg.eu;
+const cmds=sg.procurar(s.q).map(c=>({...c,tipo:c.dica||c.tipo,ao:c.href==='#ajuda'?this.abre('ajuda'):undefined}));
+const falhas=sg.processos().filter(p=>p.sit==='falhou'&&!p.resolvido).length,novos=sg.avisos().filter(a=>!a.lido&&!a.arquivado),peds=sg.pedidosParaMim(),n=sg.naoLidos();
+const T=sg.TELAS[sg.tela]||sg.TELAS.Palco,pp=(p)=>p[Object.keys(p).map(Number).filter(k=>k<=Math.min(eu.nivel,3)).sort((a,b)=>b-a)[0]]||p[1];
+return {semGuarda:!sg.dura,
+me:{name:eu.nome,first:eu.primeiro,ini:eu.ini,role:eu.papelNome,real:eu.reais?'Vê dados reais'+(p=>p.ate?', '+p.t:'')(sg.prazoReais(sg.dados.pessoas[eu.id])):'Sem dados reais',realStyle:'display:inline-block;margin-top:6px;border-radius:99px;padding:3px 10px;font-weight:600;'+(eu.reais?'background:#E3ECFF;color:#173B8C':'background:#E2EAE7;color:#2F4C4F')},
+meLabel:'Sua conta: '+eu.nome+', '+eu.papelNome,
+people:['rafa','carla','ana','bia','marina'].filter(k=>sg.pessoas().some(p=>p.id===k&&!p.suspensa)).map(k=>{const p=sg.pessoas().find(x=>x.id===k);return {label:p.nome+' · '+sg.PAPEL[p.papel],on:k===eu.id,pick:()=>{this.setState({ver:null});sg.trocarPessoa(k);}};}),
+hasMe:v==='eu',hasNotes:v==='avisos',hasSearch:v==='busca',adding:v==='add',hasWhy:v==='porque',hasHelp:v==='ajuda',resetting:v==='zera',
+toggleMe:this.abre('eu'),toggleNotes:this.abre('avisos'),openSearch:this.abre('busca'),openAdd:this.abre('add'),openWhy:this.abre('porque'),openHelp:this.abre('ajuda'),askReset:this.abre('zera'),
+close:()=>this.setState({ver:null}),leave:()=>sg.sair(),reset:()=>sg.reiniciar(),
+novos:n,temNovos:n>0,semNovos:n===0,bell:n?'Avisos, '+n+(n===1?' não lido':' não lidos'):'Avisos, nenhum por ler',
+temFalhas:falhas>0,falhasT:falhas+(falhas===1?' processamento falhou':' processamentos falharam'),
+notes:peds.map(p=>({titulo:sg.nome(p.de)+' pediu a você',texto:p.texto,href:'Avisos.dc.html?ver=pedidos',ler:()=>{}})).concat(novos.map(a=>({titulo:a.titulo,texto:sg.hora(a.hora)+' · '+a.texto,href:sg.destinoDe(a.ref)||'Avisos.dc.html',ler:()=>{sg.ler(a.id);}}))).slice(0,3),
+verAvisos:n?(n===1?'Ver o aviso':'Ver os '+n+' avisos'):'Abrir Avisos',
+why:{t:T.r,serve:T.serve,papel:pp(T.papel||{1:''}),termos:T.termos,tem:!!T.termos},
+produto:sg.PRODUTO,papelTxt:{1:'Você envia arquivos, cria links e usa os dados pseudonimizados. Quem libera ou recusa um retido é um Revisor ou acima.',2:'Você decide os retidos, trata alertas e lê a auditoria.',3:'Você cuida de regras, contratos, conexões e pessoas, e também decide os retidos.',4:'Você faz tudo que um Administrador faz e gerencia os Administradores.'}[eu.nivel],
+glossario:sg.GLOSSARIO.map(g=>({t:g[0],d:g[1]})),
+q:s.q,setQ:(e)=>this.setState({q:e.target.value}),cmds,noCmd:!cmds.length,
+qKey:(e)=>{if(e.key!=='Enter')return;e.preventDefault();const c=cmds[0];if(!c)return;if(c.ao){this.setState({ver:'ajuda',q:''});return;}sg.anotar(c.href);window.location.href=c.href;}};
+}
+}
+</script>
+</body>
+</html>

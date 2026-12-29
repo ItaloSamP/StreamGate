@@ -151,10 +151,6 @@ export function UploadPage() {
   return (
     <WorkspacePageFrame
       pathname="/upload"
-      eyebrow="Ingestao e entrada"
-      title="Upload Center"
-      primaryActionLabel="Novo upload"
-      secondaryActionLabel="Atualizar"
     >
       <div className="dash-content dash-content--module">
         <div className="dash-module-shell">
@@ -206,7 +202,7 @@ export function UploadPage() {
 
             <div className="flex flex-col gap-3 p-4 md:flex-row md:items-end md:justify-between">
               <div className="flex min-w-[240px] flex-1 flex-col gap-2">
-                <label htmlFor="upload-status-filter" className="text-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-faint)]">
+                <label htmlFor="upload-status-filter" className="text-mono text-[13px] text-[var(--text-faint)]">
                   Status de upload
                 </label>
                 <select
@@ -228,7 +224,7 @@ export function UploadPage() {
 
             {uploadsState.status === 'success' ? (
               <div className="flex items-center justify-between gap-4 border-t border-[var(--border)] px-4 py-3">
-                <div className="text-mono text-[10px] text-[var(--text-faint)]">
+                <div className="text-mono text-[13px] text-[var(--text-faint)]">
                   Pagina {uploadsState.pagination.page} de {Math.max(1, uploadsState.pagination.total_pages)} | Total {uploadsState.pagination.total_count}
                 </div>
                 <div className="flex items-center gap-2">
@@ -262,7 +258,7 @@ export function UploadPage() {
 
             <div className="flex flex-col gap-3 p-4 md:flex-row md:items-end md:justify-between">
               <div className="flex min-w-[240px] flex-1 flex-col gap-2">
-                <label htmlFor="job-status-filter" className="text-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-faint)]">
+                <label htmlFor="job-status-filter" className="text-mono text-[13px] text-[var(--text-faint)]">
                   Status do job
                 </label>
                 <select
@@ -284,7 +280,7 @@ export function UploadPage() {
 
             {jobsState.status === 'success' ? (
               <div className="flex items-center justify-between gap-4 border-t border-[var(--border)] px-4 py-3">
-                <div className="text-mono text-[10px] text-[var(--text-faint)]">
+                <div className="text-mono text-[13px] text-[var(--text-faint)]">
                   Pagina {jobsState.pagination.page} de {Math.max(1, jobsState.pagination.total_pages)} | Total {jobsState.pagination.total_count}
                 </div>
                 <div className="flex items-center gap-2">

@@ -103,7 +103,7 @@ export function AuditPage() {
   }
 
   return (
-    <WorkspacePageFrame pathname="/audit" eyebrow="Governanca e trilha" title="Auditoria" primaryActionLabel="Recarregar">
+    <WorkspacePageFrame pathname="/audit">
       <div className="dash-content dash-content--module">
         <div className="dash-module-shell">
           <section className="dash-panel dash-module-card">

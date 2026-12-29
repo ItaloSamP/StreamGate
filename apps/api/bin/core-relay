@@ -1,0 +1,13 @@
+#!/usr/bin/env ruby
+# core-relay process: publishes the outbox until it receives TERM or INT.
+require_relative "../config/environment"
+
+$stdout.sync = true
+# Container logs, without one SQL line per poll.
+ActiveRecord::Base.logger = nil
+unless ActiveSupport::Logger.logger_outputs_to?(Rails.logger, $stdout)
+  Rails.logger.broadcast_to(ActiveSupport::Logger.new($stdout, level: Logger::INFO))
+end
+relay = Relay::Loop.new
+%w[TERM INT].each { |signal| trap(signal) { relay.stop } }
+relay.run

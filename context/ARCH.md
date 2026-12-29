@@ -11,7 +11,11 @@ flowchart LR
   B -- PUT assinado --> S[(S3: SeaweedFS)]
   A --> P[(Postgres)]
   A --> S
-  A -- outbox --> Q[(RabbitMQ)]
+  A -- publica após o envio --> Q[(RabbitMQ)]
+  R[core-relay] -- lê a outbox --> P
+  R -- publica --> Q
+  Q --> N[core-consumer]
+  N -- agendador e avisos de etapa --> P
   Q --> K[worker]
   K --> S
   K --> C[ClamAV]
@@ -66,7 +70,11 @@ Exchange `topic` durável `streamgate.events`. O nome da fila é `streamgate.wor
 | `upload.public_link.requested.v1` | api | `streamgate.worker.upload.public_link.requested.v1` | idem `.dlq` |
 | `connector.ingestion.requested.v1` | api | `streamgate.worker.connector.ingestion.requested.v1` | idem `.dlq` |
 
-Falha transitória ou inesperada: nova publicação com `x-retry-count`, espera exponencial (teto de 30 s), até `WORKER_MAX_RETRIES`; depois DLQ. JSON inválido vai direto para a DLQ. Falha terminal é confirmada (ack) sem DLQ. A deduplicação por `event_id` existe só em `upload.received.v1` (`worker_consumed_events`). A outbox e a recuperação manual estão em [desenvolvimento](../docs/development.md#operação-local).
+Falha transitória ou inesperada: nova publicação com `x-retry-count`, espera exponencial (teto de 30 s), até `WORKER_MAX_RETRIES`; depois DLQ. JSON inválido vai direto para a DLQ. Falha terminal é confirmada (ack) sem DLQ.
+
+Deduplicação por `event_id`: o worker ignora qualquer evento já registrado em `worker_consumed_events`, ou cujo evento seguinte já esteja lá. Gravam ali o `upload.received.v1` e a varredura que encerra o arquivo (infectado ou recusado); o evento seguinte tem `event_id` derivado do anterior, então uma entrega repetida é consumida uma vez. No core, `asset.stage_started.v1` usa `inbox_messages`.
+
+O `core-relay` esvazia a outbox, e o `core-consumer` roda as tarefas agendadas ([ADR 0012](DECISIONS.md#adr-0012-relay-contínuo-e-agendador-nos-processos-existentes)). Operação em [desenvolvimento](../docs/development.md#operação-local).
 
 ### Estados
 
@@ -100,6 +108,8 @@ O antivírus aceita só `stream: OK` como limpo e só ` FOUND` como infectado, m
 | `ops` | outbox, idempotência, DLQ e replay, tempo real |
 
 ## Alvo da v2 (planejado, não existe)
+
+Já existem o `core-relay` e a parte do `core-consumer` descrita acima; o resto é plano.
 
 ```mermaid
 flowchart LR

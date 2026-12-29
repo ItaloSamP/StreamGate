@@ -11,6 +11,7 @@
     "storage_key": "uploads/org_fixture_alpha/2026/05/06/input.csv",
     "filename": "input.csv",
     "content_type": "text/csv",
-    "byte_size": 128
+    "byte_size": 128,
+    "attempt": 1
   }
 }

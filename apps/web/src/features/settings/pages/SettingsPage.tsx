@@ -12,7 +12,7 @@ export function SettingsPage() {
   const isAdmin = session?.user.role === 'admin'
 
   return (
-    <WorkspacePageFrame pathname="/settings" eyebrow="Workspace e integracoes" title="Configuracoes" primaryActionLabel="Salvar preferencias">
+    <WorkspacePageFrame pathname="/settings">
       <WorkspaceModule
         title="Configuracoes"
         description="A fundacao de autenticacao conecta autenticacao real e consolida esta superficie para variaveis de ambiente, sessao e comportamento do cliente HTTP."

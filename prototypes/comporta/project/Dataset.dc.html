@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conjunto de dados · streamgate</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+button{font:inherit;cursor:pointer;color:inherit}input,textarea,select{font:inherit}
+a{color:#C8F560}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:2px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.sg{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.railw{flex:none}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{flex:1;display:flex;flex-direction:column;gap:18px;padding:16px clamp(12px,3vw,40px) 96px;background:radial-gradient(1000px 560px at 78% 0%,#0F3A40 0%,#08232A 40%,#041316 80%)}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;animation:rise .45s both}
+.head h1{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(23px,2.2vw,31px);line-height:1.15;letter-spacing:-.025em;min-width:0}
+.h1row{display:flex;gap:10px;align-items:center}
+.why{flex:none;width:32px;height:32px;border-radius:99px;border:1px solid rgba(143,179,174,.4);background:transparent;color:#CFE3DE;font-weight:600}
+.head .whybox{margin-top:8px;padding:10px 14px;border-radius:12px;background:#0E282E;border:1px solid rgba(143,179,174,.28);color:#CFE3DE;font-size:14px}
+.head p{margin:0;color:#9FC0BB;font-size:16px;max-width:760px}
+h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;letter-spacing:-.015em;line-height:1.15}
+h3{margin:0;font-size:15px}
+.disp{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px;overflow-wrap:anywhere}
+.muted{color:#9FC0BB}
+.paper,.drawer,.modal{color:#0C1F22}
+.paper{background:#F6F9F7;border-radius:18px;padding:18px;box-shadow:0 24px 50px rgba(0,0,0,.35);min-width:0}
+.paper .muted,.drawer .muted,.modal .muted{color:#4A6366}
+.paper a,.drawer a,.modal a{color:#0B5563;font-weight:600}
+.stage{position:relative;min-width:0;border-radius:22px;padding:20px;background:linear-gradient(180deg,#0C2C32,#061A1E);border:1px solid rgba(143,179,174,.18);box-shadow:inset 0 1px 0 rgba(230,242,238,.07),0 30px 60px rgba(0,0,0,.35)}
+.gate{background:#C8F560;border-radius:9px;box-shadow:0 0 30px 7px rgba(200,245,96,.32),0 0 100px 30px rgba(200,245,96,.1);animation:breathe 4s ease-in-out infinite}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;padding:0 18px;border:1px solid rgba(143,179,174,.35);background:transparent;font-weight:600;text-decoration:none;box-sizing:border-box;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+a.btn{color:inherit}
+.btn.lime{background:#C8F560;border-color:#C8F560;color:#041316}
+.btn.ink{background:#041316;border-color:#041316;color:#fff}
+.btn.danger{background:#8A1F12;border-color:#8A1F12;color:#fff}
+.btn.off{background:transparent;color:#7A9094;border-style:dashed;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.paper .btn:not(.lime):not(.ink):not(.danger),.drawer .btn:not(.lime):not(.ink):not(.danger),.modal .btn:not(.lime):not(.ink):not(.danger){border-color:#B7C8C3}
+.link{background:none;border:0;padding:6px 0;font-weight:600;color:#C8F560;text-decoration:underline;text-underline-offset:3px}
+.paper .link,.drawer .link,.modal .link{color:#0B5563}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.ok{background:#DDF4E6;color:#0E5B37}.chip.warn{background:#FFEBCB;color:#6B4200}.chip.bad{background:#FFE1DC;color:#8A1F12}.chip.info{background:#E3ECFF;color:#173B8C}.chip.dim{background:#E2EAE7;color:#2F4C4F}
+.seg{min-height:36px;border-radius:99px;padding:0 14px;border:1px solid rgba(143,179,174,.3);background:transparent;white-space:nowrap}
+.seg.on{background:#C8F560;border-color:#C8F560;color:#041316;font-weight:600}
+.paper .seg,.drawer .seg,.modal .seg{border-color:#CBD8D4}
+.paper .seg.on,.drawer .seg.on,.modal .seg.on{background:#041316;border-color:#041316;color:#fff}
+.tw{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E2EAE7;vertical-align:middle}
+th{font-size:14px;font-weight:600;color:#4A6366;white-space:nowrap}
+tbody tr:hover{background:#EDF3F0}
+.cell{background:none;border:0;padding:6px 0;text-align:left;font-weight:600;color:#0B5563;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.cell:hover{text-decoration:underline}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:600;min-width:0}
+.field input,.field select,.field textarea,.inp{min-height:44px;border:1px solid #B7C8C3;border-radius:10px;padding:0 12px;background:#fff;color:#0C1F22;font-weight:400;box-sizing:border-box;min-width:0}
+.field textarea{padding:12px;line-height:1.6}
+.sinp{min-height:40px;border:1px solid rgba(143,179,174,.3);background:rgba(230,242,238,.07);color:#E6F2EE;border-radius:99px;padding:0 16px;min-width:0;box-sizing:border-box}
+.sinp::placeholder{color:#8FB3AE}
+.code{margin:0;background:#071A1E;color:#DCEBE7;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;word-break:break-word}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7}
+.note.warn{background:#FFEBCB;color:#6B4200}.note.bad{background:#FFE1DC;color:#8A1F12}.note.info{background:#E3ECFF;color:#173B8C}.note.ok{background:#DDF4E6;color:#0E5B37}
+.ck{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:12px}
+.ck i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #5C777A;box-sizing:border-box;margin-top:1px}
+.ck[aria-checked=true]{border-color:#041316}
+.ck[aria-checked=true] i{background:#041316;border-color:#041316;box-shadow:inset 0 0 0 3px #C8F560}
+.kv{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 14px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;min-width:0;word-break:break-word}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(2,10,12,.66);display:flex}
+.scrim.end{justify-content:flex-end}
+.scrim.mid{align-items:center;justify-content:center;padding:16px}
+.scrim.top{z-index:24}
+.drawer{width:min(580px,100%);height:100%;overflow:auto;background:#F6F9F7;padding:22px clamp(16px,3vw,28px) 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;box-shadow:-30px 0 60px rgba(0,0,0,.4);animation:slide .24s both}
+.modal{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#F6F9F7;border-radius:24px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;box-shadow:0 40px 90px rgba(0,0,0,.6);animation:rise .2s both}
+.drawer>*,.modal>*{flex-shrink:0}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;font-size:18px;line-height:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.statesbox{width:250px;overflow:auto;background:#0E282E;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:2px;z-index:46}
+.statesbox button{text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px}
+.statesbox button[aria-pressed=true]{background:rgba(200,245,96,.14);color:#C8F560;font-weight:600}
+.blank{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:56px 20px}
+.blank p{margin:0;max-width:520px;color:#9FC0BB;font-size:16px}
+.sk{height:18px;border-radius:9px;background:linear-gradient(90deg,#0E282E 0%,#1B4249 50%,#0E282E 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes drift{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.toast{bottom:80px}
+
+.sg{flex-direction:column}
+.hide-s{display:none!important}
+.paper{padding:14px}.stage{padding:14px}
+}
+/* grupo 3: alvos, título e apoio */
+.btn{min-height:44px}.btn.sm{min-height:40px}.seg{min-height:40px}.link{min-height:40px}
+.x{width:44px;height:44px}
+.head .tit{flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.head h1{overflow-wrap:anywhere}
+.fim{justify-content:flex-end}
+.modal p,.drawer p{margin:0;line-height:1.55}
+.ruim{color:#8A1F12;font-weight:600}
+.toast.ruim{background:#FFE1DC;color:#8A1F12}
+.fixo{position:sticky;top:-22px;margin:-22px 0 0;padding:16px 0 10px;background:#F6F9F7;z-index:2}
+.dica{display:inline-flex;align-items:center;gap:8px}
+textarea{resize:vertical}
+.field input,.field textarea,.inp{border-color:#6F8A85}
+@media (max-width:640px){.btn.sm,.seg,.link,.cell{min-height:44px}.head .row .btn{flex:1 1 auto}.modal .fim .btn{flex:1 1 auto}}
+
+/* no celular, a barra do protótipo fica embaixo: o fim da gaveta sobe */
+@media (max-width:640px){.drawer{padding-bottom:120px}.scrim.mid{align-items:flex-start;padding-top:24px}.modal{max-height:calc(100vh - 130px);padding:18px}}
+.vers{display:flex;gap:6px;overflow-x:auto;align-items:stretch;padding:3px;scrollbar-width:thin}
+.ver{flex:none;border-radius:12px;border:1px solid rgba(143,179,174,.25);background:none;padding:8px 14px;text-align:left;min-height:44px;display:flex;flex-direction:column}
+.ver b{font:500 15px 'IBM Plex Mono',monospace}
+.ver b *{font:inherit}
+.ver[aria-pressed=true]{background:#C8F560;border-color:#C8F560;color:#041316}
+.ver.fora{border:1px dashed #FFC266;color:#FFE3B5;text-decoration:none}
+.duo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.fato{display:grid;grid-template-columns:26px 150px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid #E2EAE7}
+.fatos{flex:1;display:flex;flex-direction:column}.fatos .fato{flex:1 0 auto}
+.fato:first-of-type{border-top:0}
+.sinal{width:22px;height:22px;border-radius:99px;display:flex;align-items:center;justify-content:center;font:700 14px/1 'IBM Plex Sans',sans-serif;background:#DDF4E6;color:#0E5B37}
+.sinal.hold{background:#FFC266;color:#3A2400;border-radius:6px}.sinal.bad{background:#8A1F12;color:#fff;border-radius:6px}.sinal.dim{background:#E2EAE7;color:#2F4C4F}
+.fato .cell{font-family:inherit;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+.ajuda{margin-top:auto;border-top:1px solid #E2EAE7;padding-top:12px}
+.colh{background:none;border:0;padding:0;text-align:left;font-weight:600;color:#0C1F22}
+.colh span{display:block;font:400 14px 'IBM Plex Mono',monospace;color:#4A6366}
+.colh:hover{text-decoration:underline}
+tr.sep td{background:#FFEBCB}
+.previa td{white-space:nowrap}.previa td.dir,.previa th.dir,.previa th.dir .colh{text-align:right}
+td.mudou,th.mudou{background:#FFF6E4}tr.sep td.culpa{background:#FFC266;font-weight:500}
+.prof{display:grid;grid-template-columns:190px 210px minmax(0,1fr) 130px;gap:16px;align-items:center;padding:10px 0;border-top:1px solid #E2EAE7}
+.meter{height:8px;border-radius:9px;background:#E2EAE7;overflow:hidden}.meter i{display:block;height:100%;background:#2F7F79}
+.linhad{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:center;border:1px solid #CBD8D4;border-radius:14px;padding:12px 16px;background:#fff}
+.nada{display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:26px 4px}
+.nada p{margin:0;color:#4A6366;max-width:64ch;font-size:15px}
+.dl .mais{color:#9BE15D}
+@media (max-width:1100px){.duo{grid-template-columns:1fr}}
+@media (max-width:640px){.colh{min-height:44px}}
+.quar td.culpa{background:#FFEBCB;font-weight:500}.quar .chave{font-weight:600}
+@media (max-width:640px){
+/* registro em quarentena no telefone: um cartão por venda, nada rola de lado */
+.quar,.quar tbody,.quar tr,.quar td{display:block;width:auto}.quar thead{position:absolute;left:-9999px}
+.quar tr{border:1px solid #CBD8D4;border-radius:12px;padding:8px 12px;margin-bottom:8px;background:#fff}
+.quar td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right;white-space:normal;overflow-wrap:anywhere}
+.quar td::before{content:attr(data-l);color:#4A6366;font:400 14px 'IBM Plex Sans',system-ui,sans-serif;flex:none;text-align:left}
+.quar td.chave{font-size:16px}
+/* a chave da linha fica presa quando a prévia rola de lado */
+.previa td:nth-child(2),.previa th:nth-child(2){position:sticky;left:0;background:#F6F9F7;z-index:1;box-shadow:6px 0 8px -6px rgba(4,19,22,.35)}
+.previa tr.sep td:nth-child(2){background:#FFEBCB}}
+@media (max-width:860px){.prof{grid-template-columns:1fr;gap:6px}.fato{grid-template-columns:26px minmax(0,1fr)}.fato>.d,.fato>button{grid-column:2}.linhad{grid-template-columns:1fr}.linhad>*{justify-self:start}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Dataset" hint-size="0px,0px"></dc-import>
+<dc-import name="UsarDado" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="sg">
+  <div class="railw"><dc-import name="Rail" active="datasets" hint-size="92px,100%"></dc-import></div>
+  <div class="col">
+    <dc-import name="Topo" hint-size="100%,74px"></dc-import>
+    <main class="main">
+      <dc-import name="Abas" sec="conjunto:dados" hint-size="100%,44px"></dc-import>
+      <header class="head">
+        <div class="tit"><h1>{{headline}}</h1><p>{{sub}}</p></div>
+        <div class="row">
+          <sc-for list="{{actions}}" as="a" hint-placeholder-count="2"><button class="{{a.c}}" onClick="{{a.on}}">{{a.label}}</button></sc-for>
+          <button class="btn" onClick="{{openApi}}">{ } Pela API</button>
+        </div>
+      </header>
+      <sc-if value="{{isLive}}" hint-placeholder-val="{{true}}">
+<section class="stage stack" aria-label="Percurso desta versão">
+  <div class="between">
+    <div class="vers" role="group" aria-label="Versão"><sc-for list="{{versions}}" as="x" hint-placeholder-count="5"><button class="ver" onClick="{{x.pick}}" aria-pressed="{{x.on}}"><b>{{x.v}}</b><span>{{x.d}}</span></button></sc-for>
+      <sc-if value="{{temParada}}" hint-placeholder-val="{{false}}"><a class="ver fora" href="{{parada.href}}"><b>{{parada.t}}</b><span>{{parada.d}}</span></a></sc-if></div>
+    <button class="link" onClick="{{copyHash}}">{{hashL}}</button>
+  </div>
+  <dc-import name="Regua" etapas="{{nodes}}" rotulo="Percurso desta versão" hint-size="100%,130px"></dc-import>
+</section>
+
+<sc-if value="{{hasBanner}}" hint-placeholder-val="{{false}}">
+  <div class="paper between" style="{{banner.s}}" role="status"><span style="flex:1 1 420px"><b>{{banner.title}}</b> {{banner.text}}</span><div class="row"><sc-for list="{{banner.btns}}" as="b" hint-placeholder-count="1"><button class="{{b.c}}" onClick="{{b.on}}">{{b.label}}</button></sc-for></div></div>
+</sc-if>
+
+<div class="duo">
+  <section class="paper stack" style="gap:6px" aria-label="Dá para confiar">
+    <h2>{{confT}}</h2>
+    <div class="fatos"><sc-for list="{{fatos}}" as="f" hint-placeholder-count="5"><div class="fato"><span class="{{f.c}}" aria-hidden="true">{{f.i}}</span><b>{{f.t}}</b><span class="d">{{f.d}}</span><sc-if value="{{f.tem}}" hint-placeholder-val="{{false}}"><button class="cell" onClick="{{f.on}}">{{f.l}}</button></sc-if></div></sc-for></div>
+  </section>
+  <section class="paper stack" aria-label="Ler esta versão">
+    <div class="between"><h2>{{lerT}}</h2><div class="row"><sc-for list="{{lerTabs}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div></div>
+    <pre class="code">{{ler}}</pre>
+    <div class="row"><button class="btn ink" onClick="{{lerCopy}}">Copiar trecho</button><sc-if value="{{temConv}}" hint-placeholder-val="{{false}}"><button class="btn" onClick="{{usarConv}}">Converter desconto</button></sc-if><button class="btn" onClick="{{usarPrim}}">Primeira vez?</button></div>
+    <div class="ajuda between"><span style="flex:1 1 240px"><b>{{ajudaT}}</b><br><span class="muted">{{ajudaD}}</span></span><sc-if value="{{podePerguntar}}" hint-placeholder-val="{{true}}"><button class="btn sm" onClick="{{perguntar}}">Fazer uma pergunta</button></sc-if></div>
+  </section>
+</div>
+
+<section class="paper stack" aria-label="Conteúdo do conjunto">
+  <div class="row" role="group" aria-label="Seções"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="7"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+  <sc-if value="{{locked}}" hint-placeholder-val="{{false}}"><div class="nada"><h2>{{lock.t}}</h2><p>{{lock.d}}</p><sc-if value="{{lock.tem}}" hint-placeholder-val="{{false}}"><button class="btn ink" onClick="{{lock.on}}">{{lock.l}}</button></sc-if></div></sc-if>
+
+  <sc-if value="{{isPrev}}" hint-placeholder-val="{{true}}">
+    <div class="between">
+      <div class="row"><label for="pq" style="position:absolute;left:-9999px">Filtrar por filial</label><input id="pq" class="inp" placeholder="Filtrar por filial" value="{{pq}}" onInput="{{setPq}}" onChange="{{setPq}}"><button class="btn sm" onClick="{{toggleCols}}" aria-expanded="{{colsOpen}}">{{nCols}}</button></div>
+      <span class="muted">{{rowInfo}}</span>
+    </div>
+    <sc-if value="{{colsOpen}}" hint-placeholder-val="{{false}}"><div class="row note"><sc-for list="{{colBtns}}" as="c" hint-placeholder-count="6"><button class="{{c.c}}" onClick="{{c.pick}}" aria-pressed="{{c.on}}">{{c.label}}</button></sc-for></div></sc-if>
+    <div class="tw"><table class="previa">
+      <thead><tr><th scope="col" class="muted">Linha</th><sc-for list="{{cols}}" as="c" hint-placeholder-count="6"><th scope="col" class="{{c.k}}"><button class="colh" onClick="{{c.open}}">{{c.name}}<span>{{c.type}}</span></button></th></sc-for></tr></thead>
+      <tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><tr class="{{r.k}}"><td class="mono muted">{{r.n}}</td><sc-for list="{{r.cells}}" as="c" hint-placeholder-count="6"><td class="{{c.k}}">{{c.v}}</td></sc-for></tr></sc-for></tbody>
+    </table></div>
+    <span class="muted">{{prevNote}}</span>
+  </sc-if>
+
+  <sc-if value="{{isProf}}" hint-placeholder-val="{{false}}">
+    <div class="between"><span class="muted">{{profNote}}</span><button class="btn sm" onClick="{{dlReport}}">Baixar relatório de qualidade</button></div>
+    <div><sc-for list="{{profile}}" as="p" hint-placeholder-count="6"><div class="prof">
+      <div><button class="cell" onClick="{{p.open}}">{{p.col}}</button><div class="muted">{{p.type}}</div></div>
+      <svg width="100%" height="40" viewBox="0 0 200 46" preserveAspectRatio="none" role="img" aria-label="{{p.aria}}"><sc-for list="{{p.bars}}" as="b" hint-placeholder-count="12"><rect x="{{b.x}}" y="{{b.y}}" width="14" height="{{b.h}}" rx="2" fill="{{b.f}}"></rect></sc-for></svg>
+      <div>{{p.nota}}<br><span class="muted">{{p.faixa}}</span></div>
+      <div><div class="meter"><i style="{{p.nullw}}"></i></div><span class="mono muted">{{p.nulos}}</span></div>
+    </div></sc-for></div>
+  </sc-if>
+
+  <sc-if value="{{isSchema}}" hint-placeholder-val="{{false}}">
+    <div class="between"><span class="{{compat.c}}">{{compat.t}}</span><button class="btn sm" onClick="{{irComparar}}">Comparar coluna por coluna</button></div>
+    <div class="tw"><table><thead><tr><th>Coluna</th><th>{{esqA}}</th><th>{{esqB}}</th><th>O que mudou</th></tr></thead><tbody><sc-for list="{{diff}}" as="d" hint-placeholder-count="7"><tr class="{{d.k}}"><td class="mono">{{d.n}}</td><td>{{d.de}}</td><td>{{d.para}}</td><td>{{d.t}}</td></tr></sc-for></tbody></table></div>
+    <h3>Esquemas até hoje</h3>
+    <div class="tw"><table><thead><tr><th>Desde</th><th>Entregas</th><th>O que mudou</th></tr></thead><tbody><sc-for list="{{esquemas}}" as="e" hint-placeholder-count="3"><tr><td class="mono">{{e.d}}</td><td>{{e.n}}</td><td>{{e.t}}</td></tr></sc-for></tbody></table></div>
+  </sc-if>
+
+  <sc-if value="{{isDeliv}}" hint-placeholder-val="{{false}}">
+    <div class="tw"><table>
+      <thead><tr><th>Versão</th><th>Recebida</th><th>Linhas</th><th>Em quarentena</th><th>Arquivo</th><th>Situação</th></tr></thead>
+      <tbody><sc-for list="{{deliveries}}" as="d" hint-placeholder-count="5"><tr><td><button class="cell" onClick="{{d.open}}">{{d.v}}</button></td><td class="mono">{{d.at}}</td><td>{{d.rows}}</td><td>{{d.q}}</td><td class="mono">{{d.arq}}</td><td><span class="{{d.c}}">{{d.st}}</span></td></tr></sc-for></tbody>
+    </table></div>
+    <span class="muted">Só entrega disponível ganha número. Retida, recusada ou em conferência aparece sem ele.</span>
+  </sc-if>
+
+  <sc-if value="{{isRec}}" hint-placeholder-val="{{false}}">
+    <div class="between"><span style="flex:1 1 320px"><b>{{recT}}</b> <span class="muted">Ficaram fora de quem baixa a versão. Leve-os para a análise ou para quem envia corrigir.</span></span><div class="row"><button class="btn ink" onClick="{{dlQuar}}">{{dlQuarT}}</button><button class="btn" onClick="{{irRegra}}">Ver a regra de desconto</button></div></div>
+    <div class="between"><div class="row" role="group" aria-label="Regra que separou"><sc-for list="{{regrasQ}}" as="g" hint-placeholder-count="2"><button class="{{g.c}}" onClick="{{g.pick}}" aria-pressed="{{g.on}}">{{g.label}}</button></sc-for></div><input class="inp" style="max-width:320px" aria-label="Procurar nos registros em quarentena" placeholder="venda_id, filial ou CPF" value="{{qq}}" onInput="{{setQq}}" onChange="{{setQq}}"></div>
+    <div class="tw"><table class="quar">
+      <thead><tr><th>venda_id</th><th>Linha</th><th>filial</th><th>cpf_cliente</th><th>valor</th><th>desconto que chegou</th><th>Por que ficou fora</th></tr></thead>
+      <tbody><sc-for list="{{records}}" as="r" hint-placeholder-count="5"><tr><td class="mono chave" data-l="venda_id">{{r.venda}}</td><td class="mono" data-l="Linha">{{r.line}}</td><td data-l="filial">{{r.filial}}</td><td class="mono" data-l="cpf_cliente">{{r.cpf}}</td><td class="mono" data-l="valor">{{r.valor}}</td><td class="mono culpa" data-l="desconto">{{r.val}}</td><td data-l="Motivo">{{r.motivo}}</td></tr></sc-for></tbody>
+    </table></div>
+    <div class="between"><span class="muted" role="status">{{quarInfo}}</span><sc-if value="{{temMaisQ}}" hint-placeholder-val="{{true}}"><button class="btn sm" onClick="{{maisQ}}">Mostrar mais 20</button></sc-if></div>
+    <span class="muted">O CPF é o mesmo pseudônimo da Prévia: dá para cruzar um com o outro. Por código: <span class="mono">{{apiQ}}</span></span>
+  </sc-if>
+
+  <sc-if value="{{isCad}}" hint-placeholder-val="{{false}}">
+    <sc-if value="{{soLe}}" hint-placeholder-val="{{false}}"><div class="note info">{{quemMuda}}</div></sc-if>
+    <div class="two">
+      <div class="stack">
+        <h3>Quando a entrega deve chegar</h3>
+        <div class="row"><sc-for list="{{cads}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" aria-disabled="{{soLe}}">{{t.label}}</button></sc-for></div>
+        <sc-if value="{{temHora}}" hint-placeholder-val="{{true}}"><label class="field">Até que horas (Brasília)<input type="time" value="{{hour}}" onInput="{{setHour}}" onChange="{{setHour}}" readonly="{{soLe}}"></label></sc-if>
+        <span class="muted">{{cadEfeito}}</span>
+      </div>
+      <div class="stack">
+        <h3>Quantas linhas esperar</h3>
+        <label class="field">Variação aceita sobre a mediana (%)<input class="mono" inputmode="numeric" value="{{range}}" onInput="{{setRange}}" onChange="{{setRange}}" readonly="{{soLe}}"></label>
+        <span class="muted">{{rangeEfeito}}</span>
+        <div class="row"><sc-for list="{{outs}}" as="t" hint-placeholder-count="2"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}" aria-disabled="{{soLe}}">{{t.label}}</button></sc-for></div>
+      </div>
+    </div>
+    <sc-if value="{{podeMudar}}" hint-placeholder-val="{{true}}"><div class="row"><button class="{{cadC}}" onClick="{{saveCad}}" aria-disabled="{{cadIgual}}">Salvar</button><span class="muted">{{cadNota}}</span></div></sc-if>
+  </sc-if>
+
+  <sc-if value="{{isDest}}" hint-placeholder-val="{{false}}">
+    <div class="between"><span class="muted">Só sai versão disponível, com o resumo conferido.</span><sc-if value="{{podeMudar}}" hint-placeholder-val="{{true}}"><button class="btn sm ink" onClick="{{newDest}}">Adicionar destino S3</button></sc-if></div>
+    <sc-for list="{{dests}}" as="d" hint-placeholder-count="3"><div class="linhad"><div style="min-width:0"><b class="mono">{{d.name}}</b><br><span class="muted">{{d.text}}</span></div><span class="{{d.c}}">{{d.st}}</span><sc-if value="{{d.tem}}" hint-placeholder-val="{{false}}"><button class="btn sm" onClick="{{d.act}}">{{d.actL}}</button></sc-if></div></sc-for>
+    <sc-if value="{{semDest}}" hint-placeholder-val="{{false}}"><div class="nada"><h2>Este conjunto não vai para lugar nenhum.</h2><p>Quem precisa baixa a versão. Um destino S3 recebe cada versão nova sozinho.</p></div></sc-if>
+  </sc-if>
+</section>
+      </sc-if>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+        <section class="stage stack" aria-busy="true" aria-label="Carregando">
+          <div class="sk" style="width:36%"></div><div class="sk" style="width:92%;height:54px"></div><div class="sk" style="width:80%;height:54px"></div><div class="sk" style="width:88%;height:54px"></div>
+          <span role="status" class="muted">{{loadingText}}</span>
+        </section>
+      </sc-if>
+      <sc-if value="{{isBlank}}" hint-placeholder-val="{{false}}">
+        <section class="stage blank">
+          <svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h40M76 32h40" stroke="#5E8A85" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/><rect x="55" y="4" width="10" height="56" rx="5" fill="{{blank.color}}"/><path d="M48 6h24M48 58h24" stroke="#E6F2EE" stroke-width="6" stroke-linecap="round"/></svg>
+          <h2>{{blank.title}}</h2>
+          <p>{{blank.text}}</p>
+          <button class="btn lime" onClick="{{blank.on}}">{{blank.label}}</button>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+<sc-if value="{{hasCol}}" hint-placeholder-val="{{false}}">
+  <div class="scrim end"><aside class="drawer" role="dialog" aria-modal="true" aria-label="Perfil da coluna">
+    <div class="between fixo"><h2 class="mono">{{col.col}}</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+    <p>{{col.nota}}</p>
+    <svg width="100%" height="140" viewBox="0 0 200 46" preserveAspectRatio="none" role="img" aria-label="{{col.aria}}"><sc-for list="{{col.bars}}" as="b" hint-placeholder-count="12"><rect x="{{b.x}}" y="{{b.y}}" width="14" height="{{b.h}}" rx="1" fill="{{b.f}}"></rect></sc-for></svg>
+    <dl class="kv"><sc-for list="{{col.stats}}" as="k" hint-placeholder-count="4"><div style="display:contents"><dt>{{k.k}}</dt><dd>{{k.v}}</dd></div></sc-for></dl>
+    <pre class="code">{{col.code}}</pre>
+    <div class="row"><button class="btn ink" onClick="{{col.copy}}">Copiar trecho</button><button class="btn" onClick="{{col.regra}}">{{col.regraL}}</button></div>
+  </aside></div>
+</sc-if>
+<sc-if value="{{hasNode}}" hint-placeholder-val="{{false}}">
+  <div class="scrim end"><aside class="drawer" role="dialog" aria-modal="true" aria-label="{{node.t}}">
+    <div class="between fixo"><h2>{{node.t}}</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+    <dl class="kv"><sc-for list="{{node.kv}}" as="k" hint-placeholder-count="4"><div style="display:contents"><dt>{{k.k}}</dt><dd>{{k.v}}</dd></div></sc-for></dl>
+    <h3>{{tlT}}</h3>
+    <ol style="margin:0;padding:0;list-style:none"><sc-for list="{{timeline}}" as="e" hint-placeholder-count="6"><li style="display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #E2EAE7"><span class="mono" style="flex:none">{{e.at}}</span><span>{{e.t}}</span></li></sc-for></ol>
+    <div class="row"><sc-if value="{{temArq}}" hint-placeholder-val="{{false}}"><a href="{{arqHref}}">Abrir o arquivo</a></sc-if><a href="Auditoria.dc.html">Ver na Auditoria</a></div>
+  </aside></div>
+</sc-if>
+<sc-if value="{{hasDest}}" hint-placeholder-val="{{false}}">
+  <div class="scrim mid"><div class="modal" role="dialog" aria-modal="true" aria-label="Novo destino S3">
+    <div class="between"><h2>Novo destino S3</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+    <label class="field">Pasta no s3://data-lake/<input class="mono" value="{{prefix}}" onInput="{{setPrefix}}" onChange="{{setPrefix}}"></label>
+    <button class="ck" role="checkbox" aria-checked="{{destReal}}" onClick="{{toggleDestReal}}"><i></i><span><b>Entregar o dado real</b><br><span class="muted">{{destRealD}}</span></span></button>
+    <span role="status" class="ruim">{{destErr}}</span>
+    <p class="muted">Usa a conexão s3-data-lake. A próxima versão já sai para lá; as anteriores, não.</p>
+    <div class="row fim"><button class="btn" onClick="{{closeAll}}">Voltar</button><button class="btn ink" onClick="{{saveDest}}">Adicionar destino</button></div>
+  </div></div>
+</sc-if>
+  <sc-if value="{{hasApi}}" hint-placeholder-val="{{false}}">
+    <div class="scrim end">
+      <aside class="drawer" role="dialog" aria-modal="true" aria-label="Por código">
+        <div class="between fixo"><h2>Por código</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+        <div class="row"><sc-for list="{{apiTabs}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+        <pre class="code">{{apiCode}}</pre>
+        <div class="row"><button class="btn ink" onClick="{{copyApi}}">Copiar trecho</button><a href="Desenvolvedor.dc.html">Instalar e entrar</a></div>
+      </aside>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasConfirm}}" hint-placeholder-val="{{false}}">
+    <div class="scrim mid top">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-label="{{cf.title}}">
+        <h2>{{cf.title}}</h2>
+        <p>{{cf.body}}</p>
+        <sc-if value="{{temCod}}" hint-placeholder-val="{{false}}"><pre class="code">{{cf.code}}</pre></sc-if>
+        <sc-if value="{{cfPara}}" hint-placeholder-val="{{false}}"><div class="field" role="group" aria-label="Quem recebe"><span>Quem recebe</span><div class="row"><sc-for list="{{cfQuem}}" as="q" hint-placeholder-count="2"><button class="{{q.c}}" onClick="{{q.pick}}" aria-pressed="{{q.on}}">{{q.label}}</button></sc-for></div></div></sc-if>
+        <sc-if value="{{cf.reason}}" hint-placeholder-val="{{false}}"><label class="field"><span>{{cf.label}}</span><textarea rows="3" value="{{reason}}" onInput="{{setReason}}" onChange="{{setReason}}"></textarea></label></sc-if>
+        <sc-if value="{{cf.mfa}}" hint-placeholder-val="{{false}}"><label class="field">Código do segundo fator<input inputmode="numeric" maxlength="6" value="{{code}}" onInput="{{setCode}}" onChange="{{setCode}}"></label></sc-if>
+        <span role="status" class="{{cfHintC}}">{{cfHint}}</span>
+        <div class="row fim"><button class="btn" onClick="{{cancel}}">Voltar</button><button class="{{cfClass}}" onClick="{{doConfirm}}" aria-disabled="{{cfBlocked}}">{{cf.ok}}</button></div>
+      </div>
+    </div>
+  </sc-if>
+  <div class="proto"><button class="statesbtn" onClick="{{toggleModes}}" aria-expanded="{{hasModes}}">Protótipo: estados</button></div>
+  <sc-if value="{{hasModes}}" hint-placeholder-val="{{false}}">
+    <div class="statesbox" role="group" aria-label="Simular estado">
+      <sc-for list="{{modeBtns}}" as="m" hint-placeholder-count="6"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}">{{m.label}}</button></sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div class="{{toastC}}" role="status">{{toast}}</div></sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1400}}'>
+class Component extends DCLogic {
+state=Object.assign({mode:'ok',toast:'',toastRuim:false,confirm:null,reason:'',code:'',cfErr:'',quem:[],api:false,apiLang:'Python',modes:false},this.init());
+init(){return {tab:'Prévia',qq:'',qr:'todas',qn:20,pq:'',colsOpen:false,hide:{},col:null,node:null,dest:false,prefix:'',destReal:false,destErr:'',cad:null,hour:null,range:null,out:null,lerTool:'pandas'};}
+closed(){return {col:null,node:null,dest:false,colsOpen:false};}
+TABS=['Prévia','Perfil','Esquema','Entregas','Quarentena','Cadência','Destinos'];
+abrir(sg){const t=this.TABS.find(x=>x===sg.q('aba'));return t?{tab:t}:null;}
+aba(t){this.shut({tab:t,pq:''});window.sg.endereco({aba:t==='Prévia'?null:t});}
+versao(n){const sg=window.sg,c=sg.conjunto(sg.nomeConjunto);sg.endereco({c:c.nome,v:n===c.versao?null:n});this.setState({pq:'',cad:null,hour:null,range:null,out:null});}
+meta(sg){const c=sg.nomeConjunto,v=sg.q('v')||(sg.conjunto(c)||{}).versao||0;return {
+vazio:['Este conjunto ainda não recebeu nada.','Sem entrega não há prévia, perfil nem comparação.','Enviar um arquivo',()=>sg.ir('Envio',{c})],
+erro:['O conteúdo não carregou.','A versão continua disponível para os pipelines. Só a leitura na tela falhou.'],carregando:'Carregando '+c+' v'+v+'…',
+modes:[['perfil','Perfil em andamento'],['naoinsp','Não inspecionado'],['bloqueado','Bloqueado após nova verificação'],['expurgado','Conteúdo apagado']],
+api:{Python:'import streamgate as sg\n\nv = sg.dataset("'+c+'").version('+v+')\nv.schema()\nv.profile()\nv.schema_diff()   # contra a versão anterior'+((sg.versao(c,v)||{}).quarentena?'\nv.quarantine()    # as recusadas, com a chave e o motivo\n# sg quarantine '+c+'@'+v:''),CLI:'sg show '+c+'@'+v+' --profile\nsg show '+c+'@'+v+' --schema\nsg get '+c+'@'+v+' --format parquet --out ./data'+((sg.versao(c,v)||{}).quarentena?'\nsg quarantine '+c+'@'+v+' --out ./recusadas.csv':''),HTTP:'GET /api/v1/datasets/'+c+'/versions/'+v+((sg.versao(c,v)||{}).arq?'\nGET /api/v1/files/'+sg.versao(c,v).arq+'/profile\nGET /api/v1/files/'+sg.versao(c,v).arq+'/schema':'')+((sg.versao(c,v)||{}).quarentena?'\nGET /api/v1/files/'+sg.versao(c,v).arq+'/records?format=csv':'')}};}
+barras(h,bad){const max=Math.max.apply(null,h),p=200/h.length;return h.map((v,i)=>({x:i*p+(p-14)/2,y:46-v/max*44,h:v/max*44,f:bad&&i>=h.length-2?'#B7791F':'#2F7F79'}));}
+view(s,sg){
+const cat=window.sgCat,SEM=cat.SEM,num=cat.num,c=sg.conjunto(sg.nomeConjunto),adm=sg.eu.administra;
+if(!c.versoes.length&&s.mode==='ok')return {blank:{color:'#C8F560',title:c.nome+' espera a primeira entrega.',text:'Assim que um arquivo passar pela conferência, ele vira a v1. '+(c.cadencia!=='Sem horário'?'Esperado: '+c.cadencia.toLowerCase()+'.':''),label:'Enviar um arquivo',on:()=>sg.ir('Envio',{c:c.nome})},headline:c.nome,sub:'Criado, ainda sem versão. Política de esquema: '+{aceitar:'aceitar',avisar:'avisar',reter:'reter o arquivo'}[c.politica]+'.',actions:[{label:'Pedir por link',c:'btn',on:()=>sg.ir('Links',{novo:1,conj:c.nome})},{label:'Contrato e regras',c:'btn',on:()=>sg.ir('Contrato',{c:c.nome})}],hasCol:false,hasNode:false,hasDest:false};
+const ver=+(sg.q('v')||c.versao),V=sg.versao(c.nome,ver)||c.versoes[0]||{},ult=ver===c.versao,arq=V.arq?sg.arquivo(V.arq):null,cols=cat.colunas(c.nome,ver),perf=cat.perfil(c.nome,ver);
+const linhas=V.linhas===null||V.linhas===undefined?null:V.linhas,q=V.quarentena,ncol=cols?cols.length:V.colunas;
+const ant=c.versoes.find(x=>x.n<ver)||cat.versoes(c.nome).find(x=>x.n<ver),dif=ant&&cat.comparar(c.nome,ant.n,ver),mud=dif?dif.l.filter(x=>x.tipo!=='igual'):[];
+const esp=c.esperada&&c.esperada.v===ver?c.esperada:null;
+let m=s.mode;if(arq&&/^apaga/.test(arq.sit))m='expurgado';
+const semInsp=m==='naoinsp'||!!(arq&&arq.seminsp)||(c.nome==='sensores_frota'&&ver===57);
+const usa=m!=='bloqueado'&&m!=='expurgado';
+const usar=(o)=>()=>{this.shut();window.dispatchEvent(new CustomEvent('sg-usar',{detail:Object.assign({conj:c.nome,ver},o)}));};
+const ir=(t,p)=>()=>sg.ir(t,Object.assign({c:c.nome,v:ult?null:ver},p));
+// entregas que não viraram versão
+const paradas=sg.arquivos().filter(a=>a.conj===c.nome&&!a.versao&&a.sit!=='apagado');const parada=paradas[0];
+// contrato e proposta
+const props=sg.propostas().filter(p=>p.conj===c.nome),prop=props.find(p=>p.sit==='aberta')||props.slice().reverse().find(p=>p.sit!=='ativa'||p.versao===c.contrato);
+const hq=(n)=>n===1?'1 registro':num(n)+' registros';
+const F=(cc,i,t,d,l,on)=>({c:'sinal '+cc,i,t,d,tem:!!l,l:l||'',on:on||(()=>{})});
+const horaV=V.quando?V.quando.slice(11,16):'',lim=(/(\d\d:\d\d)$/.exec(c.cadencia)||[])[1],diaria=/^Diária/.test(c.cadencia);
+const tarde=!!(lim&&horaV&&horaV>lim),noPrazo=tarde&&(c.versoes||[]).find(x=>x.n<V.n&&x.quando&&x.quando.slice(0,10)===V.quando.slice(0,10)&&x.quando.slice(11,16)<=lim);
+    const fatos=[
+m==='bloqueado'?F('bad','!','Vírus','Ameaça achada em nova verificação. Ninguém baixa esta versão.','',null):F('ok','✓','Vírus','Nada encontrado.','',null),
+semInsp?F('hold','!','Conteúdo','Não conferido: passa de 50 MB. Sem prévia, perfil nem pseudônimo.',sg.pode('Consumo')?'Ver o limite':'',()=>sg.ir('Consumo')):
+c.contrato?F(q?'hold':'ok',q?'!':'✓','Contrato v'+(ver===c.versao&&!cols?c.contrato:cat.tem(c.nome)&&ver<49?3:c.contrato),linhas===null?'Cumprido. Linhas: '+SEM+'.':q?num(linhas-q)+' linhas válidas; '+num(q)+' separadas ('+(q/linhas*100).toLocaleString('pt-BR',{maximumFractionDigits:2})+'%).':q===0?'Cumprido por todas as '+num(linhas)+' linhas.':'Registros em quarentena: '+SEM+'.',q?'Ver as '+num(q):'',()=>this.aba('Quarentena')):F('dim','–','Contrato','Não há. Nenhuma coluna foi conferida.','Ver regras',ir('Contrato')),
+mud.length?F(cat.quebra(dif)&&!esp?'hold':'ok',cat.quebra(dif)&&!esp?'!':'✓','Esquema',mud.map(x=>x.n+({nova:' é coluna nova',saiu:' saiu',trocada:' virou '+x.para+' (era '+x.de+')'})[x.tipo]).join('; ')+'.'+(esp?' Mudança esperada, segundo '+sg.nome(esp.quem)+'.':''),'Comparar com a v'+ant.n,ir('Comparar',{de:ant.n})):dif?F('ok','✓','Esquema','Igual ao da v'+ant.n+'.','Comparar',ir('Comparar',{de:ant.n})):F('dim','–','Esquema',cols||V.colunas?(ncol+' colunas. Sem versão anterior nesta demonstração.'):'Colunas: '+SEM+'.','',null),
+diaria&&lim&&horaV?F(ult&&c.sit==='atraso'?'bad':tarde&&!noPrazo?'hold':'ok',(ult&&c.sit==='atraso')||(tarde&&!noPrazo)?'!':'✓','Horário',ult&&c.sit==='atraso'?'A entrega de hoje era esperada até '+lim+' e não chegou. Esta é a de '+sg.hora(V.quando)+'.':noPrazo&&tarde?'Entrega extra, às '+horaV+'. A do dia chegou às '+noPrazo.quando.slice(11,16)+', no prazo.':tarde?'Chegou '+(V.quando.slice(0,10)===sg.AGORA.slice(0,10)?'às '+horaV:sg.hora(V.quando))+', depois do limite das '+lim+'.':'Chegou '+(V.quando.slice(0,10)===sg.AGORA.slice(0,10)?'às '+horaV:sg.hora(V.quando))+', esperada até '+lim+'.','Ver cadência',()=>this.aba('Cadência')):F('dim','–','Horário',c.cadencia+'.','Ver cadência',()=>this.aba('Cadência'))];
+const resp=props.slice().reverse().find(p=>p.sit==='recusada'||(p.sit==='ativa'&&p.versao===c.contrato));
+if(ult)props.filter(p=>p.sit==='aberta').concat(resp||[]).forEach(prop=>fatos.push(prop.sit==='aberta'?F('hold','?','Proposta v'+prop.versao,sg.autorDaProposta(prop)+'. Aguarda '+(adm?'resposta.':'um Administrador.'),'Ver proposta',ir('Contrato',{p:prop.id})):F('dim',prop.sit==='ativa'?'✓':'×','Proposta v'+prop.versao,(prop.sit==='ativa'?'Ativada por ':'Recusada por ')+sg.nome(prop.quem)+', '+sg.hora(prop.em)+(prop.motivo?': “'+prop.motivo+'”':'.'),'Ver histórico',ir('Contrato',{aba:'historico'}))));
+// percurso
+const s3=sg.trilha(e=>e.acao==='delivery.s3'&&e.ref&&e.ref===V.arq)[0];
+const wh=sg.destinos().map(d=>({d,e:d.entregas.find(e=>e.sobre===c.nome+' v'+ver&&e.tipo==='file.available')})).filter(x=>x.e);
+const whOk=(x)=>x.e.tent[x.e.tent.length-1][1]===200;
+const kv=(l)=>l.filter(x=>x[1]).map(x=>({k:x[0],v:x[1]}));
+const extra=ver===48&&cat.tem(c.nome);
+const nD=(s3?1:0)+wh.length,falhos=wh.filter(x=>!whOk(x)).length;
+const N=[['Recebido',(arq?arq.canal:c.canal)+' · '+sg.hora(V.quando),'',[['Arquivo',arq&&arq.nome],['Canal',arq?arq.canal:c.canal],['Origem',arq?arq.origem:SEM],['Tamanho',arq?arq.tam:SEM],['Recebido em',sg.hora(V.quando)]]],
+[m==='bloqueado'?'Vírus: ameaça':'Vírus: limpo',extra?'ClamAV · 4,1 s':'ClamAV',m==='bloqueado'?'bad':'',[['Antivírus','ClamAV'],['Resultado',m==='bloqueado'?'ameaça em nova verificação':'nada encontrado'],['Duração',extra?'4,1 s':SEM]]],
+[semInsp?'Regras: não conferido':q||(mud.length&&cat.quebra(dif))?'Regras: com aviso':'Regras: ok',semInsp?'acima de 50 MB':q?hq(q)+' à parte':c.contrato?'contrato cumprido':'sem contrato',semInsp||q?'hold':'',[['Contrato',c.contrato?'v'+c.contrato:'não há'],['Quando o esquema muda',{aceitar:'aceitar',avisar:'avisar',reter:'reter o arquivo'}[c.politica]],['Em quarentena',q===null||q===undefined?SEM:hq(q)]]],
+['Publicado v'+ver,linhas===null?'linhas: sem dado':num(linhas-(q||0))+' linhas',m==='bloqueado'?'bad':'on',[['Versão','v'+ver],['Linhas válidas',linhas===null?SEM:num(linhas-(q||0))],['Colunas',ncol?String(ncol):SEM],['Formatos','Parquet, CSV, NDJSON'],['sha256',arq?arq.hash:SEM]]],
+[nD?nD+(nD===1?' destino':' destinos'):'Destinos',m==='bloqueado'?'entregas suspensas':falhos?falhos+' falhando':nD?'todos receberam':c.destino?'entrega: sem dado':'nenhum',falhos||m==='bloqueado'?'bad':'',[['S3',s3?s3.alvo+', '+sg.hora(s3.t):c.destino.startsWith('S3')?SEM:'']].concat(wh.map(x=>[x.d.nome,whOk(x)?'recebeu às '+sg.hora(x.e.tent[x.e.tent.length-1][0]):x.e.tent.length+' tentativas, última com erro '+x.e.tent[x.e.tent.length-1][1]]),nD||c.destino?[]:[['Destinos','nenhum configurado']])]]
+.map((n,i)=>({t:n[0],nome:n[0],info:n[1],e:n[2]==='bad'?'bad':n[2]==='hold'?'aviso':i===4&&!nD?'off':m==='bloqueado'&&i>2?'off':'ok',go:this.open({node:i}),kv:kv(n[3])}));
+const node=s.node===null?null:N[s.node];
+const tl=node?sg.trilha(e=>e.ref&&V.arq&&e.ref===V.arq).slice().sort((a,b)=>a.n-b.n).map(e=>({at:e.t.slice(11,19),t:(e.quem==='sistema'?'O sistema':sg.nome(e.quem))+' '+sg.acao(e)+(e.motivo?'. '+e.motivo:'')})):[];
+// avisos de topo
+const banners={naoinsp:['Não conferido.','Passou de 50 MB descompactado. Foi verificado contra vírus, mas não tem prévia, perfil nem variante pseudonimizada.','background:#E3ECFF',[]],
+bloqueado:['Bloqueado após nova verificação.','O antivírus passou a reconhecer uma ameaça. Ninguém baixa mais, e as entregas pararam.','background:#FFE1DC',ant?[['Abrir a v'+ant.n,'btn sm ink',()=>{this.shut({mode:'ok'});this.versao(ant.n);}]]:[]],
+expurgado:['Conteúdo apagado.',arq&&arq.decisao&&/^apaga/.test(arq.sit)?'Por '+sg.nome(arq.decisao.quem)+', '+sg.hora(arq.decisao.quando)+': “'+arq.decisao.motivo+'”. Nome, resumo e trilha ficam.':'Nome, resumo e trilha ficam.','background:#FFE1DC',[]]};
+let b=banners[m];
+if(!b&&!ult)b=['Você está na v'+ver+', de '+sg.hora(V.quando)+'.','A mais recente é a v'+c.versao+', de '+sg.hora(c.versoes[0].quando)+'. Tudo nesta tela é da v'+ver+'.','background:#E3ECFF',[['Ir para a v'+c.versao,'btn sm ink',()=>this.versao(c.versao)]]];
+else if(!b&&parada&&parada.sit==='retido')b=['A entrega de '+sg.hora(parada.hora)+' está retida: '+parada.curto.toLowerCase().replace('cpf','CPF')+'.','Por isso a versão mais recente ainda é a v'+c.versao+'.','background:#FFF3DC',[[sg.eu.decide&&parada.libera?'Decidir':'Ver o motivo','btn sm ink',()=>sg.ir('Revisao',{id:parada.id})]]];
+// abas
+const conteudo=['Prévia','Perfil','Esquema','Quarentena'].includes(s.tab);let lock=null;const L=(t,d,l,on)=>({t,d,tem:!!l,l:l||'',on:on||(()=>{})});
+if(conteudo&&m==='expurgado')lock=L('O conteúdo foi apagado.','Não há o que mostrar. Entregas e trilha continuam.','Ver entregas',()=>this.aba('Entregas'));
+else if(conteudo&&semInsp)lock=L('Este arquivo não foi conferido.','Acima de 50 MB o conteúdo não é lido, então não há '+s.tab.toLowerCase()+'. Só quem tem “dados reais” baixa.','',null);
+else if(m==='perfil'&&s.tab==='Perfil')lock=L('Calculando o perfil: 6 de 11 colunas.','A prévia e o download já funcionam.','Ver a prévia',()=>this.aba('Prévia'));
+else if((s.tab==='Prévia'&&!cat.linhas(c.nome,ver))||(s.tab==='Perfil'&&!perf))lock=L(s.tab+' da v'+ver+': '+SEM+'.',cat.tem(c.nome)?'A v48 e a v47 trazem prévia e perfil.':'Só vendas_filiais traz o conteúdo inteiro aqui. No produto, toda versão conferida tem prévia e perfil.',cat.tem(c.nome)&&c.versoes.some(x=>x.n===48)?'Ir para a v48':'Ver vendas_filiais',()=>cat.tem(c.nome)?this.versao(48):sg.ir('Dataset',{c:'vendas_filiais',aba:s.tab}));
+else if(s.tab==='Esquema'&&!dif)lock=L(ant?'Esquema da v'+ver+': '+SEM+'.':'Não há versão anterior para comparar.',ant?'As colunas desta versão não estão na ficha.':(cols?ncol+' colunas nesta versão. ':'')+'A comparação aparece a partir da segunda entrega.','',null);
+else if(s.tab==='Quarentena'&&!q)lock=L(q===0?'Nenhum registro em quarentena na v'+ver+'.':'Registros em quarentena: '+SEM+'.',q===0?(c.contrato&&linhas!==null?'As '+num(linhas)+' linhas cumpriram o contrato.':'Nada foi separado nesta entrega.'):'','',null);
+else if(s.tab==='Quarentena'&&!cat.registros(c.nome,ver))lock=L(hq(q)+' em quarentena.','As linhas em si: '+SEM+'.','',null);
+const show=(t)=>s.tab===t&&!lock;
+// prévia
+const todas=cols||[],vis=todas.filter(x=>!s.hide[x[0]]),base=cat.linhas(c.nome,ver)||[],fil=base.filter(r=>r.v.filial.toLowerCase().includes(s.pq.trim().toLowerCase()));
+const ehMud=(n)=>mud.some(x=>x.n===n);
+const P=(x)=>{const p=perf[x[0]];return {col:x[0],type:x[1],nota:p[3],faixa:p[2],nulos:p[1].toLocaleString('pt-BR')+'% nulos',nullw:'width:'+Math.max(p[1]?3:0,p[1]*8)+'%',aria:'Distribuição de '+x[0]+': '+p[3],bars:this.barras(p[4],x[0]==='desconto'&&x[1]==='texto'),open:this.open({col:x[0]}),
+stats:[['Tipo',x[1]],['Valores distintos',p[0]],['Nulos',p[1].toLocaleString('pt-BR')+'%'],['Faixa',p[2]]].map(k=>({k:k[0],v:k[1]}))};};
+const ci=perf&&todas.find(x=>x[0]===s.col);let col={};
+if(ci){const code=x=>x[0]==='desconto'&&x[1]==='texto'?cat.fix('pandas'):x[1]==='decimal'||x[1]==='inteiro'?'df["'+x[0]+'"].describe()':'df["'+x[0]+'"].value_counts(dropna=False).head(10)';col=Object.assign(P(ci),{code:code(ci)});col.copy=()=>this.copy(col.code,'Trecho');col.regraL=adm?'Criar regra':'Ver no contrato';col.regra=ir('Contrato',adm?{regra:ci[0]}:{});}
+// ler
+const lerCod=cat.trecho({tool:s.lerTool,conj:c.nome,ver,variant:semInsp?'real':'pseudonymized',fmt:'parquet',arq:V.arq,fix:false});
+// quem ajuda
+const conta=arq&&/^Conta (\S+)/.exec(arq.origem),kk=conta&&sg.contas().find(k=>k.nome===conta[1]),dono=kk&&kk.por?kk.por:null;
+const admins=sg.pessoas().filter(p=>['admin','owner'].includes(p.papel)&&p.id!==sg.eu.id).map(p=>p.id),ped=cat.pedido(c.nome,'pergunta'),dp=ped&&cat.dizPedido(ped);
+const para=(dono&&dono!==sg.eu.id?[dono]:[]).concat(admins.filter(x=>x!==dono));
+// cadência
+const cadAt=(/^(Diária|Semanal)/.exec(c.cadencia)||['Sem horário'])[0],cad=s.cad||cadAt,hour=s.hour||lim||'12:00',vol=c.volume||{pct:20,fora:'avisar'},range=s.range===null?String(vol.pct):s.range,out=s.out||vol.fora;
+const hist=c.versoes.map(x=>x.linhas).filter(x=>x).sort((a,b)=>a-b),med=hist.length>2?hist[Math.floor(hist.length/2)]:0,pct=+range,pOk=/^\d{1,3}$/.test(range)&&pct>=1&&pct<=100;
+const cadNova=cad==='Sem horário'?cad:cad==='Semanal'?'Semanal, segunda até '+hour:'Diária até '+hour,cadIgual=cadNova===c.cadencia&&pct===vol.pct&&out===vol.fora;
+const lo=Math.round(med*(1-pct/100)),hi=Math.round(med*(1+pct/100));
+const trava=(l)=>l.map(x=>Object.assign(x,adm?{}:{pick:()=>{}}));
+const segC=(k,v,l)=>l.map(x=>({label:x[1],on:v===x[0],c:'seg'+(v===x[0]?' on':''),pick:()=>this.setState({[k]:x[0]})}));
+// destinos
+const dests=[];
+if(c.destino.startsWith('S3'))dests.push({name:extra||cat.tem(c.nome)?'s3://data-lake/vendas/filiais/':c.destino,text:'Pseudonimizado, Parquet. '+(s3?'v'+ver+' entregue às '+sg.hora(s3.t)+', resumo conferido.':'Entrega da v'+ver+': '+SEM+'.'),st:m==='bloqueado'?'Suspenso':s3?'Entregue':'Ativo',c:m==='bloqueado'?'chip bad':s3?'chip ok':'chip dim',tem:false});
+(c.s3||[]).forEach(d=>dests.push({name:'s3://data-lake/'+d.prefixo,text:(d.real?'Dado real':'Pseudonimizado')+', Parquet. Criado por '+sg.nome(d.por)+', '+sg.hora(d.quando)+'.',st:'Espera a próxima versão',c:'chip info',tem:adm,actL:'Remover',act:()=>this.ask({title:'Remover este destino?',body:'As próximas versões deixam de ir para s3://data-lake/'+d.prefixo+'. O que já foi entregue continua lá.',ok:'Remover destino',danger:true,reason:true,done:(mot)=>{const r=sg.mudar((E)=>{sg.exige(3,'Remover destino');const k=E.conjuntos.find(x=>x.nome===c.nome);k.s3=(k.s3||[]).filter(x=>x.prefixo!==d.prefixo);},{acao:'setting.change',alvo:c.nome+', destinos',motivo:mot.trim(),mudou:'- destino: s3://data-lake/'+d.prefixo,ref:c.nome});if(r.ok)this.say('Destino removido');return r;}})}));
+wh.forEach(x=>{const st=sg.situacaoDoDestino(x.d);dests.push({name:'webhook '+x.d.nome,text:whOk(x)?'Avisado da v'+ver+' às '+sg.hora(x.e.tent[x.e.tent.length-1][0])+'.':'Aviso da v'+ver+' não entregue: '+x.e.tent.length+' tentativas, a última às '+sg.hora(x.e.tent[x.e.tent.length-1][0])+' com erro '+x.e.tent[x.e.tent.length-1][1]+'.',st:st.t,c:st.ok?'chip ok':'chip bad',tem:sg.pode('Webhooks'),actL:whOk(x)?'Abrir em Webhooks':'Reenviar em Webhooks',act:()=>sg.ir('Webhooks',{id:x.d.id})});});
+const T=(n)=>n===48&&cat.tem(c.nome)||(c.nome==='pedidos_erp'&&n===112);
+const mudouV=(x)=>T(x.n)&&!(c.esperada&&c.esperada.v===x.n);
+const quarT=q?'Quarentena ('+num(q)+')':'Quarentena';
+const relatorio=()=>{const linha=(a)=>a.map(x=>'"'+String(x).replace(/"/g,'""')+'"').join(';');const t='\ufeff'+[linha(['conjunto','versao','coluna','tipo','distintos','nulos_pct','faixa','observacao'])].concat(todas.map(x=>{const p=perf[x[0]];return linha([c.nome,ver,x[0],x[1],p[0],p[1].toLocaleString('pt-BR'),p[2],p[3]]);})).join('\r\n');const r=sg.mudar(()=>({}),{acao:'artifact.issue',alvo:c.nome+' v'+ver+', relatório de qualidade',motivo:'Sem valores de linha.',ref:V.arq});if(r.ok)this.salvar(c.nome+'_v'+ver+'_qualidade.csv',t,'text/csv');else this.say(r.erro,null,true);};
+const est=c.nome+' v'+ver;
+const headline=m==='bloqueado'?est+' está bloqueada.':m==='expurgado'?'O conteúdo da v'+ver+' foi apagado.':!ult?est+', como chegou '+(/^ontem/.test(sg.hora(V.quando))?'ontem.':'em '+sg.hora(V.quando).slice(0,5)+'.'):c.sit==='retido'?'A entrega de hoje de '+c.nome+' está retida.':c.sit==='atraso'?c.nome+' está atrasado desde '+lim+'.':c.falhando?est+(mudouV(V)?' mudou, e o ':' passou, mas o ')+c.falhandoEm.map(x=>x.nome).join(' e o ')+' não recebeu.':mudouV(V)?est+' passou, mas mudou.':semInsp?est+' passou sem conferência.':est+' está em dia.';
+return {
+headline,sub:[linhas===null?'linhas: '+SEM:num(linhas)+' linhas',ncol?ncol+' colunas':'',arq?arq.canal:ult?c.canal:'','recebida '+sg.hora(V.quando)].filter(Boolean).join(' · '),
+actions:usa?[{label:'Usar este dado',c:'btn lime',on:usar({})}]:[],
+versions:c.versoes.slice(0,8).map(x=>({v:'v'+x.n+(x.n===c.versao?', a mais recente':''),d:sg.hora(x.quando),on:x.n===ver,pick:()=>this.versao(x.n)})),
+temParada:!!parada,parada:parada?{t:sg.sit(parada)[0].split(',')[0],d:sg.hora(parada.hora)+', sem número',href:sg.url(parada.sit==='retido'?'Revisao':'Arquivo',{id:parada.id})}:{t:'',d:'',href:''},
+hashL:arq?'Copiar sha256 '+arq.hash:'sha256: '+SEM,copyHash:()=>arq?this.copy(arq.hash,'sha256'):this.say('sha256 da v'+ver+': '+SEM,null,true),
+nodes:N,hasBanner:!!b,banner:b?{title:b[0],text:b[1],s:b[2],btns:b[3].map(x=>({label:x[0],c:x[1],on:x[2]}))}:{title:'',text:'',s:'',btns:[]},
+confT:!usa?'Não use esta versão':fatos.some(f=>/hold|bad/.test(f.c)&&!/^Proposta/.test(f.t))?'Dá para usar, com atenção':'Pronta para usar',fatos,
+lerT:'Ler a v'+ver,lerTabs:this.segs('lerTool',['pandas','CLI']),ler:usa?lerCod:'# versão indisponível para download',lerCopy:()=>usa?this.copy(lerCod,'Trecho'):this.say('Esta versão não pode ser baixada.',null,true),usarPrim:usar({prim:1}),temConv:usa&&cat.precisaFix(c.nome,ver),usarConv:usar({tool:'pandas'}),
+ajudaT:dp?dp[0]:'Dúvida sobre este dado?',ajudaD:dp?(ped.sit==='enviado'?'“'+ped.texto+'”':dp[1]):(arq?'Veio '+(conta?'da conta '+conta[1]:'de '+arq.origem)+(dono?', criada por '+sg.nome(dono):'')+'. ':'')+'Contrato e destinos: '+admins.map(sg.nome).join(', ')+'.',
+podePerguntar:!(ped&&ped.sit==='enviado'),perguntar:()=>this.ask({title:'Perguntar sobre '+est,body:'A resposta chega em Avisos, em “Meus pedidos”.',para,quem:para.slice(0,1),reason:true,label:'Pergunta',texto:mudouV(V)&&cat.tem(c.nome)?'A coluna desconto vai continuar como texto nas próximas entregas de vendas_filiais?':'',ok:'Enviar pergunta',done:(t,_,quem)=>{const r=sg.pedir({tipo:'pergunta',para:quem,texto:t+(t.includes(c.nome)?'':' ('+est+')'),sobre:c.nome});if(r.ok)this.say('Pergunta enviada a '+quem.map(sg.nome).join(' e '));return r;}}),
+tabs:this.TABS.map(t=>({label:t==='Quarentena'?quarT:t,on:s.tab===t,c:'seg'+(s.tab===t?' on':''),pick:()=>this.aba(t)})),
+locked:!!lock,lock:lock||{t:'',d:'',tem:false,l:'',on:()=>{}},
+isPrev:show('Prévia'),isProf:show('Perfil'),isSchema:show('Esquema'),isDeliv:show('Entregas'),isRec:show('Quarentena'),isCad:show('Cadência'),isDest:show('Destinos'),
+pq:s.pq,setPq:this.field('pq'),colsOpen:s.colsOpen,toggleCols:()=>this.setState({colsOpen:!s.colsOpen}),nCols:'Colunas: '+vis.length+' de '+todas.length,
+colBtns:todas.map(x=>({label:x[0],on:!s.hide[x[0]],c:'seg'+(!s.hide[x[0]]?' on':''),pick:()=>{if(!s.hide[x[0]]&&vis.length===1)return;this.setState({hide:Object.assign({},s.hide,{[x[0]]:!s.hide[x[0]]})});}})),
+cols:vis.map(x=>{const d=mud.find(y=>y.n===x[0]);return {name:x[0],type:d&&d.tipo==='trocada'?d.para+', era '+d.de:d?x[1]+', nova':x[1],k:(d?'mudou':'')+(/decimal|inteiro/.test(x[1])?' dir':''),open:this.open({col:x[0]})};}),
+rows:fil.map(r=>({n:r.n,k:r.separada?'sep':'',cells:vis.map(x=>({v:r.v[x[0]],k:'mono'+(ehMud(x[0])?' mudou':'')+(r.separada&&x[0]==='desconto'?' culpa':'')+(/decimal|inteiro/.test(x[1])?' dir':'')}))})),
+rowInfo:fil.length?fil.length+' linhas de amostra, de '+num(linhas||0):'Nenhuma linha da amostra com “'+s.pq+'”',
+prevNote:base.some(r=>r.separada)?'A linha destacada ficou em quarentena e não sai no download. CPF em pseudônimo para todos.':'CPF em pseudônimo para todos. Toque no nome de uma coluna para ver o perfil.',
+profNote:'Calculado sobre as '+num(linhas||0)+' linhas da v'+ver,dlReport:relatorio,profile:perf&&show('Perfil')?todas.map(P):[],
+compat:{c:'chip '+(cat.quebra(dif)?'bad':'ok'),t:cat.quebra(dif)?'Incompatível com a v'+(ant||{}).n:'Compatível com a v'+(ant||{}).n},irComparar:ir('Comparar',ant?{de:ant.n}:{}),
+esqA:'v'+(ant||{}).n,esqB:'v'+ver,diff:dif?(dif.l.length?dif.l:[{n:'todas',de:'',para:'',tipo:'igual'}]).map(x=>({n:x.n,de:x.de||'—',para:x.para||'—',t:{igual:'nada',nova:'coluna nova',saiu:'coluna saiu',trocada:'tipo trocado'}[x.tipo],k:x.tipo==='igual'?'':'sep'})).concat(dif.parcial?[{n:'demais colunas',de:SEM,para:SEM,t:'nada',k:''}]:[]):[],
+esquemas:cat.tem(c.nome)?[['v48, 24/12','1','desconto virou texto; canal_venda é nova'],['v31, 07/12','17','filial passou a obrigatória'],['v12, 18/11','19','desconto é nova']].map(x=>({d:x[0],n:x[1],t:x[2]})):[{d:'v'+ver,n:'1',t:mud.map(x=>x.n+' é nova').join('; ')||'nada'}],
+deliveries:paradas.map(a=>({v:'sem número',at:sg.hora(a.hora),rows:a.linhas?num(a.linhas):SEM,q:'—',arq:a.nome,st:sg.sit(a)[0],c:'chip '+({hold:'warn',bad:'bad',info:'info',ok:'ok'}[sg.sit(a)[1]]||'dim'),open:()=>sg.ir(a.sit==='retido'?'Revisao':'Arquivo',{id:a.id})})).concat(c.versoes.map(x=>{const a=x.arq&&sg.arquivo(x.arq),ap=a&&/^apaga/.test(a.sit);return {v:'v'+x.n,at:sg.hora(x.quando),rows:x.linhas?num(x.linhas):SEM,q:x.quarentena===null||x.quarentena===undefined?SEM:num(x.quarentena),arq:a?a.nome:SEM,st:ap?sg.sit(a)[0]:mudouV(x)?'Disponível, mudou':'Disponível',c:'chip '+(ap?'dim':mudouV(x)?'warn':'ok'),open:()=>{this.versao(x.n);this.aba('Prévia');}};})),
+recT:q?num(q)+' registros em quarentena na v'+ver+'.':'',irRegra:ir('Contrato',{regra:'desconto'}),...(()=>{const todos=cat.registros(c.nome,ver)||[],regras=[...new Set(todos.map(r=>r.regra))],t=s.qq.trim().toLowerCase(),fil=todos.filter(r=>(s.qr==='todas'||r.regra===s.qr)&&(r.venda_id+' '+r.filial+' '+r.cpf).toLowerCase().includes(t)),vis=fil.slice(0,s.qn);
+return {records:vis.map(r=>({line:r.linha,venda:r.venda_id,filial:r.filial,val:r.chegou,cpf:r.cpf,valor:r.valor,motivo:'“'+r.chegou+'” não é número'})),
+regrasQ:[['todas','Todas as regras ('+todos.length+')']].concat(regras.map(g=>[g,g+' ('+todos.filter(r=>r.regra===g).length+')'])).map(x=>({label:x[1],on:s.qr===x[0],c:'seg'+(s.qr===x[0]?' on':''),pick:()=>this.setState({qr:x[0],qn:20})})),
+qq:s.qq,setQq:(e)=>this.setState({qq:e.target.value,qn:20}),temMaisQ:fil.length>vis.length,maisQ:()=>this.setState({qn:s.qn+20}),
+quarInfo:fil.length?'Mostrando '+vis.length+' de '+num(fil.length)+'.':'Nenhum registro com “'+s.qq+'”.',
+dlQuarT:'Baixar as '+num(todos.length)+' (CSV)',dlQuar:()=>{const r=cat.baixarQuarentena(V.arq,todos);if(r.ok)this.say('vendas_filiais_v48_quarentena.csv baixado, com o motivo de cada linha');else this.say(r.erro,null,true);},apiQ:'sg quarantine '+c.nome+'@'+ver+' --out ./recusadas.csv'};})(),
+soLe:!adm,podeMudar:adm,quemMuda:'Quem muda a cadência: '+admins.map(sg.nome).join(', ')+'.',
+cads:trava(segC('cad',cad,[['Diária','Diária'],['Semanal','Semanal, segunda'],['Sem horário','Sem horário']])),temHora:cad!=='Sem horário',hour,setHour:this.field('hour'),
+cadEfeito:cad==='Sem horário'?'Nunca gera alerta de atraso.':'Passou de '+hour+' sem chegar: um alerta, que se resolve quando a entrega chega.',
+range,setRange:this.field('range'),rangeEfeito:!med?'Precisa de três entregas com linhas contadas. Até lá, não avalia.':!pOk?'Use um número de 1 a 100.':'De '+num(lo)+' a '+num(hi)+' linhas, sobre a mediana de '+num(med)+' ('+hist.length+' entregas). A v'+ver+(linhas===null?': '+SEM+'.':linhas>=lo&&linhas<=hi?' fica dentro.':' ficaria fora.'),
+outs:trava(segC('out',out,[['avisar','Fora da faixa: avisar'],['reter','Fora da faixa: reter']])),cadIgual:cadIgual||!pOk,cadC:'btn '+(cadIgual||!pOk?'off':'ink'),cadNota:cadIgual?(c.volume?'Mudado por '+sg.nome(c.volume.por)+', '+sg.hora(c.volume.quando)+'.':'Nada mudou.'):'Vale para as próximas entregas e fica na trilha.',
+saveCad:()=>{if(cadIgual||!pOk)return;this.fim(sg.mudar((E)=>{sg.exige(3,'Mudar a cadência');const k=E.conjuntos.find(x=>x.nome===c.nome);k.cadencia=cadNova;k.volume={pct,fora:out,por:sg.eu.id,quando:sg.AGORA};},{acao:'setting.change',alvo:c.nome+', cadência e volume',mudou:'- '+c.cadencia+', ±'+vol.pct+'%, '+vol.fora+'\n+ '+cadNova+', ±'+pct+'%, '+out,ref:c.nome}),'Cadência salva: '+cadNova.toLowerCase(),{cad:null,hour:null,range:null,out:null});},
+dests,semDest:!dests.length,newDest:this.open({dest:true,destErr:'',prefix:c.nome+'/',destReal:false}),
+hasCol:!!ci,col:ci?col:{col:'',nota:'',bars:[],stats:[],code:'',regraL:''},hasNode:!!node,node:node||{t:'',kv:[]},timeline:tl.length?tl:[{at:sg.hora(V.quando),t:'Entrega recebida. O resto da linha do tempo: '+SEM+'.'}],tlT:'O que aconteceu com a v'+ver,temArq:!!arq,arqHref:arq?sg.url('Arquivo',{id:arq.id}):'',
+hasDest:s.dest,prefix:s.prefix,setPrefix:this.field('prefix'),destReal:s.destReal,destRealD:sg.eu.concedeReais?'Sai sem pseudônimo. Fica registrado que você concedeu.':'Só quem tem “dados reais” concede: '+sg.quemConcede+'.',toggleDestReal:()=>sg.eu.concedeReais?this.setState({destReal:!s.destReal}):this.setState({destErr:'Você não tem “dados reais”. O destino sai pseudonimizado.'}),destErr:s.destErr,
+saveDest:()=>{const p=s.prefix.trim();if(!/^[a-z0-9_\-][a-z0-9_\-\/]*\/$/.test(p)){this.setState({destErr:'Use minúsculas, números, - e _, terminando em /.'});return;}
+const r=sg.mudar((E)=>{sg.exige(3,'Adicionar destino');const k=E.conjuntos.find(x=>x.nome===c.nome);k.s3=k.s3||[];if(k.s3.some(x=>x.prefixo===p)||(cat.tem(c.nome)&&p==='vendas/filiais/'))sg.nao('Este destino já existe.');k.s3.push({prefixo:p,real:s.destReal,por:sg.eu.id,quando:sg.AGORA});},{acao:'setting.change',alvo:c.nome+', destinos',mudou:'+ destino: s3://data-lake/'+p+(s.destReal?', dado real':', pseudonimizado'),ref:c.nome});
+if(r.ok)this.say('Destino adicionado. Recebe a partir da próxima versão.',{dest:false});else this.setState({destErr:r.erro});}
+};}
+who(){return window.sg.eu.id;}
+say(t,extra,ruim){clearTimeout(this.tt);this.setState(Object.assign({toast:t,toastRuim:!!ruim},extra||{}));this.tt=setTimeout(()=>this.setState({toast:''}),ruim?6000:3800);}
+// resultado de uma ação da base: só diz que deu certo quando o estado mudou
+fim(r,texto,extra){if(r.ok)this.say(texto,extra);else this.say(r.erro,null,true);return r;}
+copy(t,q){window.sgCat.copiar(t).then(ok=>this.say(ok?q+' na área de transferência':'O navegador não deixou copiar. Selecione o texto e use Ctrl+C.',null,!ok));}
+salvar(nome,t,mime){const ok=window.sgCat.baixar(nome,t,mime);this.say(ok?nome+' baixado':'O navegador não deixou baixar.',null,!ok);return ok;}
+ask(c){this.setState({confirm:Object.assign({reason:false,mfa:false,danger:false,ok:'Confirmar',code:'',para:null,label:'Motivo'},c),reason:c.texto||'',code:'',cfErr:'',quem:c.quem||[]});}
+overlays(){return Object.assign({confirm:null,api:false,modes:false,cfErr:''},this.closed());}
+shut(extra){this.setState(Object.assign(this.overlays(),extra||{}));}
+open(o){return ()=>this.shut(o);}
+set(o){return ()=>this.setState(o);}
+field(k){return (e)=>this.setState({[k]:e.target.value});}
+segs(key,list,ao){const cur=this.state[key];return list.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return {label:l,on:cur===v,c:'seg'+(cur===v?' on':''),pick:()=>{this.setState({[key]:v});if(ao)ao(v);}};});}
+componentDidMount(){
+if(typeof document==='undefined')return;
+this.onKey=(e)=>{
+if(e.key==='Escape'){if(this.state.confirm)this.setState({confirm:null});else this.shut();return;}
+const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;
+if(this.key)this.key(e.key);};
+document.addEventListener('keydown',this.onKey);}
+componentWillUnmount(){if(this.onKey)document.removeEventListener('keydown',this.onKey);clearTimeout(this.tt);clearTimeout(this.tw);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}if(!window.sgCat){(window.sgEsperaCat=window.sgEsperaCat||[]).push(this);return {};}return sg.porta(this,'Dataset')?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const s=this.state,m=this.meta(sg),v=this.view(s,sg),c=s.confirm||{};
+const falta=c.para&&!s.quem.length?'Escolha quem recebe.':c.reason&&!s.reason.trim()?(c.para?'Escreva o pedido.':'Escreva o motivo para continuar.'):c.mfa&&!/^\d{6}$/.test(s.code)?'Digite os 6 dígitos. Nesta demonstração, '+sg.MFA+'.':'';
+const B={vazio:{color:'#C8F560',title:m.vazio[0],text:m.vazio[1],label:m.vazio[2],on:m.vazio[3]},
+erro:{color:'#FF9C8F',title:m.erro[0],text:m.erro[1],label:'Tentar de novo',on:()=>{this.shut({mode:'carregando'});this.tw=setTimeout(()=>this.setState({mode:'ok'}),900);}}};
+const b=v.blank||B[s.mode],api=m.api,lang=api[s.apiLang]?s.apiLang:Object.keys(api)[0];
+return Object.assign({
+isLoading:s.mode==='carregando',isBlank:!!b,isLive:!b&&s.mode!=='carregando',loadingText:m.carregando,
+hasApi:s.api,openApi:()=>this.shut({api:true}),closeAll:()=>this.shut(),
+apiTabs:Object.keys(api).map(k=>({label:k,on:lang===k,c:'seg'+(lang===k?' on':''),pick:()=>this.setState({apiLang:k})})),apiCode:api[lang],copyApi:()=>this.copy(api[lang],'Trecho'),
+hasConfirm:!!s.confirm,cf:Object.assign({title:'',body:'',code:'',label:'',ok:''},c),temCod:!!c.code,cfPara:!!c.para,
+cfQuem:(c.para||[]).map(id=>({label:sg.nome(id),on:s.quem.includes(id),c:'seg'+(s.quem.includes(id)?' on':''),pick:()=>this.setState({quem:s.quem.includes(id)?s.quem.filter(x=>x!==id):s.quem.concat(id)})})),
+reason:s.reason,code:s.code,setReason:this.field('reason'),setCode:this.field('code'),
+cfBlocked:!!falta,cfClass:'btn '+(falta?'off':c.danger?'danger':'ink'),cfHint:s.cfErr||falta,cfHintC:s.cfErr?'ruim':'muted',cancel:()=>this.setState({confirm:null}),
+doConfirm:()=>{if(falta)return;const r=c.done?c.done(s.reason,s.code,s.quem):{ok:true};if(r&&!r.ok){this.setState({cfErr:r.erro});return;}this.setState({confirm:null});},
+hasModes:s.modes,toggleModes:()=>this.setState({modes:!s.modes}),
+modeBtns:[['ok','Normal'],['carregando','Carregando'],['vazio','Vazio'],['erro','Erro']].concat(m.modes||[]).map(x=>({label:x[1],on:s.mode===x[0],pick:()=>this.shut({mode:x[0]})})),
+hasToast:!!s.toast,toast:s.toast,toastC:'toast'+(s.toastRuim?' ruim':'')
+},v,{blank:b||B.vazio});}
+}
+</script>
+</body>
+</html>

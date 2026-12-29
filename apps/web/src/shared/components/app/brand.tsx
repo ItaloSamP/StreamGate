@@ -5,70 +5,23 @@ import { cn } from '@/shared/lib/utils'
 
 export function StreamGateMark() {
   return (
-    <svg
-      aria-hidden="true"
-      className="size-9 text-white"
-      viewBox="0 0 30 30"
-      fill="none"
-    >
-      <line
-        x1="1"
-        y1="6"
-        x2="14"
-        y2="15"
-        stroke="currentColor"
-        strokeOpacity="0.38"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <line
-        x1="1"
-        y1="15"
-        x2="14"
-        y2="15"
-        stroke="currentColor"
-        strokeOpacity="0.38"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <line
-        x1="1"
-        y1="24"
-        x2="14"
-        y2="15"
-        stroke="currentColor"
-        strokeOpacity="0.38"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <circle cx="14" cy="15" r="2" fill="currentColor" fillOpacity="0.72" />
-      <line
-        x1="14"
-        y1="15"
-        x2="29"
-        y2="9"
-        stroke="currentColor"
-        strokeOpacity="0.16"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
-      <line
-        x1="14"
-        y1="15"
-        x2="29"
-        y2="21"
-        stroke="currentColor"
-        strokeOpacity="0.16"
-        strokeWidth="1.4"
-        strokeLinecap="round"
-      />
+    <svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" fill="none">
+      <rect width="44" height="44" rx="13" fill="var(--released)" />
+      <g fill="var(--ink-deep)">
+        <path d="M20 9L11 13v18l9 4z" />
+        <path d="M24 9l9 4v18l-9 4z" />
+      </g>
+      <g stroke="var(--ink-deep)" strokeWidth="3" strokeLinecap="round">
+        <path d="M5 22h12" />
+        <path d="M27 22h12" strokeDasharray="1 5" />
+      </g>
     </svg>
   )
 }
 
 export function SectionLabel({ children }: { children: ReactNode }) {
   return (
-    <div className="text-mono inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.26em] text-[var(--text-faint)]">
+    <div className="inline-flex items-center gap-2 text-[13px] text-[var(--text-faint)]">
       <CircleDot className="size-3 text-[var(--signal-teal)]" />
       {children}
     </div>
@@ -82,5 +35,5 @@ export function ShellPanel({
   children: ReactNode
   className?: string
 }) {
-  return <div className={cn('panel-shell inset-noise overflow-hidden', className)}>{children}</div>
+  return <div className={cn('panel-shell overflow-hidden', className)}>{children}</div>
 }

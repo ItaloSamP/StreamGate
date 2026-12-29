@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>streamgate, entrar</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+*{box-sizing:border-box}
+a{color:#C8F560}a:hover{color:#E4FFA8}
+button{font:inherit;cursor:pointer;color:inherit}
+input,textarea,select{font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:3px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.app{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.bare{min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.railw{flex:none;display:flex}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+main{padding:22px clamp(14px,3vw,40px) 90px;display:flex;flex-direction:column;gap:20px;min-width:0;flex:1}
+.stage{background:radial-gradient(900px 460px at 70% 40%,#0F3A40 0%,#08232A 46%,#061A1E 100%);border:1px solid rgba(143,179,174,.16);border-radius:24px;padding:clamp(16px,2.4vw,30px);box-shadow:0 30px 70px rgba(0,0,0,.4);position:relative}
+.h1{margin:0;font:800 clamp(23px,2.2vw,31px)/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere}
+.h2{margin:0;font:700 24px/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.h3{margin:0;font:700 17px/1.25 'Bricolage Grotesque',sans-serif}
+.sub{margin:0;color:#9FC0BB;font-size:16px}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px}
+.big{font:700 34px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.dim{color:#9FC0BB}
+.paper{background:#F6F9F7;color:#0C1F22;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);min-width:0}
+.paper a,.drawer a,.modal a{color:#0B5563}
+.paper .dim,.drawer .dim,.modal .dim{color:#4A6366}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.push{margin-left:auto}
+.btn{min-height:42px;border-radius:99px;border:1px solid transparent;padding:6px 18px;font-weight:600;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.sm{min-height:36px;padding:4px 14px;font-size:14px}
+.lime,.paper a.lime,.drawer a.lime,.modal a.lime{background:#C8F560;color:#041316}.lime:hover{background:#E4FFA8;color:#041316}
+.ink,.paper a.ink,.drawer a.ink,.modal a.ink{background:#071A1E;color:#fff}.ink:hover{background:#153238;color:#fff}
+.line{border-color:#B9C9C4;background:#fff;color:#0C1F22}.line:hover{border-color:#0C1F22}
+.paper a.line,.drawer a.line,.modal a.line{color:#0C1F22}
+.ghost,.paper .stage a.ghost{border-color:rgba(143,179,174,.34);color:#E6F2EE}.ghost:hover{background:rgba(200,245,96,.12);color:#fff}
+.danger{background:#8A1F12;color:#fff}
+.btn.off{background:#E2EAE7;color:#5C7174;border-color:#CBD8D4;cursor:not-allowed}
+.txt{background:none;border:0;padding:4px 0;font-weight:600;color:#0B5563;text-decoration:underline;text-underline-offset:3px}
+.stage .txt,.dark .txt{color:#C8F560}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22}
+.tag{display:inline-flex;align-items:center;gap:7px;border-radius:8px;padding:3px 10px;font-weight:600;font-size:14px;white-space:nowrap;background:#E2EAE7;color:#2F4C4F}
+.tag.ok{background:#DDF4E6;color:#0E5B37}.tag.hold{background:#FFEBCB;color:#6B4200}.tag.bad{background:#FFE1DC;color:#8A1F12}.tag.info{background:#E3ECFF;color:#173B8C}
+.tag:before{content:'';width:7px;height:7px;background:currentColor;border-radius:99px}
+.tag.bad:before{border-radius:1px}.tag.info:before{transform:rotate(45deg);border-radius:1px}.tag.ok:before{height:4px;width:9px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #CBD8D4;padding:0 6px;scrollbar-width:thin}
+.tab{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px 10px;color:#3A5052;font-weight:600}
+.tab.on{color:#0C1F22;border-color:#0C1F22}
+.chip{min-height:36px;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22;padding:4px 14px;font-size:14px}
+.chip.on{background:#071A1E;border-color:#071A1E;color:#fff}
+.stage .chip{background:rgba(230,242,238,.06);border-color:rgba(143,179,174,.3);color:#E6F2EE}
+.stage .chip.on{background:#C8F560;border-color:#C8F560;color:#041316}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label{font-weight:600}
+.inp{width:100%;min-height:44px;border:1px solid #B9C9C4;border-radius:10px;padding:8px 12px;background:#fff;color:#0C1F22}
+textarea.inp{min-height:88px;resize:vertical}
+.err{color:#8A1F12;font-weight:600;margin:0}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7;color:#0C1F22;margin:0}
+.note.hold{background:#FFEBCB;color:#4D3000}.note.bad{background:#FFE1DC;color:#6E170C}.note.ok{background:#DDF4E6;color:#0A4429}.note.info{background:#E3ECFF;color:#10275F}
+.code{margin:0;background:#071A1E;color:#D7F5EE;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.overlay{position:fixed;inset:0;background:rgba(2,10,12,.64);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.overlay.side{justify-content:flex-end;padding:0}
+.modal{width:min(480px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#F6F9F7;color:#0C1F22;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px;animation:rise .2s both;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.drawer{width:min(500px,100%);height:100%;overflow:auto;background:#F6F9F7;color:#0C1F22;padding:24px;display:flex;flex-direction:column;gap:16px;animation:slide .25s both}
+.drawer>*,.modal>*{flex:none}
+.pop{position:absolute;z-index:20;background:#fff;color:#0C1F22;border-radius:14px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.45);border:1px solid #CBD8D4;width:min(320px,86vw);display:flex;flex-direction:column;gap:6px;animation:rise .18s both}
+.anchor{position:relative;display:inline-block}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;z-index:70;width:max-content;max-width:calc(100vw - 24px);text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.scen{position:fixed;right:14px;bottom:14px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.scen-btn{min-height:36px;border-radius:99px;border:1px dashed rgba(143,179,174,.6);background:#0E282E;color:#CFE3DE;padding:4px 14px;font-size:14px}
+.scen-pop{background:#0E282E;border:1px solid rgba(143,179,174,.34);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;width:250px;max-height:70vh;overflow:auto;color:#E6F2EE}
+.scen-pop b{padding:4px 8px;font-size:14px;color:#9FC0BB}
+.scen-pop button{flex:none;text-align:left;background:none;border:0;border-radius:8px;padding:8px}
+.scen-pop button:hover{background:rgba(200,245,96,.12)}
+.scen-pop button.on{background:#C8F560;color:#041316;font-weight:600}
+.tbl{overflow-x:auto}
+.tr{display:grid;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #E2EAE7;min-height:56px}
+.tr.th{min-height:40px;border-top:0;color:#4A6366;font-weight:600;font-size:14px}
+.tr:not(.th):hover{background:#EDF1EE}
+.tr>*{min-width:0;overflow-wrap:anywhere}
+.name{background:none;border:0;padding:6px 0;text-align:left;font:500 14px 'IBM Plex Mono',monospace;color:#0C1F22;overflow-wrap:anywhere}
+.name:hover{color:#0B5563;text-decoration:underline}
+.check{width:24px;height:24px;flex:none;border-radius:6px;border:2px solid #6B8083;background:#fff;padding:0;font:700 14px/1 'IBM Plex Sans';color:#fff}
+.check[aria-checked="true"],.check[aria-checked="mixed"]{background:#071A1E;border-color:#071A1E}
+.kv{display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:6px 12px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;overflow-wrap:anywhere}
+.skel{border-radius:10px;background:linear-gradient(90deg,#10343A,#1A4A50,#10343A);background-size:200% 100%;animation:sk 1.4s linear infinite;height:18px}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes sk{to{background-position:-200% 0}}
+@keyframes flow{from{background-position:0 0}to{background-position:36px 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.app main{padding-bottom:96px}
+.app .toast{bottom:80px}
+.hide-sm{display:none!important}
+.drawer,.modal{padding:18px}
+.tag{white-space:normal;overflow-wrap:normal;word-break:normal}
+}
+.form a,.card a,.pop a{color:#0B5563}.card a.ink,.form a.ink{color:#fff}.card a.line,.form a.line{color:#0C1F22}
+.form .dim,.card .dim,.pop .dim{color:#4A6366}
+.form .txt,.card .txt{color:#0B5563}
+.split{padding:0!important;gap:0!important;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(360px,1fr);min-height:100vh}
+.brand{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:24px;padding:clamp(20px,4vw,56px);background:radial-gradient(900px 700px at 70% 55%,#0F3A40,#08232A 45%,#041316 82%)}
+.sluice{position:relative;height:260px}
+.sluice .g{position:absolute;left:62%;width:12px;border-radius:9px;background:#C8F560;box-shadow:0 0 40px 10px rgba(200,245,96,.3);height:44%;animation:breathe 4s ease-in-out infinite}
+.sluice span.p{position:absolute;height:12px;border-radius:9px;animation:swim 7s linear infinite}
+@keyframes swim{from{left:-14%;opacity:0}12%{opacity:1}88%{opacity:1}to{left:104%;opacity:0}}
+.form{background:#F6F9F7;color:#0C1F22;display:flex;align-items:center;justify-content:center;padding:32px 20px 90px}
+.form>div{width:min(380px,100%);display:flex;flex-direction:column;gap:14px}
+.form :focus-visible{outline-color:#0B5563}
+.otp{font:500 28px 'IBM Plex Mono',monospace;letter-spacing:.4em;text-align:center;min-height:60px}
+@media(max-width:860px){.split{grid-template-columns:1fr}.brand{padding:20px}.sluice{display:none}}
+.btn{min-height:44px}.scen-btn{min-height:44px}button.txt{min-height:44px}
+
+.form form{display:flex;flex-direction:column;gap:14px;margin:0}
+.form>div{width:min(420px,100%);gap:18px}
+@media(min-width:861px){.brand{position:sticky;top:0;height:100vh;padding-bottom:104px}}
+.form [data-fora]{display:block;line-height:1.4;padding:10px 18px}
+.abre{width:100%;min-height:56px;font-size:17px;border-radius:18px}
+.gente{display:flex;flex-direction:column;border-top:1px solid #CBD8D4}
+.gente button{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:48px;text-align:left;background:none;border:0;border-bottom:1px solid #CBD8D4;padding:6px 4px;color:#0C1F22}
+.gente button:hover{background:#E2EAE7}
+.ou{display:flex;align-items:center;gap:10px;color:#4A6366}.ou::before,.ou::after{content:"";flex:1;height:1px;background:#CBD8D4}
+.tit{margin:0;font:800 34px/1.1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Entrar" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="bare">
+<main class="split">
+  <section class="brand" aria-label="streamgate">
+    <span style="font:800 26px 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em">stream<span style="color:#C8F560">|</span>gate</span>
+    <div class="sluice" aria-hidden="true"><span class="g" style="top:0"></span><span class="g" style="bottom:0"></span><sc-for list="{{dots}}" as="d" hint-placeholder-count="3"><span class="p" style="{{d.s}}"></span></sc-for></div>
+    <div class="stack"><p class="h1" style="max-width:520px">Nada entra sem passar pela comporta.</p><p class="sub" style="max-width:460px">Arquivos de fora ficam em quarentena até passarem pelo antivírus e pelas suas regras.</p></div>
+  </section>
+  <section class="form"><div>
+    <sc-if value="{{hasNote}}" hint-placeholder-val="{{false}}"><p class="note {{noteTone}}" role="status">{{noteText}}</p></sc-if>
+
+    <sc-if value="{{vLogin}}" hint-placeholder-val="{{true}}">
+      <h1 class="tit">Entrar</h1>
+      <div class="stack" style="gap:8px">
+        <button class="btn lime abre" onClick="{{demo.go}}">Ver a demonstração</button>
+        <span class="dim">{{demo.t}}</span>
+        <button class="txt" style="align-self:flex-start" aria-expanded="{{isDemo}}" onClick="{{togDemo}}">Entrar como outra pessoa</button>
+        <sc-if value="{{isDemo}}" hint-placeholder-val="{{false}}"><div class="gente"><sc-for list="{{people}}" as="p" hint-placeholder-count="5"><button onClick="{{p.pick}}"><b>{{p.name}}</b><span class="dim">{{p.role}}</span></button></sc-for></div></sc-if>
+      </div>
+      <div class="ou">ou com a sua conta</div>
+      <form onSubmit="{{login}}" novalidate>
+        <div class="field"><label for="em">E-mail</label><input id="em" class="inp" type="email" autocomplete="username" value="{{email}}" onInput="{{setEmail}}" onChange="{{setEmail}}" placeholder="voce@empresa.example"></div>
+        <div class="field"><label for="pw">Senha <span class="dim" style="font-weight:400">(nesta demonstração, demo1234)</span></label><div class="row" style="flex-wrap:nowrap"><input id="pw" class="inp" type="{{pwType}}" autocomplete="current-password" value="{{pw}}" onInput="{{setPw}}" onChange="{{setPw}}"><button type="button" class="btn line" aria-pressed="{{show}}" onClick="{{togShow}}">{{showLabel}}</button></div></div>
+        <sc-if value="{{hasErr}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{err}}</p></sc-if>
+        <button type="submit" class="{{loginCls}}" aria-disabled="{{locked}}">Entrar</button>
+      </form>
+      <button class="btn line" data-fora="1">Entrar com Google Workspace</button>
+      <div class="row" style="justify-content:space-between"><button class="txt" onClick="{{toForgot}}">Esqueci a senha</button><a href="Cadastro.dc.html">Criar uma organização</a></div>
+    </sc-if>
+
+    <sc-if value="{{vMfa}}" hint-placeholder-val="{{false}}"><form onSubmit="{{verify}}" novalidate>
+      <h1 class="tit">{{mfaT}}</h1>
+      <p style="margin:0">{{mfaTx}} Nesta demonstração, <span class="mono">123456</span>.</p>
+      <label class="sr" for="otp">Código</label><input id="otp" class="inp otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{code}}" onInput="{{setCode}}" onChange="{{setCode}}">
+      <sc-if value="{{hasErr}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{err}}</p></sc-if>
+      <button type="submit" class="btn ink">Confirmar</button>
+      <sc-if value="{{temRec}}" hint-placeholder-val="{{true}}"><button type="button" class="txt" onClick="{{toRec}}">Usar um código de recuperação</button></sc-if>
+      <button type="button" class="txt" onClick="{{toLogin}}">Voltar</button>
+    </form></sc-if>
+
+    <sc-if value="{{vRec}}" hint-placeholder-val="{{false}}"><form onSubmit="{{useRec}}" novalidate>
+      <h1 class="tit">Código de recuperação</h1>
+      <p style="margin:0">{{recTx}}</p>
+      <div class="field"><label for="rc">Código</label><input id="rc" class="inp mono" autocomplete="off" value="{{code}}" onInput="{{setCode}}" onChange="{{setCode}}" placeholder="RC-XXXX-XXXX"></div>
+      <sc-if value="{{hasErr}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{err}}</p></sc-if>
+      <button type="submit" class="btn ink">Usar o código</button>
+      <button type="button" class="txt" onClick="{{toMfa}}">Voltar ao aplicativo</button>
+    </form></sc-if>
+
+    <sc-if value="{{vForgot}}" hint-placeholder-val="{{false}}">
+      <h1 class="tit">Redefinir a senha</h1>
+      <div class="field"><label for="em2">E-mail</label><input id="em2" class="inp" type="email" value="{{email}}" onInput="{{setEmail}}" onChange="{{setEmail}}"></div>
+      <p style="margin:0" class="dim">O link chega por e-mail e vale uma vez, por 30 minutos.</p>
+      <button class="btn ink" data-fora="1">Enviar link</button>
+      <button class="txt" onClick="{{toLogin}}">Voltar</button>
+    </sc-if>
+
+    <sc-if value="{{vSent}}" hint-placeholder-val="{{false}}">
+      <h1 class="tit">Verifique sua caixa</h1>
+      <p style="margin:0">Se houver uma conta com esse e-mail, o link chega em instantes. Vale uma vez, por 30 minutos.</p>
+      <button class="btn line" onClick="{{toLogin}}">Voltar à entrada</button>
+    </sc-if>
+
+    <sc-if value="{{vReset}}" hint-placeholder-val="{{false}}">
+      <h1 class="tit">Senha nova</h1>
+      <div class="field"><label for="n1">Senha, com 12 caracteres ou mais</label><input id="n1" class="inp" type="password" autocomplete="new-password" value="{{pw}}" onInput="{{setPw}}" onChange="{{setPw}}"><span class="dim" role="status">{{conta}}</span></div>
+      <button class="btn ink" data-fora="1">Salvar e entrar</button>
+      <button class="txt" onClick="{{toLogin}}">Voltar à entrada</button>
+    </sc-if>
+  </div></section>
+</main>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div role="status" class="toast">{{toast}}</div></sc-if>
+<div class="scen">
+  <sc-if value="{{scOpen}}" hint-placeholder-val="{{false}}"><div class="scen-pop" role="menu" aria-label="Estados desta tela"><b>Ver esta tela como</b><sc-for list="{{scens}}" as="x" hint-placeholder-count="4"><button role="menuitem" class="{{x.cls}}" onClick="{{x.pick}}">{{x.label}}</button></sc-for></div></sc-if>
+  <button class="scen-btn" onClick="{{toggleScen}}" aria-expanded="{{scOpen}}">Protótipo: estados</button>
+</div>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+flash(t,extra){this.setState({toast:t,...(extra||{})});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:''}),3200);}
+set(o){return()=>this.setState(o);}
+field(k){return(e)=>this.setState({[k]:e.target.value,err:''});}
+envia(f){return(e)=>{if(e&&e.preventDefault)e.preventDefault();f();};}
+lista(l){return l.length<2?l.join(''):l.slice(0,-1).join(', ')+' e '+l[l.length-1];}
+// diz "Copiado" só quando copiou
+copia(texto,k){const fim=(v)=>{this.setState({copiou:v});clearTimeout(this._c);this._c=setTimeout(()=>this.setState({copiou:''}),2400);};try{navigator.clipboard.writeText(texto).then(()=>fim(k),()=>fim('!'+k));}catch(e){fim('!'+k);}}
+rot(k,t){return this.state.copiou===k?'Copiado':this.state.copiou==='!'+k?'Não copiou: selecione o texto':t;}
+componentDidMount(){this._init=JSON.stringify(this.state);this._k=(e)=>{if(e.key==='Escape')this.setState({scOpen:false});};window.addEventListener('keydown',this._k);if(this.ligar)this.ligar();}
+componentWillUnmount(){window.removeEventListener('keydown',this._k);clearTimeout(this._t);clearTimeout(this._c);clearInterval(this._i);if(this.desligar)this.desligar();}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,'Entrar')?{...this.tela(sg),pronto:true}:{};}
+tela(sg){const s=this.state;const cur=s.sc||(this.scens[0]||[''])[0];
+return {...this.vals(s,cur,sg),toast:s.toast||'',hasToast:!!s.toast,scOpen:!!s.scOpen,toggleScen:()=>this.setState({scOpen:!s.scOpen}),
+scens:this.scens.map(x=>({label:x[1],cls:x[0]===cur?'on':'',pick:()=>this.scenario(x[0])}))};}
+scenario(k){this.setState({...JSON.parse(this._init),sc:k,scOpen:false,toast:''});}
+
+abrir(sg){return sg.dados.sessao.aberta?null:sg.dados.destino?{sc:'sessao'}:null;}
+scens=[['login','Entrada'],['errada','Senha errada'],['bloqueio','Muitas tentativas'],['mfa','Segundo fator'],['sessao','Sessão expirada'],['semmail','Sem provedor de e-mail'],['ssoerro','Google recusado'],['offline','Servidor fora'],['enviado','Redefinição enviada'],['nova','Senha nova']];
+state={v:null,email:'',pw:'',show:false,code:'',err:'',tries:0,demo:false,quem:''};
+to(v,x){return()=>this.setState({v,err:'',code:'',...(x||{})});}
+vals(s,sc,sg){
+const v=s.v||({mfa:'mfa',enviado:'sent',nova:'reset'}[sc])||'login',P=sg.pessoas(),NIV={operator:1,reviewer:2,admin:3,owner:4},vivas=P.filter(p=>!p.suspensa);
+const locked=sc==='bloqueio'||s.tries>=5,org=sg.dados.org||{};
+const N={sessao:['hold','Sua sessão acabou. Entre de novo para continuar.'],semmail:['info','Não há provedor de e-mail nesta instalação: cadastro e redefinição de senha estão desligados. Fale com um Administrador.'],ssoerro:['bad','Essa conta Google não entra aqui. Use a conta da empresa ou peça um convite.'],offline:['bad','O servidor não respondeu. Nada foi enviado.'],bloqueio:['bad','Muitas tentativas. Aguarde 15 minutos ou redefina a senha.']},n=N[sc];
+const entra=(id,depois)=>{sg.entrar(id);if(depois)depois();sg.ir('Palco');};
+const D=vivas.find(p=>p.id==='rafa')||vivas.find(p=>p.papel==='admin')||vivas.find(p=>p.papel==='owner')||vivas[0];
+const Q=P.find(p=>p.id===s.quem)||D,ativa=!Q.mfa;
+const ajuste=(alvo,mudou,f)=>sg.mudar((E)=>{f(E.pessoas[Q.id]);},{acao:'setting.change',alvo,mudou,ref:Q.id});
+return {
+dots:[[26,0],[54,1.4],[20,2.8],[40,4.2],[14,5.6]].map((d,i)=>({s:'left:'+(8+i*19)+'%;top:'+(44+i*3)+'%;width:'+d[0]+'px;background:'+(i%2?'#7FC8BC':'#C8F560')+';animation-delay:-'+d[1]+'s'})),
+hasNote:!!n&&v==='login',noteTone:n?n[0]:'',noteText:n?n[1]:'',
+vLogin:v==='login',vMfa:v==='mfa',vRec:v==='rec',vForgot:v==='forgot',vSent:v==='sent',vReset:v==='reset',
+demo:{go:()=>entra(D.id),t:'Sem senha, com dados fictícios. Você entra como '+sg.PAPEL[D.papel]+'.'},
+isDemo:s.demo,togDemo:this.set({demo:!s.demo}),people:vivas.filter(p=>p.id!==D.id).sort((a,b)=>NIV[b.papel]-NIV[a.papel]).map(p=>({name:p.nome,role:sg.PAPEL[p.papel],pick:()=>entra(p.id)})),
+email:s.email,setEmail:this.field('email'),pw:s.pw,setPw:this.field('pw'),pwType:s.show?'text':'password',show:s.show,showLabel:s.show?'Ocultar':'Mostrar',togShow:this.set({show:!s.show}),
+err:s.err||(sc==='errada'&&v==='login'?'E-mail ou senha incorretos.':''),hasErr:!!(s.err||(sc==='errada'&&v==='login')),locked,loginCls:'btn '+(locked?'off':'ink'),
+login:this.envia(()=>{if(locked)return this.setState({err:'Entrada bloqueada por 15 minutos.'});if(sc==='offline')return this.setState({err:'O servidor não respondeu. Tente de novo.'});const m=s.email.trim().toLowerCase();
+if(!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/.test(m))return this.setState({err:'Informe um e-mail completo.'});
+const p=P.find(x=>(x.mail||x.id+'@empresa.example')===m);
+// mesma resposta para e-mail desconhecido e senha errada
+if(!p||s.pw!=='demo1234'){const t=s.tries+1;return this.setState({tries:t,err:t>=5?'Muitas tentativas. Aguarde 15 minutos.':'E-mail ou senha incorretos.'});}
+if(p.suspensa)return this.setState({err:'Seu acesso está suspenso. Fale com um Administrador.'});
+if(!p.mfa&&!org.exigeFator)return entra(p.id);this.setState({v:'mfa',quem:p.id,err:'',code:'',tries:0});}),
+mfaT:ativa?'Ative o segundo fator':'Segundo fator',mfaTx:ativa?'Sua organização exige. Adicione a chave DEMO DEMO DEMO 2026 no aplicativo autenticador e digite os 6 dígitos.':'Digite os 6 dígitos do aplicativo autenticador.',temRec:!ativa,
+code:s.code,setCode:this.field('code'),
+verify:this.envia(()=>{if(s.code===sg.MFA)return entra(Q.id,ativa?()=>ajuste('Segundo fator de '+Q.nome,'- segundo fator: desligado\n+ segundo fator: ativo',(p)=>{p.mfa=true;p.fatorDesde='24/12, 14:06';}):null);const t=s.tries+1;if(t>=5)return this.setState({v:'login',tries:0,pw:'',code:'',err:'Muitos códigos errados. Entre de novo.'});this.setState({tries:t,code:'',err:'Código incorreto. Restam '+(5-t)+' tentativas.'});}),
+recTx:Q.rec?'Use um dos códigos que você guardou. Cada um vale uma vez.':'Cada código vale uma vez. Nesta demonstração, RC-7Q2M-91KD.',
+useRec:this.envia(()=>{const c=s.code.trim().toUpperCase(),vale=Q.rec?Q.rec.includes(c):c==='RC-7Q2M-91KD';if(!vale)return this.setState({err:'Código inválido ou já usado.'});entra(Q.id,()=>ajuste('Código de recuperação de '+Q.nome,'- 1 código',(p)=>{p.rec=(p.rec||[]).filter(x=>x!==c);p.recDe=p.recDe||'14:06';}));}),
+toRec:this.to('rec'),toMfa:this.to('mfa'),toLogin:()=>this.setState({v:'login',sc:'login',err:'',code:'',tries:0,pw:''}),toForgot:this.to('forgot'),
+conta:s.pw.length>=12?'Tamanho bom':'Faltam '+(12-s.pw.length)+' caracteres'
+};}
+}
+</script>
+</body>
+</html>

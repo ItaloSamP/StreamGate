@@ -23,12 +23,12 @@ export function OperationalStateBlock({
   children: ReactNode
 }) {
   if (status === 'loading') {
-    return <div className="p-5 text-mono text-[11px] text-[var(--text-dim)]">Carregando leitura operacional...</div>
+    return <div className="p-5 text-mono text-[13px] text-[var(--text-dim)]">Carregando leitura operacional...</div>
   }
 
   if (status === 'denied') {
     return (
-      <div className="p-5 text-mono text-[11px] text-[var(--signal-yellow)]">
+      <div className="p-5 text-mono text-[13px] text-[var(--signal-yellow)]">
         Permissao negada para esta superficie. Entre com um usuario admin ou ajuste o escopo da consulta.
       </div>
     )
@@ -36,14 +36,14 @@ export function OperationalStateBlock({
 
   if (status === 'error') {
     return (
-      <div className="p-5 text-mono text-[11px] text-[var(--signal-red)]">
+      <div className="p-5 text-mono text-[13px] text-[var(--signal-red)]">
         {errorMessage ?? 'Nao foi possivel carregar esta leitura operacional.'}
       </div>
     )
   }
 
   if (status === 'empty') {
-    return <div className="p-5 text-mono text-[11px] text-[var(--text-dim)]">{emptyMessage}</div>
+    return <div className="p-5 text-mono text-[13px] text-[var(--text-dim)]">{emptyMessage}</div>
   }
 
   return <>{children}</>
@@ -64,7 +64,7 @@ export function OperationalToolbar({
 
   return (
     <div className="flex flex-col gap-3 border-t border-[var(--border)] p-4 md:flex-row md:items-center md:justify-between">
-      <div className="text-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-faint)]">
+      <div className="text-mono text-[13px] text-[var(--text-faint)]">
         Atualizado: {lastUpdatedAt ? formatDateTime(lastUpdatedAt.toISOString()) : '--'}
         {stale ? <span className="ml-2 text-[var(--signal-yellow)]">stale</span> : null}
       </div>
@@ -101,7 +101,7 @@ export function IdCopy({ label, value }: { label: string; value: string | null |
 
 export function JsonPreview({ value }: { value: unknown }) {
   return (
-    <details className="text-mono text-[10px] text-[var(--text-dim)]">
+    <details className="text-mono text-[13px] text-[var(--text-dim)]">
       <summary className="cursor-pointer text-[var(--text-faint)]">JSON mascarado</summary>
       <pre className="mt-3 max-h-56 overflow-auto rounded-xl border border-[var(--border)] bg-black/30 p-3">
         {JSON.stringify(maskOperationalPayload(value), null, 2)}
@@ -120,7 +120,7 @@ export function PaginationSummary({
   totalCount: number
 }) {
   return (
-    <div className="text-mono text-[10px] text-[var(--text-faint)]">
+    <div className="text-mono text-[13px] text-[var(--text-faint)]">
       Pagina {page} de {Math.max(1, totalPages)} | Total {totalCount}
     </div>
   )

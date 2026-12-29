@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conjuntos · streamgate</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+button{font:inherit;cursor:pointer;color:inherit}input,textarea,select{font:inherit}
+a{color:#C8F560}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:2px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.sg{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.railw{flex:none}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{flex:1;display:flex;flex-direction:column;gap:18px;padding:16px clamp(12px,3vw,40px) 96px;background:radial-gradient(1000px 560px at 78% 0%,#0F3A40 0%,#08232A 40%,#041316 80%)}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;animation:rise .45s both}
+.head h1{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(23px,2.2vw,31px);line-height:1.15;letter-spacing:-.025em;min-width:0}
+.h1row{display:flex;gap:10px;align-items:center}
+.why{flex:none;width:32px;height:32px;border-radius:99px;border:1px solid rgba(143,179,174,.4);background:transparent;color:#CFE3DE;font-weight:600}
+.head .whybox{margin-top:8px;padding:10px 14px;border-radius:12px;background:#0E282E;border:1px solid rgba(143,179,174,.28);color:#CFE3DE;font-size:14px}
+.head p{margin:0;color:#9FC0BB;font-size:16px;max-width:760px}
+h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;letter-spacing:-.015em;line-height:1.15}
+h3{margin:0;font-size:15px}
+.disp{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px;overflow-wrap:anywhere}
+.muted{color:#9FC0BB}
+.paper,.drawer,.modal{color:#0C1F22}
+.paper{background:#F6F9F7;border-radius:18px;padding:18px;box-shadow:0 24px 50px rgba(0,0,0,.35);min-width:0}
+.paper .muted,.drawer .muted,.modal .muted{color:#4A6366}
+.paper a,.drawer a,.modal a{color:#0B5563;font-weight:600}
+.stage{position:relative;min-width:0;border-radius:22px;padding:20px;background:linear-gradient(180deg,#0C2C32,#061A1E);border:1px solid rgba(143,179,174,.18);box-shadow:inset 0 1px 0 rgba(230,242,238,.07),0 30px 60px rgba(0,0,0,.35)}
+.gate{background:#C8F560;border-radius:9px;box-shadow:0 0 30px 7px rgba(200,245,96,.32),0 0 100px 30px rgba(200,245,96,.1);animation:breathe 4s ease-in-out infinite}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;padding:0 18px;border:1px solid rgba(143,179,174,.35);background:transparent;font-weight:600;text-decoration:none;box-sizing:border-box;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+a.btn{color:inherit}
+.btn.lime{background:#C8F560;border-color:#C8F560;color:#041316}
+.btn.ink{background:#041316;border-color:#041316;color:#fff}
+.btn.danger{background:#8A1F12;border-color:#8A1F12;color:#fff}
+.btn.off{background:transparent;color:#7A9094;border-style:dashed;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.paper .btn:not(.lime):not(.ink):not(.danger),.drawer .btn:not(.lime):not(.ink):not(.danger),.modal .btn:not(.lime):not(.ink):not(.danger){border-color:#B7C8C3}
+.link{background:none;border:0;padding:6px 0;font-weight:600;color:#C8F560;text-decoration:underline;text-underline-offset:3px}
+.paper .link,.drawer .link,.modal .link{color:#0B5563}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.ok{background:#DDF4E6;color:#0E5B37}.chip.warn{background:#FFEBCB;color:#6B4200}.chip.bad{background:#FFE1DC;color:#8A1F12}.chip.info{background:#E3ECFF;color:#173B8C}.chip.dim{background:#E2EAE7;color:#2F4C4F}
+.seg{min-height:36px;border-radius:99px;padding:0 14px;border:1px solid rgba(143,179,174,.3);background:transparent;white-space:nowrap}
+.seg.on{background:#C8F560;border-color:#C8F560;color:#041316;font-weight:600}
+.paper .seg,.drawer .seg,.modal .seg{border-color:#CBD8D4}
+.paper .seg.on,.drawer .seg.on,.modal .seg.on{background:#041316;border-color:#041316;color:#fff}
+.tw{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E2EAE7;vertical-align:middle}
+th{font-size:14px;font-weight:600;color:#4A6366;white-space:nowrap}
+tbody tr:hover{background:#EDF3F0}
+.cell{background:none;border:0;padding:6px 0;text-align:left;font-weight:600;color:#0B5563;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.cell:hover{text-decoration:underline}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:600;min-width:0}
+.field input,.field select,.field textarea,.inp{min-height:44px;border:1px solid #B7C8C3;border-radius:10px;padding:0 12px;background:#fff;color:#0C1F22;font-weight:400;box-sizing:border-box;min-width:0}
+.field textarea{padding:12px;line-height:1.6}
+.sinp{min-height:40px;border:1px solid rgba(143,179,174,.3);background:rgba(230,242,238,.07);color:#E6F2EE;border-radius:99px;padding:0 16px;min-width:0;box-sizing:border-box}
+.sinp::placeholder{color:#8FB3AE}
+.code{margin:0;background:#071A1E;color:#DCEBE7;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;word-break:break-word}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7}
+.note.warn{background:#FFEBCB;color:#6B4200}.note.bad{background:#FFE1DC;color:#8A1F12}.note.info{background:#E3ECFF;color:#173B8C}.note.ok{background:#DDF4E6;color:#0E5B37}
+.ck{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:12px}
+.ck i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #5C777A;box-sizing:border-box;margin-top:1px}
+.ck[aria-checked=true]{border-color:#041316}
+.ck[aria-checked=true] i{background:#041316;border-color:#041316;box-shadow:inset 0 0 0 3px #C8F560}
+.kv{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 14px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;min-width:0;word-break:break-word}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(2,10,12,.66);display:flex}
+.scrim.end{justify-content:flex-end}
+.scrim.mid{align-items:center;justify-content:center;padding:16px}
+.scrim.top{z-index:24}
+.drawer{width:min(580px,100%);height:100%;overflow:auto;background:#F6F9F7;padding:22px clamp(16px,3vw,28px) 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;box-shadow:-30px 0 60px rgba(0,0,0,.4);animation:slide .24s both}
+.modal{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#F6F9F7;border-radius:24px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;box-shadow:0 40px 90px rgba(0,0,0,.6);animation:rise .2s both}
+.drawer>*,.modal>*{flex-shrink:0}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;font-size:18px;line-height:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.statesbox{width:250px;overflow:auto;background:#0E282E;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:2px;z-index:46}
+.statesbox button{text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px}
+.statesbox button[aria-pressed=true]{background:rgba(200,245,96,.14);color:#C8F560;font-weight:600}
+.blank{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:56px 20px}
+.blank p{margin:0;max-width:520px;color:#9FC0BB;font-size:16px}
+.sk{height:18px;border-radius:9px;background:linear-gradient(90deg,#0E282E 0%,#1B4249 50%,#0E282E 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes drift{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.toast{bottom:80px}
+
+.sg{flex-direction:column}
+.hide-s{display:none!important}
+.paper{padding:14px}.stage{padding:14px}
+}
+/* grupo 3: alvos, título e apoio */
+.btn{min-height:44px}.btn.sm{min-height:40px}.seg{min-height:40px}.link{min-height:40px}
+.x{width:44px;height:44px}
+.head .tit{flex:1 1 440px;min-width:0;display:flex;flex-direction:column;gap:4px}
+.head h1{overflow-wrap:anywhere}
+.fim{justify-content:flex-end}
+.modal p,.drawer p{margin:0;line-height:1.55}
+.ruim{color:#8A1F12;font-weight:600}
+.toast.ruim{background:#FFE1DC;color:#8A1F12}
+.fixo{position:sticky;top:-22px;margin:-22px 0 0;padding:16px 0 10px;background:#F6F9F7;z-index:2}
+.dica{display:inline-flex;align-items:center;gap:8px}
+textarea{resize:vertical}
+.field input,.field textarea,.inp{border-color:#6F8A85}
+@media (max-width:640px){.btn.sm,.seg,.link,.cell{min-height:44px}.head .row .btn{flex:1 1 auto}.modal .fim .btn{flex:1 1 auto}}
+
+/* no celular, a barra do protótipo fica embaixo: o fim da gaveta sobe */
+@media (max-width:640px){.drawer{padding-bottom:120px}.scrim.mid{align-items:flex-start;padding-top:24px}.modal{max-height:calc(100vh - 130px);padding:18px}}
+.lane{display:grid;grid-template-columns:minmax(190px,250px) minmax(330px,1fr) minmax(200px,250px);gap:14px 20px;align-items:center;padding:12px 8px;border-top:1px solid rgba(143,179,174,.14);border-radius:4px}
+.lane:hover,.lane.cur{background:rgba(200,245,96,.06)}.lane.cur{outline:2px solid #C8F560;outline-offset:-2px;border-radius:12px}
+.regua{display:flex;gap:10px;align-items:flex-end;min-width:0}
+.bars{flex:1;min-width:0;display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:5px;align-items:end;height:60px}
+.bar{position:relative;border:0;padding:0;height:60px;background:none;display:flex;align-items:flex-end;min-width:0}
+.bar i{display:block;width:100%;box-sizing:border-box;border-radius:5px 5px 2px 2px;transition:filter .15s}
+button.bar:hover i{filter:brightness(1.35)}
+.bar .dif{position:absolute;left:50%;top:0;width:8px;height:8px;margin-left:-4px;background:#FFC266;transform:rotate(45deg)}
+.dias{display:grid;grid-template-columns:minmax(190px,250px) minmax(330px,1fr) minmax(200px,250px);gap:20px;padding:0 8px;color:#9FC0BB}
+.dias div{display:flex;justify-content:space-between;padding-right:44px}
+.dname{min-height:32px;background:none;border:0;padding:0;text-align:left;font:500 16px 'IBM Plex Mono',monospace;color:#E6F2EE;word-break:break-word}
+.dname:hover{color:#C8F560;text-decoration:underline;text-underline-offset:3px}
+.seta{color:#9FC0BB}
+.qbox{flex:1 1 220px;max-width:300px}
+.ordem{background:none;border:0;padding:6px 0;font-weight:600;color:#4A6366;min-height:40px}.ordem[aria-pressed=true]{color:#0C1F22;text-decoration:underline;text-underline-offset:4px}
+.tab td{white-space:nowrap}
+.leg{display:flex;flex-wrap:wrap;gap:6px 20px;color:#9FC0BB}
+.leg span{display:inline-flex;gap:8px;align-items:center}.leg i{width:12px;height:14px;border-radius:3px;box-sizing:border-box}
+.pop{position:fixed;right:20px;bottom:24px;width:min(360px,calc(100% - 40px));z-index:14;box-sizing:border-box}
+@media (max-width:1000px){.lane{grid-template-columns:minmax(0,1fr)}.bars{gap:3px}.dias{display:none}}
+@media (max-width:640px){.pop{bottom:84px}.qbox{max-width:none;flex-basis:100%}.dname{min-height:44px}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Datasets" hint-size="0px,0px"></dc-import>
+<dc-import name="UsarDado" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="sg">
+  <div class="railw"><dc-import name="Rail" active="datasets" hint-size="92px,100%"></dc-import></div>
+  <div class="col">
+    <dc-import name="Topo" hint-size="100%,74px"></dc-import>
+    <main class="main">
+      
+      <header class="head">
+        <div class="tit"><h1>{{headline}}</h1><p>{{sub}}</p></div>
+        <div class="row">
+          <sc-for list="{{actions}}" as="a" hint-placeholder-count="2"><button class="{{a.c}}" onClick="{{a.on}}">{{a.label}}</button></sc-for>
+          <button class="btn" onClick="{{openApi}}">{ } Pela API</button>
+        </div>
+      </header>
+      <sc-if value="{{isLive}}" hint-placeholder-val="{{true}}">
+<section class="stage stack" aria-label="Conjuntos">
+  <div class="between">
+    <div class="row" role="group" aria-label="Filtro"><sc-for list="{{filters}}" as="f" hint-placeholder-count="5"><button class="{{f.c}}" onClick="{{f.pick}}" aria-pressed="{{f.on}}">{{f.label}}</button></sc-for></div>
+    <div class="row" style="flex:1 1 380px;justify-content:flex-end">
+      <input id="q" class="sinp qbox" aria-label="Procurar conjunto" placeholder="Procurar conjunto" value="{{q}}" onInput="{{setQ}}" onChange="{{setQ}}">
+      <sc-for list="{{views}}" as="f" hint-placeholder-count="2"><button class="{{f.c}}" onClick="{{f.pick}}" aria-pressed="{{f.on}}">{{f.label}}</button></sc-for>
+    </div>
+  </div>
+
+  <sc-if value="{{isRuler}}" hint-placeholder-val="{{true}}">
+    <div>
+      <div class="dias" aria-hidden="true"><span></span><div><span>11/12</span><span>uma barra por dia</span><span>hoje</span></div><span></span></div>
+      <sc-for list="{{lanes}}" as="d" hint-placeholder-count="6">
+        <div class="{{d.c}}">
+          <div style="min-width:0"><button class="dname" onClick="{{d.open}}">{{d.name}}</button><div class="muted">{{d.meta}}</div></div>
+          <div class="regua">
+            <div class="bars" role="group" aria-label="{{d.aria}}">
+              <sc-for list="{{d.bars}}" as="b" hint-placeholder-count="14"><span style="display:contents">
+                <sc-if value="{{b.abre}}" hint-placeholder-val="{{false}}"><button class="bar" onClick="{{b.pick}}" aria-label="{{b.aria}}" title="{{b.aria}}"><i style="{{b.s}}"></i><sc-if value="{{b.dif}}" hint-placeholder-val="{{false}}"><span class="dif" aria-hidden="true"></span></sc-if></button></sc-if>
+                <sc-if value="{{b.fixa}}" hint-placeholder-val="{{true}}"><span class="bar" title="{{b.aria}}"><i style="{{b.s}}"></i></span></sc-if></span></sc-for>
+            </div>
+            <div aria-hidden="true" class="gate" style="width:4px;height:62px;flex:none"></div>
+            <span class="bar" title="{{d.nextAria}}" style="width:30px;flex:none"><i style="{{d.next}}"></i></span>
+          </div>
+          <div style="min-width:0">
+            <span class="{{d.chip}}">{{d.status}}</span>
+            <div class="muted" style="margin:4px 0">{{d.why}}</div>
+            <sc-if value="{{d.tambem}}" hint-placeholder-val="{{false}}"><div style="margin:8px 0 2px"><span class="chip bad">Destino falhando</span><div class="muted" style="margin:4px 0">{{d.tambemT}}</div><button class="link" onClick="{{d.verFalha}}">{{d.verFalhaL}}</button></div></sc-if>
+            <div class="row" style="gap:2px 16px"><button class="link" onClick="{{d.act}}">{{d.actLabel}}</button><sc-if value="{{d.temDif}}" hint-placeholder-val="{{false}}"><button class="link" onClick="{{d.verDif}}">{{d.difLabel}}</button></sc-if></div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div class="between"><div class="leg"><span><i style="background:#4E9A90"></i>entregue, altura pelo volume</span><span><i style="background:#FFC266;width:9px;height:9px;transform:rotate(45deg);border-radius:0"></i>esquema mudou</span><span><i style="background:repeating-linear-gradient(45deg,#FFC266 0 3px,#6B4200 3px 6px)"></i>retida ou recusada</span><span><i style="border:2px dashed #FF9C8F"></i>não chegou</span><span><i style="border:2px dashed #7FA8A3"></i>próxima esperada</span></div>
+      <span class="muted hide-s">Teclado: j e k andam, Enter abre, / procura</span></div>
+  </sc-if>
+
+  <sc-if value="{{isTable}}" hint-placeholder-val="{{false}}">
+    <div class="paper"><div class="tw"><table class="tab">
+      <thead><tr><sc-for list="{{heads}}" as="h" hint-placeholder-count="6"><th scope="col" aria-sort="{{h.aria}}"><button class="ordem" onClick="{{h.sort}}" aria-pressed="{{h.on}}">{{h.label}}</button></th></sc-for></tr></thead>
+      <tbody><sc-for list="{{lanes}}" as="r" hint-placeholder-count="6"><tr><td><button class="cell" onClick="{{r.open}}">{{r.name}}</button></td><td><span class="{{r.chip}}">{{r.status}}</span><sc-if value="{{r.tambem}}" hint-placeholder-val="{{false}}"> <span class="chip bad">Destino falhando</span></sc-if></td><td class="mono">{{r.ver}}</td><td class="mono">{{r.linhas}}</td><td>{{r.ultima}}</td><td>{{r.cad}}</td><td>{{r.canal}}</td><td>{{r.contrato}}</td><td>{{r.destino}}</td></tr></sc-for></tbody>
+    </table></div></div>
+  </sc-if>
+
+  <sc-if value="{{noMatch}}" hint-placeholder-val="{{false}}">
+    <div class="blank" style="padding:36px 20px"><h2>{{nadaT}}</h2><button class="btn lime" onClick="{{clear}}">Ver todos</button></div>
+  </sc-if>
+  <button class="link" style="align-self:flex-start" onClick="{{copyUrl}}">Copiar endereço desta visão</button>
+</section>
+      </sc-if>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+        <section class="stage stack" aria-busy="true" aria-label="Carregando">
+          <div class="sk" style="width:36%"></div><div class="sk" style="width:92%;height:54px"></div><div class="sk" style="width:80%;height:54px"></div><div class="sk" style="width:88%;height:54px"></div>
+          <span role="status" class="muted">{{loadingText}}</span>
+        </section>
+      </sc-if>
+      <sc-if value="{{isBlank}}" hint-placeholder-val="{{false}}">
+        <section class="stage blank">
+          <svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h40M76 32h40" stroke="#5E8A85" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/><rect x="55" y="4" width="10" height="56" rx="5" fill="{{blank.color}}"/><path d="M48 6h24M48 58h24" stroke="#E6F2EE" stroke-width="6" stroke-linecap="round"/></svg>
+          <h2>{{blank.title}}</h2>
+          <p>{{blank.text}}</p>
+          <button class="btn lime" onClick="{{blank.on}}">{{blank.label}}</button>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+<sc-if value="{{hasPop}}" hint-placeholder-val="{{false}}">
+  <div class="paper pop stack" role="dialog" aria-label="{{pop.title}}">
+    <div class="between"><h3 class="mono">{{pop.title}}</h3><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+    <span class="{{pop.chip}}" style="align-self:flex-start">{{pop.status}}</span>
+    <dl class="kv"><sc-for list="{{pop.kv}}" as="k" hint-placeholder-count="4"><dt>{{k.k}}</dt><dd>{{k.v}}</dd></sc-for></dl>
+    <div class="row"><button class="btn ink" onClick="{{pop.on}}">{{pop.label}}</button></div>
+  </div>
+</sc-if>
+<sc-if value="{{isNew}}" hint-placeholder-val="{{false}}">
+  <div class="scrim end">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="Novo conjunto">
+      <div class="between fixo"><h2>{{novoT}}</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+      <sc-if value="{{form}}" hint-placeholder-val="{{true}}">
+        <label class="field">Nome do conjunto<input class="mono" maxlength="40" placeholder="ex.: devolucoes_filiais" value="{{name}}" onInput="{{setName}}" onChange="{{setName}}" aria-describedby="nerr"></label>
+        <span id="nerr" role="status" class="{{nameC}}">{{nameErr}}</span>
+        <div class="stack" role="radiogroup" aria-label="Por onde chega"><h3>Por onde chega</h3><div class="row"><sc-for list="{{canais}}" as="t" hint-placeholder-count="4"><button class="{{t.c}}" onClick="{{t.pick}}" role="radio" aria-checked="{{t.on}}">{{t.label}}</button></sc-for></div></div>
+        <div class="stack" role="radiogroup" aria-label="Quando esperar"><h3>Quando esperar</h3><div class="row"><sc-for list="{{cads}}" as="t" hint-placeholder-count="4"><button class="{{t.c}}" onClick="{{t.pick}}" role="radio" aria-checked="{{t.on}}">{{t.label}}</button></sc-for></div>
+        <sc-if value="{{temHora}}" hint-placeholder-val="{{true}}"><label class="field" style="max-width:220px">Até que horas<input type="time" value="{{hour}}" onInput="{{setHour}}" onChange="{{setHour}}"></label></sc-if></div>
+        <div class="stack" role="radiogroup" aria-label="Quando o esquema mudar"><h3>Quando o esquema mudar</h3>
+        <sc-for list="{{policies}}" as="o" hint-placeholder-count="3"><button class="ck" role="radio" aria-checked="{{o.on}}" onClick="{{o.pick}}"><i style="border-radius:99px"></i><span><b>{{o.label}}</b><br><span class="muted">{{o.hint}}</span></span></button></sc-for></div>
+        <sc-if value="{{temErro}}" hint-placeholder-val="{{false}}"><div class="note bad" role="alert">{{erro}}</div></sc-if>
+        <div class="row fim"><button class="btn" onClick="{{closeAll}}">Voltar</button><button class="{{criaC}}" onClick="{{criar}}" aria-disabled="{{criaOff}}">Criar conjunto</button></div>
+      </sc-if>
+      <sc-if value="{{feito}}" hint-placeholder-val="{{false}}">
+        <div class="note ok" role="status"><b class="mono">{{criado}}</b> já aparece na lista, à espera da primeira entrega.</div>
+        <h3>Mandar a primeira entrega</h3>
+        <div class="row"><button class="btn ink" onClick="{{irEnvio}}">Enviar do computador</button><button class="btn" onClick="{{irLink}}">Pedir por link</button><button class="btn" onClick="{{irS3}}">Importar do Drive ou S3</button></div>
+        <h3>Ou por código</h3><pre class="code">{{recipe}}</pre>
+        <div class="row"><button class="btn sm" onClick="{{copyRecipe}}">Copiar comando</button><button class="link" onClick="{{abrirNovo}}">Abrir o conjunto</button></div>
+      </sc-if>
+    </aside>
+  </div>
+</sc-if>
+  <sc-if value="{{hasApi}}" hint-placeholder-val="{{false}}">
+    <div class="scrim end">
+      <aside class="drawer" role="dialog" aria-modal="true" aria-label="Por código">
+        <div class="between fixo"><h2>Por código</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+        <div class="row"><sc-for list="{{apiTabs}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+        <pre class="code">{{apiCode}}</pre>
+        <div class="row"><button class="btn ink" onClick="{{copyApi}}">Copiar trecho</button><a href="Desenvolvedor.dc.html">Instalar e entrar</a></div>
+      </aside>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasConfirm}}" hint-placeholder-val="{{false}}">
+    <div class="scrim mid top">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-label="{{cf.title}}">
+        <h2>{{cf.title}}</h2>
+        <p>{{cf.body}}</p>
+        <sc-if value="{{temCod}}" hint-placeholder-val="{{false}}"><pre class="code">{{cf.code}}</pre></sc-if>
+        <sc-if value="{{cfPara}}" hint-placeholder-val="{{false}}"><div class="field" role="group" aria-label="Quem recebe"><span>Quem recebe</span><div class="row"><sc-for list="{{cfQuem}}" as="q" hint-placeholder-count="2"><button class="{{q.c}}" onClick="{{q.pick}}" aria-pressed="{{q.on}}">{{q.label}}</button></sc-for></div></div></sc-if>
+        <sc-if value="{{cf.reason}}" hint-placeholder-val="{{false}}"><label class="field"><span>{{cf.label}}</span><textarea rows="3" value="{{reason}}" onInput="{{setReason}}" onChange="{{setReason}}"></textarea></label></sc-if>
+        <sc-if value="{{cf.mfa}}" hint-placeholder-val="{{false}}"><label class="field">Código do segundo fator<input inputmode="numeric" maxlength="6" value="{{code}}" onInput="{{setCode}}" onChange="{{setCode}}"></label></sc-if>
+        <span role="status" class="{{cfHintC}}">{{cfHint}}</span>
+        <div class="row fim"><button class="btn" onClick="{{cancel}}">Voltar</button><button class="{{cfClass}}" onClick="{{doConfirm}}" aria-disabled="{{cfBlocked}}">{{cf.ok}}</button></div>
+      </div>
+    </div>
+  </sc-if>
+  <div class="proto"><button class="statesbtn" onClick="{{toggleModes}}" aria-expanded="{{hasModes}}">Protótipo: estados</button></div>
+  <sc-if value="{{hasModes}}" hint-placeholder-val="{{false}}">
+    <div class="statesbox" role="group" aria-label="Simular estado">
+      <sc-for list="{{modeBtns}}" as="m" hint-placeholder-count="6"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}">{{m.label}}</button></sc-for>
+    </div>
+  </sc-if>
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div class="{{toastC}}" role="status">{{toast}}</div></sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1100}}'>
+class Component extends DCLogic {
+state=Object.assign({mode:'ok',toast:'',toastRuim:false,confirm:null,reason:'',code:'',cfErr:'',quem:[],api:false,apiLang:'Python',modes:false},this.init());
+init(){return {f:'todos',q:'',v:'regua',ordem:'situacao',cur:-1,pop:null,nw:false,criado:'',name:'',canal:'Envio web',pol:'avisar',cad:'Diária',hour:'11:00',erro:''};}
+closed(){return {pop:null,nw:false,criado:'',erro:''};}
+FILTROS=[['todos','Todos'],['atencao','Pedem atenção'],['atraso','Atrasados'],['mudou','Mudaram'],['retido','Retidos'],['destino','Destino falhando']];
+// volume relativo dos 14 dias; o último sai do estado da visita
+VOL={vendas_filiais:[8,9,8,9,9,10,9,8,9,10,9,9,10,10],pedidos_erp:[6,7,6,7,8,7,7,6,7,8,7,8,7,8],clientes_crm:[7,7,8,7,7,8,7,8,7,7,8,7,7,7],eventos_app:[5,6,5,6,6,5,6,6,5,6,7,6,6,9],notas_fiscais:[5,6,5,6,6,5,6,6,5,6,7,6,6,6],estoque_diario:[6,6,6,7,6,6,6,6,7,6,6,6,6,6],sensores_frota:[0,0,0,8,0,0,0,0,0,0,9,0,0,0]};
+PESO={retido:1,mudou:2,destino:3,atraso:0,ok:5};
+abrir(sg){const f=sg.q('filtro'),o={};if(this.FILTROS.some(x=>x[0]===f))o.f=f;if(sg.q('q'))o.q=sg.q('q');if(sg.q('visao')==='tabela')o.v='tabela';if(['nome','linhas','ultima'].includes(sg.q('ordem')))o.ordem=sg.q('ordem');return o;}
+guarda(o){const s=Object.assign({},this.state,o);this.setState(Object.assign({pop:null,cur:-1},o));window.sg.endereco({filtro:s.f==='todos'?null:s.f,q:s.q||null,visao:s.v==='tabela'?'tabela':null,ordem:s.ordem==='situacao'?null:s.ordem});}
+serve(k,f){return f==='todos'||(f==='atencao'?k.sit!=='ok'||!!k.falhando:f==='mudou'?!!k.mudou:f==='destino'?!!k.falhando:k.sit===f);}
+lista(){const s=this.state,q=s.q.trim().toLowerCase(),o=s.ordem;return window.sg.conjuntos().filter(k=>this.serve(k,s.f)&&(k.nome+' '+k.area).toLowerCase().includes(q)).sort((a,b)=>o==='nome'?a.nome.localeCompare(b.nome):o==='linhas'?(b.linhas||0)-(a.linhas||0):o==='ultima'?(b.ultima||'').localeCompare(a.ultima||''):this.PESO[a.sit]-this.PESO[b.sit]||(a.versao?0:1)*-1+(b.versao?0:1)||a.nome.localeCompare(b.nome));}
+key(k){if(this.state.nw||this.state.mode!=='ok')return;const l=this.lista(),c=this.state.cur;if(k==='j')this.setState({cur:Math.min(c+1,l.length-1)});if(k==='k')this.setState({cur:Math.max(c-1,0)});if(k==='Enter'&&l[c]&&document.activeElement===document.body)window.sg.ir('Dataset',{c:l[c].nome});if(k==='/')setTimeout(()=>{const q=document.getElementById('q');if(q)q.focus();},0);}
+meta(){return {vazio:['Nenhum conjunto ainda.','Um conjunto junta as entregas do mesmo dado, em versões numeradas.','Criar o primeiro conjunto',()=>this.shut({mode:'ok',nw:true})],
+erro:['A lista de conjuntos não carregou.','As entregas continuam sendo conferidas. Só esta leitura falhou.'],carregando:'Carregando os conjuntos…',
+api:{CLI:'sg ls datasets --json',Python:'import streamgate as sg\n\nfor d in sg.datasets():\n    v = d.latest()\n    print(v.dataset, v.version, v.status)',HTTP:'curl -s -H "Authorization: Bearer $STREAMGATE_TOKEN" \\\n  "$STREAMGATE_URL/api/v1/datasets"'}};}
+view(s,sg){
+const cat=window.sgCat,todos=sg.conjuntos(),l=this.lista(),num=cat.num,HJ=sg.AGORA.slice(0,10);
+const H=(q)=>{const x=sg.hora(q);return /^\d\d:/.test(x)?'hoje '+x:x;};
+const chipOf={destino:'chip bad',mudou:'chip warn',atraso:'chip bad',retido:'chip warn',ok:'chip ok'};
+const lanes=l.map((k,i)=>{
+const arqs=sg.arquivos().filter(a=>a.conj===k.nome),novo=!this.VOL[k.nome],vol=this.VOL[k.nome]||Array(14).fill(0),ir=(t,p)=>()=>sg.ir(t,Object.assign({c:k.nome},p||{}));
+const bars=vol.map((h,j)=>{const dia='2026-12-'+(11+j),dd=(11+j)+'/12',v=k.versoes.find(x=>x.quando.startsWith(dia)),pend=arqs.find(a=>a.hora.startsWith(dia)&&(a.sit==='retido'||a.sit==='recusado')),hoje=j===13;
+let tipo=v?'ok':pend?pend.sit:hoje?(k.sit==='atraso'?'falta':''):h?'ok':'';if(hoje&&!tipo)h=0;if(v&&!h)h=6;
+const T={ok:'entregue',retido:'retida',recusado:'recusada',falta:'não chegou','':novo?'conjunto ainda sem entregas':'sem entrega prevista'}[tipo],dif=!!(v&&k.mudou&&v.n===k.versao&&!(sg.arquivo(v.arq)||{}).visita);
+const css=tipo==='falta'?'height:42px;border:2px dashed #FF9C8F':tipo==='retido'||tipo==='recusado'?'height:'+h*5.2+'px;background:repeating-linear-gradient(45deg,#FFC266 0 4px,#6B4200 4px 8px)':'height:'+(h?h*5.2:3)+'px;background:'+(h?(hoje?'#C8F560':'#4E9A90'):'rgba(143,179,174,.25)');
+const abre=!!v||!!pend||tipo==='falta',a=v&&v.arq&&sg.arquivo(v.arq);
+const kv=v?[['Recebida',H(v.quando)],['Linhas',v.linhas===null?cat.SEM:num(v.linhas)],['Em quarentena',num(v.quarentena||0)],['Tamanho',a?a.tam:cat.SEM],['Esquema',dif?k.mudou:v.n===k.versao&&k.esperada?'mudança marcada como esperada':'sem aviso de mudança']]:pend?[['Recebida',H(pend.hora)],['Arquivo',pend.nome],[pend.sit==='retido'?'Por quê':'Motivo',pend.sit==='retido'?pend.curto:(pend.decisao||{}).motivo||'']]:[['Esperada',k.cadencia],['Última',H(k.ultima)]];
+return {s:css,dif,abre,fixa:!abre,aria:dd+': '+(v?'v'+v.n+', ':'')+T+(dif?', esquema mudou':''),pick:()=>this.shut({pop:{title:k.nome+' · '+(v?'v'+v.n:dd),chip:v?(dif?'chip warn':'chip ok'):tipo==='falta'?'chip bad':'chip warn',status:v?(dif?'Disponível, esquema mudou':'Disponível'):{retido:'Retida',recusado:'Recusada',falta:'Não chegou'}[tipo],kv:kv.map(x=>({k:x[0],v:x[1]})),label:v?'Abrir a v'+v.n:pend?(pend.sit==='retido'?'Ver a entrega retida':'Abrir o arquivo'):'Pedir por link',on:v?ir('Dataset',{v:v.n}):pend?()=>sg.ir(pend.sit==='retido'?'Revisao':'Arquivo',{id:pend.id}):()=>sg.ir('Links',{novo:1,conj:k.nome})}})};});
+const nada=!k.versao,wh=sg.pode('Webhooks');
+const act=k.sit==='retido'?[sg.eu.decide&&(sg.arquivo(k.arq)||{}).libera?'Decidir':'Ver o motivo',()=>sg.ir('Revisao',{id:k.arq})]:k.sit==='atraso'?['Pedir por link',()=>sg.ir('Links',{novo:1,conj:k.nome})]:k.sit==='destino'?(wh?['Ver o webhook',()=>sg.ir('Webhooks',{id:'wh_erp'})]:['Ver destinos',ir('Dataset',{aba:'Destinos'})]):nada?['Enviar a primeira entrega',()=>sg.ir('Envio')]:['Ler a v'+k.versao,()=>window.dispatchEvent(new CustomEvent('sg-usar',{detail:{conj:k.nome,ver:k.versao}}))];
+const prop=sg.propostas().find(p=>p.conj===k.nome&&p.sit==='aberta');
+return {name:k.nome,meta:[k.area,nada?'sem entregas':'v'+k.versao,k.cadencia].join(' · '),bars,aria:'Entregas de '+k.nome+' de 11/12 a 24/12',c:'lane'+(i===s.cur?' cur':''),
+next:'height:30px;border:2px dashed #7FA8A3',nextAria:'Próxima esperada: '+k.cadencia,
+chip:nada?'chip dim':chipOf[k.sit],status:k.titulo,why:k.detalhe.replace(/\bcpf\b/g,'CPF'),tambem:!!k.falhando&&k.sit!=='destino',tambemT:k.falhandoT,verFalha:wh&&k.falhandoEm.length?()=>sg.ir('Webhooks',{id:k.falhandoEm[0].id}):ir('Dataset',{aba:'Destinos'}),verFalhaL:wh?'Ver o webhook':'Ver destinos',act:act[1],actLabel:act[0],temDif:!!k.mudou&&k.versao>1,difLabel:!k.mudou||k.sit==='mudou'?'Ver o que mudou':k.mudou.length<34?k.mudou.charAt(0).toUpperCase()+k.mudou.slice(1):'Ver o que mudou',verDif:ir('Comparar'),
+open:ir('Dataset'),ver:nada?'nenhuma':'v'+k.versao,linhas:k.linhas?num(k.linhas):nada?'':'não contadas',ultima:k.ultima?H(k.ultima):'nenhuma',cad:k.cadencia,canal:k.canal||'a definir',contrato:(k.contrato?'v'+k.contrato:'sem contrato')+(prop?', proposta v'+prop.versao:''),destino:k.destino||'nenhum'};});
+const conta=(f)=>todos.filter(k=>this.serve(k,f)).length,at=conta('atencao'),n=s.name.trim();
+const ruim=!n?'':!/^[a-z][a-z0-9_]{2,39}$/.test(n)?'Use minúsculas, números e _, de 3 a 40, começando por letra.':todos.some(k=>k.nome===n)?'Já existe um conjunto com este nome.':'';
+const off=!n||!!ruim||(s.cad!=='Sem horário'&&!/^\d\d:\d\d$/.test(s.hour)),recipe='sg upload dados.parquet --dataset '+(s.criado||n||'nome_do_conjunto')+' --wait';
+const tb=(o,t)=>({label:t,on:s.ordem===o,aria:s.ordem===o?(o==='nome'?'ascending':'descending'):'none',sort:()=>this.guarda({ordem:s.ordem===o?'situacao':o})});
+return {
+headline:!at?'Todos os conjuntos estão em dia.':at===1?'1 de '+todos.length+' conjuntos pede atenção.':at+' de '+todos.length+' conjuntos pedem atenção.',
+sub:'Abra um conjunto para conferir a última versão e copiar o código de leitura.',
+actions:[{label:'Novo conjunto',c:'btn lime',on:this.open({nw:true,criado:'',name:'',erro:''})}],
+filters:this.FILTROS.map(f=>({label:f[1]+' ('+conta(f[0])+')',on:s.f===f[0],c:'seg'+(s.f===f[0]?' on':''),pick:()=>this.guarda({f:f[0]})})),
+views:[['regua','Régua'],['tabela','Tabela']].map(f=>({label:f[1],on:s.v===f[0],c:'seg'+(s.v===f[0]?' on':''),pick:()=>this.guarda({v:f[0]})})),
+q:s.q,setQ:(e)=>this.guarda({q:e.target.value}),copyUrl:()=>this.copy(window.location.href,'Endereço'),
+isRuler:s.v==='regua'&&!!l.length,isTable:s.v==='tabela'&&!!l.length,noMatch:!l.length,nadaT:s.q?'Nenhum conjunto com “'+s.q+'”.':'Nenhum conjunto neste filtro.',clear:()=>this.guarda({f:'todos',q:''}),lanes,
+heads:[tb('nome','Conjunto'),tb('situacao','Situação'),{label:'Versão'},tb('linhas','Linhas'),tb('ultima','Última entrega'),{label:'Quando chega'},{label:'Canal'},{label:'Contrato'},{label:'Destino'}].map(h=>Object.assign({on:false,aria:'none',sort:()=>{}},h)),
+hasPop:!!s.pop,pop:s.pop||{kv:[]},isNew:s.nw,form:!s.criado,feito:!!s.criado,criado:s.criado,novoT:s.criado?'Conjunto criado':'Novo conjunto',
+name:s.name,setName:this.field('name'),nameErr:ruim||'Minúsculas, números e _. Não muda depois.',nameC:ruim?'ruim':'muted',
+canais:this.segs('canal',['Envio web','Link de envio','Amazon S3','Google Drive','API']),
+cads:this.segs('cad',['Sem horário','Diária','Semanal','Mensal']),temHora:s.cad!=='Sem horário',hour:s.hour,setHour:this.field('hour'),
+policies:[['aceitar','Aceitar','A versão sai e a mudança fica só no histórico.'],['avisar','Avisar','A versão sai e o conjunto aparece em “Mudaram”.'],['reter','Reter o arquivo','Mudança incompatível espera uma pessoa.']].map(o=>({label:o[1],hint:o[2],on:s.pol===o[0],pick:this.set({pol:o[0]})})),
+temErro:!!s.erro,erro:s.erro,criaC:'btn '+(off?'off':'ink'),criaOff:off,
+criar:()=>{if(off){if(!n)this.setState({erro:'Dê um nome ao conjunto.'});return;}const r=sg.criarConjunto({nome:n,canal:s.canal,politica:s.pol,cadencia:s.cad==='Sem horário'?s.cad:s.cad+(s.cad==='Semanal'?', segunda':s.cad==='Mensal'?', dia 1':'')+' até '+s.hour});if(!r.ok){this.setState({erro:r.erro});return;}this.setState({criado:n,erro:'',f:'todos',q:''});sg.endereco({filtro:null,q:null});},
+irEnvio:()=>sg.ir('Envio'),irLink:()=>sg.ir('Links',{novo:1,conj:s.criado}),irS3:()=>sg.ir('Conectores',{importar:1}),recipe,copyRecipe:()=>this.copy(recipe,'Comando'),abrirNovo:()=>sg.ir('Dataset',{c:s.criado})
+};}
+who(){return window.sg.eu.id;}
+say(t,extra,ruim){clearTimeout(this.tt);this.setState(Object.assign({toast:t,toastRuim:!!ruim},extra||{}));this.tt=setTimeout(()=>this.setState({toast:''}),ruim?6000:3800);}
+// resultado de uma ação da base: só diz que deu certo quando o estado mudou
+fim(r,texto,extra){if(r.ok)this.say(texto,extra);else this.say(r.erro,null,true);return r;}
+copy(t,q){window.sgCat.copiar(t).then(ok=>this.say(ok?q+' na área de transferência':'O navegador não deixou copiar. Selecione o texto e use Ctrl+C.',null,!ok));}
+salvar(nome,t,mime){const ok=window.sgCat.baixar(nome,t,mime);this.say(ok?nome+' baixado':'O navegador não deixou baixar.',null,!ok);return ok;}
+ask(c){this.setState({confirm:Object.assign({reason:false,mfa:false,danger:false,ok:'Confirmar',code:'',para:null,label:'Motivo'},c),reason:c.texto||'',code:'',cfErr:'',quem:c.quem||[]});}
+overlays(){return Object.assign({confirm:null,api:false,modes:false,cfErr:''},this.closed());}
+shut(extra){this.setState(Object.assign(this.overlays(),extra||{}));}
+open(o){return ()=>this.shut(o);}
+set(o){return ()=>this.setState(o);}
+field(k){return (e)=>this.setState({[k]:e.target.value});}
+segs(key,list,ao){const cur=this.state[key];return list.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return {label:l,on:cur===v,c:'seg'+(cur===v?' on':''),pick:()=>{this.setState({[key]:v});if(ao)ao(v);}};});}
+componentDidMount(){
+if(typeof document==='undefined')return;
+this.onKey=(e)=>{
+if(e.key==='Escape'){if(this.state.confirm)this.setState({confirm:null});else this.shut();return;}
+const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;
+if(this.key)this.key(e.key);};
+document.addEventListener('keydown',this.onKey);}
+componentWillUnmount(){if(this.onKey)document.removeEventListener('keydown',this.onKey);clearTimeout(this.tt);clearTimeout(this.tw);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}if(!window.sgCat){(window.sgEsperaCat=window.sgEsperaCat||[]).push(this);return {};}return sg.porta(this,'Datasets')?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const s=this.state,m=this.meta(sg),v=this.view(s,sg),c=s.confirm||{};
+const falta=c.para&&!s.quem.length?'Escolha quem recebe.':c.reason&&!s.reason.trim()?(c.para?'Escreva o pedido.':'Escreva o motivo para continuar.'):c.mfa&&!/^\d{6}$/.test(s.code)?'Digite os 6 dígitos. Nesta demonstração, '+sg.MFA+'.':'';
+const B={vazio:{color:'#C8F560',title:m.vazio[0],text:m.vazio[1],label:m.vazio[2],on:m.vazio[3]},
+erro:{color:'#FF9C8F',title:m.erro[0],text:m.erro[1],label:'Tentar de novo',on:()=>{this.shut({mode:'carregando'});this.tw=setTimeout(()=>this.setState({mode:'ok'}),900);}}};
+const b=v.blank||B[s.mode],api=m.api,lang=api[s.apiLang]?s.apiLang:Object.keys(api)[0];
+return Object.assign({
+isLoading:s.mode==='carregando',isBlank:!!b,isLive:!b&&s.mode!=='carregando',loadingText:m.carregando,
+hasApi:s.api,openApi:()=>this.shut({api:true}),closeAll:()=>this.shut(),
+apiTabs:Object.keys(api).map(k=>({label:k,on:lang===k,c:'seg'+(lang===k?' on':''),pick:()=>this.setState({apiLang:k})})),apiCode:api[lang],copyApi:()=>this.copy(api[lang],'Trecho'),
+hasConfirm:!!s.confirm,cf:Object.assign({title:'',body:'',code:'',label:'',ok:''},c),temCod:!!c.code,cfPara:!!c.para,
+cfQuem:(c.para||[]).map(id=>({label:sg.nome(id),on:s.quem.includes(id),c:'seg'+(s.quem.includes(id)?' on':''),pick:()=>this.setState({quem:s.quem.includes(id)?s.quem.filter(x=>x!==id):s.quem.concat(id)})})),
+reason:s.reason,code:s.code,setReason:this.field('reason'),setCode:this.field('code'),
+cfBlocked:!!falta,cfClass:'btn '+(falta?'off':c.danger?'danger':'ink'),cfHint:s.cfErr||falta,cfHintC:s.cfErr?'ruim':'muted',cancel:()=>this.setState({confirm:null}),
+doConfirm:()=>{if(falta)return;const r=c.done?c.done(s.reason,s.code,s.quem):{ok:true};if(r&&!r.ok){this.setState({cfErr:r.erro});return;}this.setState({confirm:null});},
+hasModes:s.modes,toggleModes:()=>this.setState({modes:!s.modes}),
+modeBtns:[['ok','Normal'],['carregando','Carregando'],['vazio','Vazio'],['erro','Erro']].concat(m.modes||[]).map(x=>({label:x[1],on:s.mode===x[0],pick:()=>this.shut({mode:x[0]})})),
+hasToast:!!s.toast,toast:s.toast,toastC:'toast'+(s.toastRuim?' ruim':'')
+},v,{blank:b||B.vazio});}
+}
+</script>
+</body>
+</html>

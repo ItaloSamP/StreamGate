@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Usar este dado</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.ud{position:fixed;inset:0;z-index:52;background:rgba(2,10,12,.66);display:flex;justify-content:flex-end;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif;color:#0C1F22}
+.ud aside{width:min(660px,100%);height:100%;overflow:auto;box-sizing:border-box;background:#F6F9F7;padding:22px clamp(16px,3vw,28px) 32px;display:flex;flex-direction:column;gap:20px;box-shadow:-30px 0 60px rgba(0,0,0,.4);animation:udin .22s both}
+.ud aside>*{flex:none}
+.ud h2,.ud h3,.ud h4,.ud p{margin:0}
+.ud h2{font:700 24px/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.ud h3{font:700 16px 'Bricolage Grotesque',sans-serif}.ud h4{font-size:14px}
+.ud .topo{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.ud .fecha{width:44px;padding:0!important;flex:none;font-size:18px!important}
+.ud .bl{display:flex;flex-direction:column;gap:10px;min-width:0}
+.ud button{font:inherit;cursor:pointer;color:inherit}
+.ud button:focus-visible,.ud a:focus-visible,.ud textarea:focus-visible{outline:2px solid #0B5563;outline-offset:2px}
+.ud a{color:#0B5563;font-weight:600}
+.ud .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ud .alto{align-items:stretch}
+.ud .linha{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;color:#4A6366}
+.ud .linha .row{color:#0C1F22}
+.ud .seg{min-height:40px;border-radius:99px;padding:0 14px;border:1px solid #B7C8C3;background:#fff}
+.ud .seg[aria-pressed=true]{background:#041316;border-color:#041316;color:#fff;font-weight:600}
+.ud .opt{display:flex;flex-direction:column;gap:2px;text-align:left;border-radius:14px;padding:12px 14px;border:2px solid #CBD8D4;background:transparent;flex:1 1 230px;transition:border-color .15s,background .15s}
+.ud .opt>span,.ud .mut{color:#4A6366}
+.ud .opt:hover{border-color:#6F8A85}
+.ud .opt{padding-right:34px}
+.ud .opt[aria-checked=true]{border-color:#041316;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 22'%3E%3Crect x='5' y='3' width='6' height='16' rx='3' fill='%23C8F560' stroke='%23071A1E' stroke-width='1.5'/%3E%3Cpath d='M2 2h12M2 20h12' stroke='%23071A1E' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 11px top 12px/14px 20px}
+.ud pre{margin:0;background:#071A1E;color:#DCEBE7;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.ud .btn{min-height:44px;border-radius:99px;border:1px solid #B7C8C3;background:#fff;padding:0 18px;font-weight:600}
+.ud .btn.ink{background:#041316;border-color:#041316;color:#fff}
+.ud .btn.off{background:transparent;color:#5C777A;border:1px dashed #6F8A85;cursor:not-allowed}
+.ud .note{border-radius:12px;padding:12px 14px;background:#E3ECFF;color:#10275F}
+.ud .warn{background:#FFEBCB;color:#4D3000}.ud .ok{background:#DDF4E6;color:#0A4429}.ud .ok a{color:#0A4429}
+.ud .note label{display:block;font-weight:600;margin:10px 0 4px}
+.ud textarea{width:100%;box-sizing:border-box;font:inherit;color:#0C1F22;background:#fff;border:1px solid #6F8A85;border-radius:10px;padding:10px 12px;margin-bottom:8px;resize:vertical}
+.ud .note p{margin-top:8px}
+.ud .ck{display:flex;gap:12px;align-items:flex-start;text-align:left;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:12px}
+.ud .ck b,.ud .ck span span{display:block}.ud .ck span span{color:#4A6366}
+.ud .ck i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #5C777A;box-sizing:border-box}
+.ud .ck[aria-checked=true] i{background:#041316;border-color:#041316;box-shadow:inset 0 0 0 3px #C8F560}
+.ud .prim{border-top:1px solid #CBD8D4;padding-top:14px}
+.ud .abre{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:44px;align-items:center;background:none;border:0;padding:0;text-align:left}
+.ud .abre span{color:#0B5563;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@keyframes udin{from{transform:translateX(36px);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:640px){.ud .seg{min-height:44px}.ud .linha{grid-template-columns:1fr;gap:6px}}
+@media (prefers-reduced-motion:reduce){.ud *{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<dc-import name="Base" so="1" hint-size="0px,0px"></dc-import>
+<div style="display:contents">
+<sc-if value="{{open}}" hint-placeholder-val="{{false}}">
+  <div class="ud">
+    <aside role="dialog" aria-modal="true" aria-label="{{titulo}}">
+      <div class="topo"><h2>{{titulo}}</h2><button class="btn fecha" onClick="{{close}}" aria-label="Fechar">×</button></div>
+
+      <section class="bl"><h3>Qual versão</h3>
+        <div class="row alto" role="radiogroup" aria-label="Qual versão">
+          <button class="opt" role="radio" aria-checked="{{fixa}}" onClick="{{pickFixa}}"><b>{{fixaT}}</b><span>{{fixaD}}</span></button>
+          <button class="opt" role="radio" aria-checked="{{ultima}}" onClick="{{pickUltima}}"><b>Sempre a mais recente</b><span>{{ultimaD}}</span></button>
+        </div>
+      </section>
+
+      <section class="bl"><h3>Dado pessoal</h3>
+        <div class="row alto" role="radiogroup" aria-label="Dado pessoal">
+          <button class="opt" role="radio" aria-checked="{{isPseudo}}" onClick="{{pickPseudo}}"><b>Pseudonimizado</b><span>{{pseudoD}}</span></button>
+          <button class="opt" role="radio" aria-checked="{{isReal}}" onClick="{{pickReal}}"><b>Real</b><span>{{realD}}</span></button>
+        </div>
+        <sc-if value="{{semInsp}}" hint-placeholder-val="{{false}}"><div class="note">Esta versão passou de 50 MB e não foi conferida. Por isso só existe a variante real.</div></sc-if>
+        <sc-if value="{{falta}}" hint-placeholder-val="{{false}}"><div class="note warn"><b>{{faltaT}}</b> {{quemDa}}
+          <sc-if value="{{podePedir}}" hint-placeholder-val="{{false}}"><label for="udp">O que você vai fazer com o dado</label><textarea id="udp" rows="2" value="{{texto}}" onInput="{{setTexto}}" onChange="{{setTexto}}"></textarea><button class="btn" onClick="{{pedir}}">Pedir a Marina Costa e Carla Nunes</button></sc-if>
+          <sc-if value="{{temPedido}}" hint-placeholder-val="{{false}}"><p role="status"><b>{{pedidoT}}</b><br>{{pedidoD}}</p></sc-if>
+        </div></sc-if>
+      </section>
+
+      <section class="bl"><h3>Código</h3>
+        <div class="linha"><span>Formato</span><div class="row"><sc-for list="{{formats}}" as="t" hint-placeholder-count="3"><button class="seg" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div></div>
+        <div class="linha"><span>Abrir com</span><div class="row"><sc-for list="{{tools}}" as="t" hint-placeholder-count="5"><button class="seg" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div></div>
+        <sc-if value="{{temFix}}" hint-placeholder-val="{{false}}"><button class="ck" role="checkbox" aria-checked="{{fix}}" onClick="{{toggleFix}}"><i></i><span><b>Converter desconto para número</b><span>Na v48 a coluna virou texto. Aceita “0,10” e “10%”.</span></span></button></sc-if>
+        <pre>{{snippet}}</pre>
+        <div class="row"><button class="{{copyC}}" onClick="{{copy}}" aria-disabled="{{bloq}}">{{copyLabel}}</button><button class="{{emitC}}" onClick="{{emit}}" data-fora="{{emitFora}}" aria-disabled="{{bloq}}">{{emitLabel}}</button></div>
+        <sc-if value="{{temErro}}" hint-placeholder-val="{{false}}"><div class="note warn" role="alert">{{erro}}</div></sc-if>
+        <sc-if value="{{emitted}}" hint-placeholder-val="{{false}}"><div class="note ok" role="status"><b>{{emitT}}</b> {{emitD}} <a href="{{audHref}}">Ver na Auditoria</a></div></sc-if>
+      </section>
+
+      <section class="bl prim"><button class="abre" onClick="{{togglePrim}}" aria-expanded="{{prim}}"><b>Primeira vez?</b><span>{{primL}}</span></button>
+        <sc-if value="{{prim}}" hint-placeholder-val="{{false}}">
+          <h4>1. Instalar</h4><pre>{{inst}}</pre>
+          <h4>2. Entrar com uma conta de serviço</h4><pre>{{aut}}</pre>
+          <div class="row"><button class="btn" onClick="{{copyPrim}}">{{copyPrimL}}</button><sc-if value="{{temContas}}" hint-placeholder-val="{{false}}"><a href="Chaves.dc.html">Abrir Contas de serviço</a></sc-if></div>
+          <span class="mut">{{contasD}}</span>
+        </sc-if>
+      </section>
+      <p class="mut">{{rodape}}</p>
+    </aside>
+  </div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":620,"height":800}}'>
+// ---------------------------------------------------------------------------
+// Catálogo do grupo "Usar o dado": colunas, perfis, linhas, regras e trechos.
+// Uma fonte só para Dataset, Comparar, Contrato, Desenvolvedor e este painel.
+// Instala window.sgCat; quem renderiza antes espera em window.sgEsperaCat.
+// Versão que não está aqui responde null, e a tela diz SEM. Nunca o valor de outra.
+// ---------------------------------------------------------------------------
+if(typeof window!=='undefined'&&!window.sgCat)(function(){
+const SEM='sem dado nesta demonstração',V='vendas_filiais';
+const C10=[['venda_id','texto'],['filial','categoria'],['cpf_cliente','pseudônimo'],['data','data'],['valor','decimal'],['desconto','decimal'],['quantidade','inteiro'],['produto','texto'],['vendedor_id','texto'],['forma_pagamento','categoria']];
+const C11=C10.slice(0,6).map(c=>c[0]==='desconto'?['desconto','texto']:c).concat([['canal_venda','categoria']],C10.slice(6));
+// [distintos, nulos %, faixa, nota, distribuição]
+const P48={venda_id:['214.886',0,'V-687230 a V-902115','sem repetição',[9,9,9,9,9,9,9,9,9,9,9,9]],filial:['38',0,'38 filiais','Recife 03 lidera, com 9%',[30,26,22,19,17,14,12,10,9,8,6,5]],cpf_cliente:['161.402',1.1,'cpf_ e 8 letras','CPF detectado e trocado por código',[12,11,10,9,9,8,8,7,6,5,4,3]],data:['23',0,'01/12 a 23/12','nenhuma data futura',[4,5,4,6,5,7,9,12,16,22,28,34]],valor:['18.204',0,'0,90 a 18.900,00','mediana 212,40',[8,18,34,30,22,15,11,8,6,4,3,2]],desconto:['57',0.4,'0,00 a 0,50','312 valores com “%”',[34,9,6,5,3,3,2,2,2,2,6,8]],canal_venda:['3',0,'loja, site, app','“app” em 41 linhas',[34,22,1]],quantidade:['48',0,'1 a 48','mediana 2',[34,21,12,8,5,4,3,2,2,1,1,1]],produto:['1.214',0,'P-0001 a P-1214','três códigos novos',[14,13,12,11,10,9,8,8,7,6,5,4]],vendedor_id:['412',0,'S-001 a S-412','sem vendedor novo',[10,10,9,9,9,8,8,8,7,7,6,6]],forma_pagamento:['5',0,'5 formas','Pix lidera, com 41%',[34,24,15,8,2]]};
+const P47=Object.assign({},P48,{venda_id:['213.682',0,'V-687230 a V-900911','sem repetição',P48.venda_id[4]],cpf_cliente:['160.585',1.1,'cpf_ e 8 letras','CPF detectado e trocado por código',P48.cpf_cliente[4]],data:['22',0,'01/12 a 22/12','nenhuma data futura',[4,5,4,6,5,7,9,12,16,22,28,30]],valor:['18.133',0,'0,90 a 18.900,00','mediana 212,10',[8,18,33,30,22,15,11,8,6,4,3,2]],desconto:['51',0.4,'0,00 a 0,50','todos numéricos',[34,9,6,5,3,3,2,2,2,2,1,1]],produto:['1.211',0,'P-0001 a P-1211','sem código novo',P48.produto[4]]});delete P47.canal_venda;
+// linha, filial, cpf, valor, desconto, canal, quantidade, produto, vendedor, forma
+const L=[[14,'Recife 03','cpf_7Kd2a91f','1.249,90','0,10','loja','3','P-0412','S-018','crédito'],[15,'Natal 01','cpf_Qp91c04e','89,00','0,00','site','1','P-0077','S-204','Pix'],[16,'Recife 03','cpf_1Mza77b2','412,50','0,05','loja','2','P-1190','S-018','débito'],[17,'Fortaleza 07','cpf_7Kd2a91f','2.310,00','0,15','loja','4','P-0036','S-311','crédito'],[18,'Natal 01','cpf_Xr44d810','57,40','10%','site','1','P-0077','S-204','Pix'],[19,'Maceió 02','cpf_Lw08e3a5','980,00','0,05','loja','2','P-0655','S-127','boleto'],[20,'Recife 01','cpf_Qp91c04e','133,70','0,00','site','1','P-0981','S-009','Pix'],[21,'Natal 04','cpf_B3se12cc','761,20','0,00','loja','6','P-0140','S-260','crédito']];
+const R=(n,t,o,sev)=>Object.assign({n,t,req:false,uni:false,val:'',pii:false,sev:sev||'quarentena'},o||{});
+const R3=[R('venda_id','string',{req:true,uni:true}),R('filial','string',{req:true}),R('cpf_cliente','string',{pii:true}),R('data','date',{req:true}),R('valor','number',{req:true,val:'0..50000'},'reter'),R('desconto','number',{val:'0..1'})];
+const REGRAS={[V]:{3:R3,4:R3.concat([R('canal_venda','string',{val:'loja, site'},'reter')])},clientes_crm:{3:[R('cpf','string',{req:true,pii:true},'reter')]}};
+// o que se sabe da v48 para testar um contrato sem ler o arquivo de novo
+const FATOS={venda_id:{t:'texto',nul:0,dup:0},filial:{t:'texto',nul:0,dup:214848},cpf_cliente:{t:'texto',nul:2364,dup:51120},data:{t:'data',nul:0,dup:214863},valor:{t:'numero',nul:0,dup:196682,min:.9,max:18900},desconto:{t:'numero',nul:862,dup:213967,min:0,max:.5,ruins:312},canal_venda:{t:'texto',nul:0,dup:214883,vals:{loja:131055,site:83790,app:41}},quantidade:{t:'numero',inteiro:true,nul:0,dup:214838,min:1,max:48},produto:{t:'texto',nul:0,dup:213672},vendedor_id:{t:'texto',nul:0,dup:214474},forma_pagamento:{t:'texto',nul:0,dup:214881}};
+const TOTAL=214886,num=(n)=>n.toLocaleString('pt-BR');
+// os 312 registros em quarentena da v48: chave da venda, o MESMO pseudônimo da prévia, regra e motivo.
+// A linha 18 é a que aparece destacada na prévia; venda_id = V-(687229 + linha), como lá.
+const QUAR=(function(){const fil=['Recife 03','Natal 01','Fortaleza 07','Maceió 02','Recife 01','Natal 04'],val=['10%','15%','5%','10%','20%'],pg=['crédito','débito','Pix','boleto'],fixas=[18,44,97,131,206];
+let z=7;const rnd=(n)=>(z=(z*48271)%2147483647)%n,cod=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghkmnpqrstuvwxyz23456789';let c='';for(let i=0;i<8;i++)c+=a[rnd(a.length)];return 'cpf_'+c;};
+return Array.from({length:312},(_,i)=>{const l=i<5?fixas[i]:206+(i-4)*697+rnd(400),um=l===18;return {linha:l,venda_id:'V-'+(687229+l),filial:um?'Natal 01':fil[rnd(6)],cpf:um?'cpf_Xr44d810':cod(),data:'2026-12-'+('0'+(1+rnd(23))).slice(-2),valor:um?'57,40':(rnd(280000)/100+9).toFixed(2).replace('.',','),quantidade:um?1:1+rnd(6),produto:um?'P-0077':'P-'+('000'+(1+rnd(1214))).slice(-4),vendedor_id:um?'S-204':'S-'+('00'+(1+rnd(412))).slice(-3),forma:um?'Pix':pg[rnd(4)],canal:um?'site':['loja','site'][rnd(2)],coluna:'desconto',chegou:val[i%5],esperado:'decimal, de 0 a 1',regra:'desconto é decimal'};});})();
+const csvCampo=(x)=>{const t=String(x);return /[;"\r\n]|^[=+\-@]/.test(t)?'"'+t.replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"':t;};
+const csvQuar=(l)=>'\ufeff'+[['linha','venda_id','filial','cpf_cliente','data','valor','desconto_como_chegou','canal_venda','quantidade','produto','vendedor_id','forma_pagamento','regra','motivo']].concat(l.map(r=>[r.linha,r.venda_id,r.filial,r.cpf,r.data,r.valor,r.chegou,r.canal,r.quantidade,r.produto,r.vendedor_id,r.forma,r.regra,'“'+r.chegou+'” não é um número decimal'])).map(a=>a.map(csvCampo).join(';')).join('\r\n');
+const TIPO={string:'texto',number:'decimal',integer:'inteiro',date:'data',boolean:'sim ou não'};
+function avaliar(r){
+const f=FATOS[r.n],o=(n,txt)=>({r,n,txt,certo:true});
+if(!f)return r.req?o(TOTAL,'a v48 não tem esta coluna'):o(0,'a v48 não tem esta coluna');
+let n=0,certo=true;const p=[];
+if(r.req&&f.nul){n+=f.nul;p.push(num(f.nul)+' vazias');}
+const quer=r.t==='number'||r.t==='integer'?'numero':r.t==='date'?'data':r.t==='boolean'?'logico':'texto';
+if(quer!=='texto'&&quer!==f.t){n=TOTAL;p.push('nenhuma é '+TIPO[r.t]);return o(n,p.join(', '));}
+if(quer==='numero'&&f.ruins){n+=f.ruins;p.push(num(f.ruins)+' com “%”');}
+if(r.t==='integer'&&!f.inteiro){n+=1;certo=false;p.push('há valores com casas decimais');}
+if(r.uni&&f.dup){n+=f.dup;p.push(num(f.dup)+' repetidas');}
+const v=String(r.val||'').trim(),fx=/^(-?[\d.]+)\s*\.\.\s*(-?[\d.]+)$/.exec(v);
+if(fx&&f.max!==undefined){if(+fx[2]<f.max){n+=1;certo=false;p.push('há valor até '+f.max.toLocaleString('pt-BR'));}if(+fx[1]>f.min){n+=1;certo=false;p.push('há valor a partir de '+f.min.toLocaleString('pt-BR'));}}
+else if(v&&!fx){const ok=v.split(',').map(x=>x.trim()).filter(Boolean);if(f.vals){const fora=Object.keys(f.vals).filter(k=>!ok.includes(k));fora.forEach(k=>{n+=f.vals[k];p.push(num(f.vals[k])+' com “'+k+'”');});}else return Object.assign(o(n,'valores aceitos: '+SEM),{falta:true});}
+return {r,n,txt:p.join(', '),certo};}
+function testar(regras){const l=regras.map(avaliar),ret=l.filter(x=>x.n&&x.r.sev==='reter'),q=l.filter(x=>x.n&&x.r.sev!=='reter');
+const sep=Math.min(TOTAL,q.reduce((a,x)=>a+x.n,0)),certo=l.every(x=>x.certo)&&q.length<2;
+return {l,ret,q,retem:ret.length>0,sep,certo,passa:ret.length?0:TOTAL-sep,total:TOTAL};}
+function yaml(conj,versao,regras){const o=['apiVersion: v3','kind: DataContract','id: '+conj,'version: '+versao+'.0.0','schema:','  - name: '+conj.split('_')[0],'    properties:'];
+regras.forEach(r=>{o.push('      - name: '+r.n,'        logicalType: '+r.t);if(r.req)o.push('        required: true');if(r.uni)o.push('        unique: true');if(r.pii)o.push('        classification: cpf');const fx=/^(-?[\d.]+)\s*\.\.\s*(-?[\d.]+)$/.exec(r.val||'');if(fx)o.push('        minimum: '+fx[1],'        maximum: '+fx[2]);else if(r.val)o.push('        accepted: ['+r.val+']');o.push('        onViolation: '+(r.sev==='reter'?'hold_file':'quarantine_record'));});return o.join('\n')+'\n';}
+function lerYaml(t){const regras=[];let dentro=false,r=null,erro='';const min={};
+String(t).split(/\r?\n/).forEach((l,i)=>{if(erro||!l.trim()||/^\s*#/.test(l))return;const e=(m)=>{erro='Linha '+(i+1)+': '+m;};
+if(/\t/.test(l))return e('use espaços, não tabulação.');
+if(/^\s*(sql|query|expression)\s*:/.test(l))return e('regra em SQL ou código não é aceita.');
+if(/^\s*properties\s*:\s*$/.test(l)){dentro=true;return;}
+if(!dentro){if(!/^\s*(- )?[\w]+\s*:/.test(l))e('esperava “chave: valor”.');return;}
+let m=/^\s*-\s*name\s*:\s*([\w]+)\s*$/.exec(l);if(m){if(regras.some(x=>x.n===m[1]))return e('a coluna '+m[1]+' aparece duas vezes.');r=R(m[1],'string');regras.push(r);return;}
+m=/^\s*([\w]+)\s*:\s*(.+?)\s*$/.exec(l);if(!m)return e('esperava “chave: valor”.');if(!r)return e('comece pela coluna, com “- name:”.');const k=m[1],v=m[2];
+if(k==='logicalType'){if(!TIPO[v])return e('tipo não aceito. Use string, number, integer, date ou boolean.');r.t=v;}
+else if(k==='required'||k==='unique'){if(!/^(true|false)$/.test(v))return e(k+' é true ou false.');r[k==='required'?'req':'uni']=v==='true';}
+else if(k==='classification')r.pii=true;
+else if(k==='minimum'||k==='maximum'){if(isNaN(+v))return e(k+' é um número.');min[r.n]=min[r.n]||{};min[r.n][k]=v;}
+else if(k==='accepted'){const a=/^\[(.*)\]$/.exec(v);if(!a)return e('use colchetes: [loja, site].');r.val=a[1].split(',').map(x=>x.trim()).join(', ');}
+else if(k==='onViolation'){if(v!=='hold_file'&&v!=='quarantine_record')return e('onViolation é hold_file ou quarantine_record.');r.sev=v==='hold_file'?'reter':'quarentena';}
+else e('“'+k+'” não faz parte do formato aceito.');});
+Object.keys(min).forEach(n=>{const x=regras.find(y=>y.n===n);x.val=(min[n].minimum||'0')+'..'+(min[n].maximum||'999999999');});
+if(!erro&&!regras.length)erro='Falta pelo menos uma coluna em “properties”.';return {erro,regras};}
+const RS=(r)=>[TIPO[r.t],r.req?'obrigatória':'',r.uni?'sem repetição':'',r.pii?'CPF':'',r.val?r.val.replace('..',' a '):'',r.sev==='reter'?'retém o arquivo':'separa o registro'].filter(Boolean).join(' · ');
+function difRegras(a,b){const o=[];b.forEach(r=>{const x=a.find(y=>y.n===r.n);if(!x)o.push({n:r.n,t:'+',para:RS(r)});else if(JSON.stringify(x)!==JSON.stringify(r))o.push({n:r.n,t:'~',de:RS(x),para:RS(r)});});a.forEach(r=>{if(!b.some(y=>y.n===r.n))o.push({n:r.n,t:'-',de:RS(r)});});return o;}
+// ---- trechos: rodam com pandas, Polars, DuckDB, bash e curl
+const LE={parquet:['pd.read_parquet(path)','pl.read_parquet(path)','read_parquet'],csv:['pd.read_csv(path)','pl.read_csv(path)','read_csv'],ndjson:['pd.read_json(path, lines=True)','pl.read_ndjson(path)','read_json']};
+const FIX={pandas:'# desconto chega como "0,10" ou "10%": vira número\ns = df["desconto"].astype("string").str.strip()\npct = s.str.endswith("%").fillna(False).astype(bool)\nn = pd.to_numeric(s.str.rstrip("%").str.replace(",", "."), errors="coerce")\ndf["desconto"] = n.where(~pct, n / 100)',
+Polars:'# desconto chega como "0,10" ou "10%": vira número\ns = pl.col("desconto").cast(pl.String).str.strip_chars()\nn = s.str.strip_chars_end("%").str.replace(",", ".").cast(pl.Float64, strict=False)\ndf = df.with_columns(\n    pl.when(s.str.ends_with("%")).then(n / 100).otherwise(n).alias("desconto")\n)'};
+const DUCK=(fonte)=>'-- desconto chega como "0,10" ou "10%": vira número\nselect * replace (\n  try_cast(replace(rtrim(trim(desconto::varchar), \'%\'), \',\', \'.\') as double)\n    / case when trim(desconto::varchar) like \'%\\%\' escape \'\\\' then 100 else 1 end\n  as desconto)\nfrom '+fonte;
+function trecho(x){
+const {tool,conj,ver,variant,fmt,arq}=x,f=LE[fmt],fix=!!x.fix;
+const pega='v = sg.dataset("'+conj+'")'+(ver?'.version('+ver+')':'.latest()')+'\npath = v.download(variant="'+variant+'", format="'+fmt+'")\n';
+if(tool==='pandas')return 'import pandas as pd\nimport streamgate as sg\n\n'+pega+'df = '+f[0]+(fix?'\n\n'+FIX.pandas:'');
+if(tool==='Polars')return 'import polars as pl\nimport streamgate as sg\n\n'+pega+'df = '+f[1]+(fix?'\n\n'+FIX.Polars:'');
+if(tool==='DuckDB')return 'import duckdb\nimport streamgate as sg\n\n'+pega+(fix?'df = duckdb.sql(rf"""\n'+DUCK(f[2]+"('{path}')")+'\n""").df()':'df = duckdb.sql(f"select * from '+f[2]+'(\'{path}\')").df()');
+if(tool==='CLI')return '# salva em ./data\nsg get '+conj+'@'+(ver||'latest')+' --variant '+variant+' --format '+fmt+' --out ./data';
+const H='-H "Authorization: Bearer $STREAMGATE_TOKEN"';
+return (ver&&arq?'# '+conj+' v'+ver+'\nID='+arq:'# '+(ver?conj+' v'+ver:'acha a versão mais recente')+'\nID=$(curl -s '+H+' \\\n  "$STREAMGATE_URL/api/v1/'+(ver?'datasets/'+conj+'/versions/'+ver+'" | jq -r .data.id)':'files?dataset='+conj+'&status=available&limit=1" | jq -r ".data[0].id")'))+'\n\n# pede o endereço, que vale 5 minutos\ncurl -s -X POST "$STREAMGATE_URL/api/v1/files/$ID/download-url" \\\n  '+H+' \\\n  -H "Idempotency-Key: $(uuidgen)" -H "Content-Type: application/json" \\\n  -d \'{"variant":"'+variant+'","format":"'+fmt+'"}\'';}
+const RESUMO='5b1d7c0e94a2f86b3e0d51c7a98f24e6d3b07c1fa5e8429960dc7b14f2a3e85d';
+window.sgCat={SEM,TIPO,num,
+tem:(c)=>c===V,
+colunas:(c,n)=>c!==V?null:+n===48?C11:+n>=44&&+n<48?C10:null,
+perfil:(c,n)=>c!==V?null:+n===48?P48:+n===47?P47:null,
+linhas:(c,n)=>{if(c!==V||(+n!==48&&+n!==47))return null;const novo=+n===48;return L.map(l=>({n:l[0],separada:novo&&l[4].endsWith('%'),v:{venda_id:'V-'+(687229+l[0]),filial:l[1],cpf_cliente:l[2],data:'2026-12-01',valor:l[3],desconto:novo||!l[4].endsWith('%')?l[4]:'0,'+l[4].replace('%','').padStart(2,'0'),canal_venda:l[5],quantidade:l[6],produto:l[7],vendedor_id:l[8],forma_pagamento:l[9]}}));},
+registros:(c,n)=>c===V&&+n===48?QUAR:null,csvQuarentena:csvQuar,
+// baixa as recusadas (pseudonimizadas) e deixa um registro na trilha
+baixarQuarentena:(arq,lista)=>{const sg=window.sg,r=sg.mudar(()=>({}),{acao:'artifact.issue',alvo:'vendas_filiais v48, registros em quarentena',motivo:lista.length+' registros, pseudonimizados, com o motivo.',mudou:'+ CSV emitido',ref:arq});if(!r.ok)return r;return window.sgCat.baixar('vendas_filiais_v48_quarentena.csv',csvQuar(lista),'text/csv')?r:{ok:false,erro:'O navegador não deixou baixar.'};},
+apiQuarentena:(arq)=>'sg quarantine vendas_filiais@48 --out ./recusadas.csv\n\nGET /api/v1/files/'+arq+'/records?rule=desconto&format=csv\nAuthorization: Bearer $STREAMGATE_TOKEN',
+// versões que a ficha lista mais a anterior de pedidos_erp, citada no histórico do webhook
+versoes:(c)=>{const k=window.sg.conjunto(c),v=k?k.versoes.slice():[];if(c==='pedidos_erp'&&!v.some(x=>x.n===111))v.push({n:111,quando:'2026-12-23T09:40',linhas:null,colunas:null,quarentena:null,arq:null,soComparar:true});return v.sort((a,b)=>b.n-a.n);},
+// null: não há como comparar aqui. parcial: só se sabe o que mudou, não a lista inteira.
+comparar:(c,a,b)=>{const A=window.sgCat.colunas(c,a),B=window.sgCat.colunas(c,b);if(A&&B){const l=[];B.forEach(x=>{const y=A.find(z=>z[0]===x[0]);l.push({n:x[0],de:y?y[1]:'',para:x[1],tipo:!y?'nova':y[1]!==x[1]?'trocada':'igual'});});A.forEach((x,i)=>{if(!B.some(z=>z[0]===x[0]))l.splice(i,0,{n:x[0],de:x[1],para:'',tipo:'saiu'});});return {l};}
+if(c==='pedidos_erp'&&[111,112].includes(+a)&&[111,112].includes(+b))return {parcial:true,l:+a===+b?[]:[+a===111?{n:'origem_pedido',de:'',para:'texto',tipo:'nova'}:{n:'origem_pedido',de:'texto',para:'',tipo:'saiu'}]};return null;},
+quebra:(d)=>!!d&&d.l.some(x=>x.tipo==='trocada'||x.tipo==='saiu'),
+regras:(c,n)=>(REGRAS[c]||{})[n]||null,avaliar,testar,yaml,lerYaml,difRegras,resumoRegra:RS,
+trecho,fix:(t)=>t==='DuckDB'?DUCK("read_parquet('vendas_filiais.parquet')"):FIX[t],precisaFix:(c,n)=>c===V&&+n===48,
+instalar:'python -m pip install \\\n  "https://streamgate.example/sdk/streamgate-2.0.0-py3-none-any.whl#sha256='+RESUMO+'"',
+entrar:'export STREAMGATE_URL=https://streamgate.example\nexport STREAMGATE_TOKEN=sgk_...   # a chave da conta de serviço\nsg ls datasets',
+baixar:(nome,texto,mime)=>{try{const u=URL.createObjectURL(new Blob([texto],{type:(mime||'text/plain')+';charset=utf-8'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);return true;}catch(e){return false;}},
+copiar:async(t)=>{try{await navigator.clipboard.writeText(t);return true;}catch(e){}try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;left:-9999px';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok;}catch(e){return false;}},
+// pedido já enviado por mim sobre isto, aberto ou respondido; o mais novo primeiro
+pedido:(sobre,tipo)=>window.sg.meusPedidos().find(p=>p.sobre===sobre&&p.tipo===tipo)||null,
+dizPedido:(p)=>{const s=window.sg,q=p.para.map(s.nome).join(' e ');return p.sit==='enviado'?['Pedido enviado a '+q+', '+s.hora(p.quando)+'.','Aguarda resposta. Ela aparece em Avisos, “Meus pedidos”.']:p.sit==='atendido'?['Atendido por '+s.nome(p.por)+', '+s.hora(p.em)+'.',p.resposta||'Sem comentário.']:['Recusado por '+s.nome(p.por)+', '+s.hora(p.em)+'.',p.resposta];}
+};
+(window.sgEsperaCat||[]).splice(0).forEach(c=>setTimeout(()=>c.setState({}),0));
+})();
+
+class Component extends DCLogic {
+state={open:false,conj:'',ver:0,seguir:false,variant:'pseudonymized',fmt:'parquet',tool:'pandas',fix:true,ate:0,left:0,copied:'',prim:false,texto:'',erro:''};
+componentDidMount(){
+this.on=(e)=>{const d=e.detail||{},sg=window.sg,c=d.conj||'vendas_filiais',k=sg&&sg.conjunto(c);if(!k)return;const ver=+d.ver||k.versao;this.setState({open:true,conj:c,ver,seguir:false,variant:this.semInsp(sg,c,ver)?'real':'pseudonymized',tool:d.tool||this.state.tool,ate:0,copied:'',prim:!!d.prim,texto:'',erro:''});};
+this.k=(e)=>{if(e.key==='Escape'&&this.state.open)this.close();};
+window.addEventListener('sg-usar',this.on);document.addEventListener('keydown',this.k);}
+componentWillUnmount(){window.removeEventListener('sg-usar',this.on);document.removeEventListener('keydown',this.k);clearInterval(this.i);}
+close(){clearInterval(this.i);this.setState({open:false,ate:0});}
+semInsp(sg,c,n){const v=sg.versao(c,n),a=v&&v.arq&&sg.arquivo(v.arq);return !!((a&&a.seminsp)||(c==='sensores_frota'&&+n===57));}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}sg.usar(this);return this.state.open?this.peca(sg):{open:false};}
+peca(sg){
+const s=this.state,cat=window.sgCat,k=sg.conjunto(s.conj)||{versoes:[]},can=sg.eu.reais,pz=sg.prazoReais(sg.dados.pessoas[sg.eu.id]);
+const real=s.variant==='real',ver=s.seguir?k.versao:s.ver,V=sg.versao(s.conj,ver)||{},semInsp=this.semInsp(sg,s.conj,ver);
+const falta=real&&!can,bloq=falta||(semInsp&&!real),temFix=cat.precisaFix(s.conj,ver)&&['pandas','Polars','DuckDB'].includes(s.tool);
+const snippet=cat.trecho({tool:s.tool,conj:s.conj,ver:s.seguir?null:s.ver,variant:s.variant,fmt:s.fmt,arq:V.arq,fix:temFix&&s.fix});
+const muda=(o)=>()=>{clearInterval(this.i);this.setState(Object.assign({ate:0,copied:'',erro:''},o));};
+const seg=(key,list)=>list.map(x=>({label:x[1],on:s[key]===x[0],pick:muda({[key]:x[0]})}));
+const F={parquet:'Parquet',csv:'CSV',ndjson:'NDJSON'}[s.fmt];
+const copiar=(t,q)=>()=>cat.copiar(t).then(ok=>this.setState(ok?{copied:q,erro:''}:{erro:'O navegador não deixou copiar. Selecione o trecho e use Ctrl+C.'}));
+const ped=cat.pedido('dados_reais','dados_reais'),dp=ped&&cat.dizPedido(ped),podePedir=falta&&!(ped&&ped.sit==='enviado');
+const left=s.left,semArq=!V.arq;
+const bons=V.linhas===null||V.linhas===undefined?null:V.linhas-(V.quarentena||0);
+return {open:true,titulo:'Usar '+s.conj,close:()=>this.close(),
+fixa:!s.seguir,ultima:s.seguir,pickFixa:muda({seguir:false}),pickUltima:muda({seguir:true}),
+fixaT:'Esta versão, v'+s.ver,fixaD:'O resultado se repete sempre.',ultimaD:'Hoje é a v'+k.versao+'. O dado e as colunas podem mudar.',
+isPseudo:!real,isReal:real,pickPseudo:muda({variant:'pseudonymized'}),pickReal:muda({variant:'real'}),
+pseudoD:semInsp?'Não existe para esta versão.':'O mesmo CPF vira sempre o mesmo código. Não é anônimo.',realD:can?'Valores originais'+(pz.ate?', '+pz.t:'')+'. Cada download fica na trilha.':'Exige a permissão “dados reais”.',faltaT:pz.e==='venceu'?'Seu acesso a dados reais '+pz.t+'.':'Você não tem “dados reais”.',
+semInsp,falta,quemDa:sg.TEXTOS.dadosReais,podePedir,texto:s.texto,setTexto:(e)=>this.setState({texto:e.target.value}),
+pedir:()=>{const r=sg.pedir({tipo:'dados_reais',para:['marina','carla'],texto:s.texto,sobre:'dados_reais'});this.setState({erro:r.ok?'':r.erro==='Escreva o pedido.'?'Diga o que você vai fazer com o dado.':r.erro});},
+temPedido:falta&&!!ped,pedidoT:dp?dp[0]:'',pedidoD:dp?dp[1]:'',
+formats:seg('fmt',[['parquet','Parquet'],['csv','CSV'],['ndjson','NDJSON']]),tools:seg('tool',['pandas','Polars','DuckDB','CLI','HTTP'].map(x=>[x,x])),
+temFix,fix:s.fix,toggleFix:muda({fix:!s.fix}),
+snippet:bloq?(falta?'# A variante real exige a permissão “dados reais”.':'# Esta versão não tem variante pseudonimizada.'):snippet,bloq,
+copyC:'btn ink'+(bloq?' off':''),copyLabel:s.copied==='cod'?'Trecho copiado':'Copiar trecho',copy:bloq?()=>{}:copiar(snippet,'cod'),
+emitC:'btn'+(bloq?' off':''),emitFora:semArq?'1':null,emitLabel:semArq?'Baixar '+F:'Gerar endereço para baixar '+F,
+emit:()=>{if(bloq||semArq)return;const r=sg.emitirEndereco(V.arq,real?'real':'pseudo');if(!r.ok){this.setState({erro:r.erro});return;}clearInterval(this.i);const ate=Date.now()+300e3;this.setState({ate,left:300,erro:''});this.i=setInterval(()=>this.setState({left:Math.max(0,Math.round((ate-Date.now())/1000))}),1000);},
+temErro:!!s.erro,erro:s.erro,emitted:s.ate>0,emitT:left>0?'Endereço emitido, vale por '+Math.floor(left/60)+':'+('0'+left%60).slice(-2)+'.':'O endereço venceu. Gere outro.',emitD:'Ficou na trilha quem pediu e a variante. Nesta demonstração não há arquivo para baixar.',audHref:sg.url('Auditoria'),
+prim:s.prim,togglePrim:()=>this.setState({prim:!s.prim}),primL:s.prim?'Fechar':'Instalar e entrar, em dois comandos',inst:cat.instalar,aut:cat.entrar,copyPrim:copiar(cat.instalar+'\n'+cat.entrar,'prim'),copyPrimL:s.copied==='prim'?'Comandos copiados':'Copiar os dois',
+temContas:sg.pode('Chaves'),contasD:sg.pode('Chaves')?'A conta precisa da permissão dados:baixar.':'Quem cria a conta de serviço: '+sg.pessoas().filter(p=>['admin','owner'].includes(p.papel)).map(p=>p.nome).join(', ')+'. Peça a permissão dados:baixar.',
+rodape:'v'+ver+' · '+(bons===null?'linhas: '+cat.SEM:cat.num(bons)+' registros válidos'+(V.quarentena?', '+cat.num(V.quarentena)+' em quarentena':''))+' · recebida '+sg.hora(V.quando)+(V.arq?' · sha256 '+(sg.arquivo(V.arq)||{}).hash:'')};
+}
+}
+</script>
+</body>
+</html>

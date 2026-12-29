@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamGate, falhas</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+button{font:inherit;cursor:pointer;color:inherit}input,textarea,select{font:inherit}
+a{color:#C8F560}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:2px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.sg{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.railw{flex:none}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{flex:1;display:flex;flex-direction:column;gap:18px;padding:16px clamp(12px,3vw,40px) 96px;background:radial-gradient(1000px 560px at 78% 0%,#0F3A40 0%,#08232A 40%,#041316 80%)}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;animation:rise .45s both}
+.head h1{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(23px,2.2vw,31px);line-height:1.15;letter-spacing:-.025em;min-width:0}
+.h1row{display:flex;gap:10px;align-items:center}
+.why{flex:none;width:32px;height:32px;border-radius:99px;border:1px solid rgba(143,179,174,.4);background:transparent;color:#CFE3DE;font-weight:600}
+.head .whybox{margin-top:8px;padding:10px 14px;border-radius:12px;background:#0E282E;border:1px solid rgba(143,179,174,.28);color:#CFE3DE;font-size:14px}
+.head p{margin:0;color:#9FC0BB;font-size:16px;max-width:760px}
+h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;letter-spacing:-.015em;line-height:1.15}
+h3{margin:0;font-size:15px}
+.disp{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px;overflow-wrap:anywhere}
+.muted{color:#9FC0BB}
+.paper,.drawer,.modal{color:#0C1F22}
+.paper{background:#F6F9F7;border-radius:18px;padding:18px;box-shadow:0 24px 50px rgba(0,0,0,.35);min-width:0}
+.paper .muted,.drawer .muted,.modal .muted{color:#4A6366}
+.paper a,.drawer a,.modal a{color:#0B5563;font-weight:600}
+.stage{position:relative;min-width:0;border-radius:22px;padding:20px;background:linear-gradient(180deg,#0C2C32,#061A1E);border:1px solid rgba(143,179,174,.18);box-shadow:inset 0 1px 0 rgba(230,242,238,.07),0 30px 60px rgba(0,0,0,.35)}
+.gate{background:#C8F560;border-radius:9px;box-shadow:0 0 30px 7px rgba(200,245,96,.32),0 0 100px 30px rgba(200,245,96,.1);animation:breathe 4s ease-in-out infinite}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;padding:0 18px;border:1px solid rgba(143,179,174,.35);background:transparent;font-weight:600;text-decoration:none;box-sizing:border-box;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+a.btn{color:inherit}
+.btn.lime{background:#C8F560;border-color:#C8F560;color:#041316}
+.btn.ink{background:#041316;border-color:#041316;color:#fff}
+.btn.danger{background:#8A1F12;border-color:#8A1F12;color:#fff}
+.btn.off{background:transparent;color:#7A9094;border-style:dashed;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.paper .btn:not(.lime):not(.ink):not(.danger),.drawer .btn:not(.lime):not(.ink):not(.danger),.modal .btn:not(.lime):not(.ink):not(.danger){border-color:#B7C8C3}
+.link{background:none;border:0;padding:6px 0;font-weight:600;color:#C8F560;text-decoration:underline;text-underline-offset:3px}
+.paper .link,.drawer .link,.modal .link{color:#0B5563}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.ok{background:#DDF4E6;color:#0E5B37}.chip.warn{background:#FFEBCB;color:#6B4200}.chip.bad{background:#FFE1DC;color:#8A1F12}.chip.info{background:#E3ECFF;color:#173B8C}.chip.dim{background:#E2EAE7;color:#2F4C4F}
+.seg{min-height:36px;border-radius:99px;padding:0 14px;border:1px solid rgba(143,179,174,.3);background:transparent;white-space:nowrap}
+.seg.on{background:#C8F560;border-color:#C8F560;color:#041316;font-weight:600}
+.paper .seg,.drawer .seg,.modal .seg{border-color:#CBD8D4}
+.paper .seg.on,.drawer .seg.on,.modal .seg.on{background:#041316;border-color:#041316;color:#fff}
+.tw{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E2EAE7;vertical-align:middle}
+th{font-size:14px;font-weight:600;color:#4A6366;white-space:nowrap}
+tbody tr:hover{background:#EDF3F0}
+.cell{background:none;border:0;padding:6px 0;text-align:left;font-weight:600;color:#0B5563;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.cell:hover{text-decoration:underline}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:600;min-width:0}
+.field input,.field select,.field textarea,.inp{min-height:44px;border:1px solid #B7C8C3;border-radius:10px;padding:0 12px;background:#fff;color:#0C1F22;font-weight:400;box-sizing:border-box;min-width:0}
+.field textarea{padding:12px;line-height:1.6}
+.sinp{min-height:40px;border:1px solid rgba(143,179,174,.3);background:rgba(230,242,238,.07);color:#E6F2EE;border-radius:99px;padding:0 16px;min-width:0;box-sizing:border-box}
+.sinp::placeholder{color:#8FB3AE}
+.code{margin:0;background:#071A1E;color:#DCEBE7;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;word-break:break-word}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7}
+.note.warn{background:#FFEBCB;color:#6B4200}.note.bad{background:#FFE1DC;color:#8A1F12}.note.info{background:#E3ECFF;color:#173B8C}.note.ok{background:#DDF4E6;color:#0E5B37}
+.ck{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:12px}
+.ck i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #5C777A;box-sizing:border-box;margin-top:1px}
+.ck[aria-checked=true]{border-color:#041316}
+.ck[aria-checked=true] i{background:#041316;border-color:#041316;box-shadow:inset 0 0 0 3px #C8F560}
+.kv{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 14px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;min-width:0;word-break:break-word}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(2,10,12,.66);display:flex}
+.scrim.end{justify-content:flex-end}
+.scrim.mid{align-items:center;justify-content:center;padding:16px}
+.scrim.top{z-index:24}
+.drawer{width:min(580px,100%);height:100%;overflow:auto;background:#F6F9F7;padding:22px clamp(16px,3vw,28px) 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;box-shadow:-30px 0 60px rgba(0,0,0,.4);animation:slide .24s both}
+.modal{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#F6F9F7;border-radius:24px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;box-shadow:0 40px 90px rgba(0,0,0,.6);animation:rise .2s both}
+.drawer>*,.modal>*{flex-shrink:0}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;font-size:18px;line-height:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.statesbox{width:250px;overflow:auto;background:#0E282E;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:2px;z-index:46}
+.statesbox button{text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px}
+.statesbox button[aria-pressed=true]{background:rgba(200,245,96,.14);color:#C8F560;font-weight:600}
+.blank{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:56px 20px}
+.blank p{margin:0;max-width:520px;color:#9FC0BB;font-size:16px}
+.sk{height:18px;border-radius:9px;background:linear-gradient(90deg,#0E282E 0%,#1B4249 50%,#0E282E 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes drift{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.toast{bottom:80px}
+
+.sg{flex-direction:column}
+.hide-s{display:none!important}
+.paper{padding:14px}.stage{padding:14px}
+}
+
+.btn{min-height:44px;padding:6px 18px;text-align:center}.btn.sm{min-height:44px;padding:4px 16px}.seg{min-height:44px}.link{display:inline-flex;align-items:center;min-height:44px;box-sizing:border-box}.x{width:44px;height:44px}
+.btn.off{color:#3D5B5F}.stage .btn.off{color:#A9C9C4}
+.paper .btn:not(.lime):not(.ink):not(.danger),.drawer .btn:not(.lime):not(.ink):not(.danger),.modal .btn:not(.lime):not(.ink):not(.danger){border-color:#6F8A85}
+.head .sub{margin-top:4px;color:#9FC0BB;font-size:15px;max-width:76ch}
+.field textarea{min-height:104px;resize:vertical;font:16px/1.5 'IBM Plex Sans',system-ui,sans-serif}.field input,.inp{font-size:16px}
+.erro{color:#8A1F12;font-weight:600}
+.toast{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:center}.toast a{color:#041316;font-weight:600}
+.tent{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tent li{display:grid;grid-template-columns:44px 96px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:40px;border-top:1px solid #DCE6E2}
+.tent li:first-child{border-top:0}
+.motivo{display:flex;flex-direction:column;gap:12px}
+.motivo b{font-size:16px}
+.cita{margin:0;padding:0;font-size:16px;line-height:1.5}
+.num2{font-weight:500;opacity:.75;margin-left:6px}
+.nota-ab{display:flex;flex-direction:column;gap:10px}
+@media (max-width:640px){
+.proto{display:flex}
+.cards,.cards tbody{display:block}.cards thead{position:absolute;left:-9999px}
+.cards tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid #DCE6E2}
+.cards td{padding:0;border:0;min-width:0}
+.cards .larga{grid-column:1/-1}.cards .some{display:none}
+.tent li{grid-template-columns:26px auto minmax(0,1fr) auto;gap:4px 10px;padding:8px 0}
+.sg:has([aria-modal=true]) .proto{display:none!important}
+.modal .row .btn{flex:1 1 auto}
+}
+.drawer .row>a,.drawer article .between a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:1040px){#lista td button{min-height:44px}}
+.basin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pool{display:flex;flex-direction:column;gap:2px;text-align:left;min-width:0;border:2px solid rgba(255,194,102,.45);border-top:0;border-radius:0 0 26px 26px;padding:8px 14px 14px;background:linear-gradient(180deg,transparent,rgba(255,194,102,.1))}
+.pool[aria-pressed=true]{background:rgba(255,194,102,.26);border-color:#FFC266}
+.pool.seco{border-color:rgba(143,179,174,.35);background:none}
+.via{display:flex;flex-direction:column;gap:10px;border-top:1px solid #CBD8D4;padding-top:16px}
+.via p{margin:0;line-height:1.5}
+.via .btn{align-self:flex-start}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600;color:#0B5563}
+#lista{scroll-margin-top:12px}
+@media (max-width:640px){.basin{gap:8px}.pool{padding:8px 10px 12px}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Falhas" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="sg">
+  <div class="railw"><dc-import name="Rail" active="operacoes" hint-size="92px,100%"></dc-import></div>
+  <div class="col">
+    <dc-import name="Topo" hint-size="100%,74px"></dc-import>
+    <main class="main">
+      <dc-import name="Abas" sec="operacao:falhas" hint-size="100%,44px"></dc-import>
+      <header class="head">
+        <div style="flex:1 1 440px;min-width:0"><h1>{{headline}}</h1><sc-if value="{{temSub}}" hint-placeholder-val="{{true}}"><p class="sub">{{sub}}</p></sc-if></div>
+        <div class="row"><button class="btn" onClick="{{openApi}}" aria-label="Como fazer isto pela API">{ } Pela API</button></div>
+      </header>
+
+      <sc-if value="{{isLive}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{temEspera}}" hint-placeholder-val="{{false}}"><section class="paper between" aria-label="Pedidos para aprovar"><div style="flex:1 1 300px"><b style="font-size:16px">{{espT}}</b><br><span class="muted">{{espD}}</span></div><button class="btn ink" onClick="{{espVer}}">Ver o pedido</button></section></sc-if>
+<section class="stage stack" aria-label="Onde pararam">
+  <div style="display:flex;align-items:center;gap:10px" aria-hidden="true"><span class="muted">canal</span><div style="flex:1;height:8px;border-radius:9px;background:linear-gradient(90deg,#2F7F79,#C8F560)"></div><div class="gate" style="width:10px;height:44px"></div><div style="flex:1;height:8px;border-radius:9px;background:#C8F560;opacity:.5"></div><span class="muted">destino</span></div>
+  <div class="basin"><sc-for list="{{pools}}" as="p" hint-placeholder-count="3"><button class="{{p.c}}" onClick="{{p.pick}}" aria-pressed="{{p.on}}"><span class="disp" style="font-size:34px">{{p.n}}</span><b>{{p.name}}</b><span class="muted">{{p.d}}</span></button></sc-for></div>
+</section>
+
+<section class="paper stack" id="lista" aria-label="Falhas">
+  <div class="between">
+    <div class="row" role="group" aria-label="Causa"><sc-for list="{{filters}}" as="t" hint-placeholder-count="4"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}<span class="num2">{{t.n}}</span></button></sc-for></div>
+    <sc-if value="{{temLote}}" hint-placeholder-val="{{false}}"><button class="btn ink" onClick="{{lote}}">{{loteTxt}}</button></sc-if>
+  </div>
+  <sc-if value="{{temLinhas}}" hint-placeholder-val="{{true}}">
+  <div class="tw"><table class="cards">
+    <thead><tr><th>O que parou</th><th>Situação</th><th>Causa</th><th>Etapa</th><th>Tentativas</th><th>Desde</th></tr></thead>
+    <tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="5"><tr><td><button class="cell" onClick="{{r.open}}">{{r.file}}</button></td><td><span class="{{r.c}}">{{r.st}}</span></td><td class="larga">{{r.cause}}</td><td class="some">{{r.stage}}</td><td class="mono some">{{r.att}}</td><td class="mono larga muted">{{r.since}}</td></tr></sc-for></tbody>
+  </table></div>
+  </sc-if>
+  <sc-if value="{{semLinhas}}" hint-placeholder-val="{{false}}"><div class="note">Nada parado neste recorte. <button class="link" onClick="{{tudo}}">Ver todas</button></div></sc-if>
+</section>
+      </sc-if>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+        <section class="stage stack" aria-busy="true" aria-label="Carregando">
+          <div class="sk" style="width:36%"></div><div class="sk" style="width:92%;height:54px"></div><div class="sk" style="width:80%;height:54px"></div><div class="sk" style="width:88%;height:54px"></div>
+          <span role="status" class="muted">{{loadingText}}</span>
+        </section>
+      </sc-if>
+      <sc-if value="{{isBlank}}" hint-placeholder-val="{{false}}">
+        <section class="stage blank">
+          <svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h40M76 32h40" stroke="#5E8A85" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/><rect x="55" y="4" width="10" height="56" rx="5" fill="{{blank.color}}"/><path d="M48 6h24M48 58h24" stroke="#E6F2EE" stroke-width="6" stroke-linecap="round"/></svg>
+          <h2>{{blank.title}}</h2>
+          <p>{{blank.text}}</p>
+          <button class="btn lime" onClick="{{blank.on}}">{{blank.label}}</button>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+
+<sc-if value="{{hasMsg}}" hint-placeholder-val="{{false}}">
+  <div class="scrim end">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="Falha parada" style="width:min(640px,100%)">
+      <div class="between" style="flex-wrap:nowrap;align-items:flex-start"><div style="min-width:0"><h2 style="overflow-wrap:anywhere">{{msg.file}}</h2><div class="row" style="margin-top:8px"><span class="{{msg.c}}">{{msg.st}}</span><span class="muted">{{msg.sub}}</span></div></div><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+      <dc-import name="Regua" etapas="{{msg.regua}}" caixa="1" rotulo="Onde parou" hint-size="100%,130px"></dc-import>
+      <div class="{{msg.boxC}}" role="status"><div><b>{{msg.t}}</b><br>{{msg.d}}</div>
+        <sc-if value="{{msg.temAcao}}" hint-placeholder-val="{{true}}"><div class="row"><button class="btn ink" onClick="{{msg.acao}}">{{msg.acaoTxt}}</button><span>{{msg.acaoDica}}</span></div></sc-if>
+      </div>
+      <sc-if value="{{msg.temPed}}" hint-placeholder-val="{{false}}"><div class="note"><b>{{msg.pedT}}</b><p class="cita">{{msg.pedD}}</p></div></sc-if>
+      <sc-if value="{{msg.paraMim}}" hint-placeholder-val="{{false}}"><div class="note warn motivo"><div><b>{{msg.meuT}}</b><p class="cita">{{msg.meuD}}</p></div><div class="row"><button class="btn ink" onClick="{{msg.aprova}}">Aprovar e executar</button><button class="btn" onClick="{{msg.nega}}">Recusar pedido</button></div></div></sc-if>
+      <h3>Tentativas</h3>
+      <ol class="tent" reversed><sc-for list="{{msg.tents}}" as="t" hint-placeholder-count="3"><li><b>{{t.n}}</b><span class="mono">{{t.h}}</span><span>{{t.e}}</span><span class="{{t.c}}">{{t.s}}</span></li></sc-for></ol>
+      <sc-if value="{{msg.reexec}}" hint-placeholder-val="{{false}}">
+      <section class="via" aria-labelledby="re"><h3 id="re">Reexecutar só a etapa que parou</h3>
+        <p class="muted">{{msg.reTxt}}</p>
+        <sc-if value="{{msg.uma}}" hint-placeholder-val="{{false}}"><div class="note warn">{{msg.umaTxt}}</div></sc-if>
+        <sc-if value="{{msg.resp}}" hint-placeholder-val="{{false}}"><div class="note"><b>{{msg.respT}}</b><p class="cita">{{msg.respD}}</p></div></sc-if>
+        <sc-if value="{{msg.podePedir}}" hint-placeholder-val="{{true}}"><button class="btn" onClick="{{msg.pedir}}">Pedir para reexecutar</button></sc-if>
+        <sc-if value="{{msg.meu}}" hint-placeholder-val="{{false}}"><div class="note info motivo"><div><b>{{msg.meuT}}</b><p class="cita">{{msg.meuD}}</p>Quem pede não aprova. O pedido vale 24 h.</div><button class="btn sm" onClick="{{msg.cancela}}">Cancelar meu pedido</button></div></sc-if>
+      </section>
+      </sc-if>
+      <details><summary>Ver a mensagem guardada</summary><pre class="code">{{msg.payload}}</pre></details>
+      <div class="row" style="gap:4px 20px"><a class="link" href="{{msg.href}}">{{msg.hrefTxt}}</a><button class="link" onClick="{{msg.copia}}"><span>Copiar o ID {{msg.id}}</span></button></div>
+    </aside>
+  </div>
+</sc-if>
+
+  <sc-if value="{{hasApi}}" hint-placeholder-val="{{false}}">
+    <div class="scrim end">
+      <aside class="drawer" role="dialog" aria-modal="true" aria-label="Como fazer pela API">
+        <div class="between"><h2>Como fazer isto por código</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+        <div class="row"><sc-for list="{{apiTabs}}" as="t" hint-placeholder-count="3"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+        <pre class="code">{{apiCode}}</pre>
+        <div class="row"><button class="btn ink" onClick="{{copyApi}}">Copiar trecho</button><a href="Desenvolvedor.dc.html">Abrir a área do desenvolvedor</a></div>
+        <p class="muted" style="margin:0">A chave vem de <span class="mono">$STREAMGATE_TOKEN</span>. O token nunca entra no código nem no log. Exemplos com dados fictícios.</p>
+      </aside>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{hasConfirm}}" hint-placeholder-val="{{false}}">
+    <div class="scrim mid top">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-label="{{cf.title}}">
+        <h2>{{cf.title}}</h2>
+        <p style="margin:0;line-height:1.55">{{cf.body}}</p>
+        <sc-if value="{{cf.temPara}}" hint-placeholder-val="{{false}}"><p style="margin:0"><b>Recebe:</b> {{cf.paraTxt}}</p></sc-if>
+        <sc-if value="{{cf.campo}}" hint-placeholder-val="{{false}}"><label class="field">{{cf.campo}}<textarea maxlength="400" value="{{texto}}" onInput="{{setTexto}}" onChange="{{setTexto}}"></textarea></label></sc-if>
+        <sc-if value="{{cf.mfa}}" hint-placeholder-val="{{false}}"><label class="field">Código do segundo fator (6 dígitos)<input inputmode="numeric" autocomplete="one-time-code" maxlength="6" value="{{code}}" onInput="{{setCode}}" onChange="{{setCode}}"></label></sc-if>
+        <sc-if value="{{temErro}}" hint-placeholder-val="{{false}}"><span role="alert" class="erro">{{erro}}</span></sc-if>
+        <div class="row" style="justify-content:flex-end"><button class="btn" onClick="{{cancel}}">Voltar</button><button class="{{cfClass}}" onClick="{{doConfirm}}">{{cf.ok}}</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <div class="proto"><button class="statesbtn" onClick="{{toggleModes}}" aria-expanded="{{hasModes}}">Protótipo: estados</button>
+  <sc-if value="{{hasModes}}" hint-placeholder-val="{{false}}">
+    <div class="statesbox" role="group" aria-label="Simular estado">
+      <sc-for list="{{modeBtns}}" as="m" hint-placeholder-count="6"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}">{{m.label}}</button></sc-for>
+    </div>
+  </sc-if></div>
+
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status"><span>{{toast}}</span><sc-if value="{{temReg}}" hint-placeholder-val="{{false}}"><a href="{{regHref}}">Ver na auditoria</a></sc-if></div></sc-if>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+nome='Falhas';
+meta = {"empty":["Nenhuma falha parada.","Quando as tentativas automáticas se esgotarem, o que falhou aparece aqui com a causa.","Ver os processamentos","Operacoes"],"error":["As falhas não puderam ser lidas.","Nada é reenviado sozinho.","req_746ffaac"],"titulos":["Lendo a fila…","A fila está vazia.","Sem resposta agora."],"loading":"Lendo as falhas…","api":{"CLI":"sg ls --status failed --json\n# reexecutar é aprovado por uma pessoa, na tela","Python":"import streamgate as sg\n\nfailed = sg.files(status=\"failed\")\n# contas de serviço não reexecutam","HTTP":"GET /api/v1/files?status=failed\nGET /api/v1/files/fil_28b46f/attempts"}};
+state = Object.assign({mode:'ok',toast:'',reg:null,confirm:null,texto:'',code:'',erro:'',api:false,apiLang:'CLI',modes:false}, this.init());
+say(t,r,extra){clearTimeout(this.tt);this.setState(Object.assign({toast:t,reg:(r&&r.registro)||null},extra||{}));this.tt=setTimeout(()=>this.setState({toast:'',reg:null}),r&&r.registro?7000:3400);}
+copy(text,what){const nao=()=>this.say('O navegador não deixou copiar. Selecione o texto e copie.');try{navigator.clipboard.writeText(text).then(()=>this.say((what||'Texto')+' na área de transferência'),nao);}catch(e){nao();}}
+// pergunta antes de agir: done devolve a resposta da base; se ela negar, o motivo aparece aqui mesmo
+ask(c){this.setState({confirm:Object.assign({ok:'Confirmar',body:'',temPara:!!c.para,paraTxt:(c.para||[]).map(window.sg.nome).join(', ').replace(/, ([^,]+)$/,' e $1')},c),texto:c.texto||'',code:'',erro:''});}
+shut(extra){this.setState(Object.assign({confirm:null,api:false,modes:false,erro:''},this.closed(),extra||{}));}
+set(o){return ()=>this.setState(o);}
+field(k){return (e)=>this.setState({[k]:e.target.value,erro:''});}
+fecha(){if(this.state.confirm){this.setState({confirm:null,erro:''});return;}this.shut();if(this.aoFechar)this.aoFechar();}
+segs(key,list,ao){const cur=this.state[key];return list.map(x=>({label:x[1],n:x[2]===undefined?'':String(x[2]),on:cur===x[0],c:'seg'+(cur===x[0]?' on':''),pick:()=>{this.setState({[key]:x[0]});if(ao)ao(x[0]);}}));}
+// em tela estreita, filtrar leva o olho até a lista
+mostra(){if(window.innerWidth>1040)return;setTimeout(()=>{const l=document.getElementById('lista');if(l)l.scrollIntoView({block:'start'});},80);}
+componentDidMount(){
+if(typeof document==='undefined')return;
+this.onKey=(e)=>{if(e.key==='Escape'){this.fecha();return;}
+const t=e.target&&e.target.tagName;if(['INPUT','TEXTAREA','SELECT'].includes(t)||e.ctrlKey||e.metaKey||e.altKey)return;
+if(this.key)this.key(e.key);};
+document.addEventListener('keydown',this.onKey);}
+componentWillUnmount(){if(this.onKey)document.removeEventListener('keydown',this.onKey);clearTimeout(this.tt);clearTimeout(this.tw);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,this.nome)?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const m=this.meta,s=this.state,v=this.view(s,sg),c=s.confirm||{};
+const blanks={
+vazio:{color:'#C8F560',title:m.empty[0],text:m.empty[1],label:m.empty[2],on:()=>{if(m.empty[3])sg.ir(m.empty[3]);else this.novo();}},
+erro:{color:'#FF9C8F',title:m.error[0],text:m.error[1]+' ID da requisição: '+m.error[2]+'.',label:'Tentar de novo',on:()=>{this.shut({mode:'carregando'});this.tw=setTimeout(()=>this.setState({mode:'ok'}),900);}}};
+const modo=s.mode==='ok'&&v.semNada?'vazio':s.mode,list=[['ok','Normal'],['carregando','Carregando'],['vazio','Vazio'],['erro','Erro']].concat(m.modes||[]);
+return Object.assign({
+isLive:!blanks[modo]&&modo!=='carregando',isLoading:modo==='carregando',isBlank:!!blanks[modo],blank:blanks[modo]||blanks.vazio,loadingText:m.loading,
+actions:[],hasApi:s.api,openApi:()=>this.shut({api:true}),closeAll:()=>this.fecha(),
+apiTabs:this.segs('apiLang',Object.keys(m.api).map(k=>[k,k])),apiCode:m.api[s.apiLang],copyApi:()=>this.copy(m.api[s.apiLang],'Trecho'),
+hasConfirm:!!s.confirm,cf:c,texto:s.texto,code:s.code,setTexto:this.field('texto'),setCode:this.field('code'),erro:s.erro,temErro:!!s.erro,
+cfClass:'btn '+(c.danger?'danger':'ink'),cancel:()=>this.setState({confirm:null,erro:''}),
+doConfirm:()=>{if(c.mfa&&s.code!==sg.MFA){this.setState({erro:'Código incorreto. Nesta demonstração, use '+sg.MFA+'.'});return;}const r=c.done(s.texto.trim());if(r&&r.ok===false)this.setState({erro:r.erro});else this.setState({confirm:null,erro:''});},
+hasModes:s.modes,toggleModes:()=>this.setState({modes:!s.modes}),
+modeBtns:list.map(x=>({label:x[1],on:s.mode===x[0],pick:()=>this.shut({mode:x[0]})})),
+hasToast:!!s.toast,toast:s.toast,temReg:!!s.reg&&sg.pode('Auditoria'),regHref:sg.url('Auditoria',{reg:s.reg})
+},v,modo==='ok'||(m.modes||[]).some(x=>x[0]===modo)?{}:{headline:{carregando:m.titulos[0],vazio:m.titulos[1],erro:m.titulos[2]}[modo],temSub:false});}
+init(){return {st:null,f:'todas',msg:null};}
+closed(){return {msg:null};}
+aoFechar(){window.sg.endereco({id:null});}
+ETAPAS=['Receber','Conferir regras','Entregar'];
+abrir(sg){const o={};if(sg.q('id'))o.msg=sg.q('id');if(this.ETAPAS.includes(sg.q('etapa')))o.st=sg.q('etapa');if(sg.q('f'))o.f=sg.q('f');return o;}
+guarda(o){const s=Object.assign({},this.state,o);this.setState(o);window.sg.endereco({f:s.f==='todas'?null:s.f,etapa:s.st});}
+// a fila junta duas coisas: arquivos que falharam em todas as tentativas e entregas que o destino não aceitou
+fila(sg){
+const l=sg.processos().filter(p=>(p.sit==='falhou'&&!p.resolvido)||(p.sit==='rodando'&&p.t0)||p.id===this.state.msg&&p.sit==='concluido').map(p=>{const e=p.tent.filter(t=>t.erro),u=e[e.length-1]||{erro:'',hora:p.tent[0].hora};return {id:p.id,arq:p.arq,nome:p.nome,causa:u.erro,etapa:p.etapa,desde:u.hora,p,sit:p.sit,tent:p.tent};});
+sg.destinos().forEach(d=>d.entregas.forEach(e=>{const pend=sg.pendentesDe(d).some(x=>x.id===e.id);if(!pend&&e.id!==this.state.msg)return;const u=e.tent[e.tent.length-1];l.push({id:e.id,nome:e.sobre+' para '+d.nome,causa:pend?d.nome+' indisponível':'',etapa:'Entregar',desde:u[0],d,e,sit:pend?'falhou':'concluido',tent:e.tent.map(t=>({hora:t[0],erro:t[1]===200?'':t[1]+', '+t[3].toLowerCase(),ms:t[2]}))});}));
+return l;}
+pedido(sg,id){return sg.dados.pedidos.find(p=>p.sobre===id&&p.tipo==='reexecutar'&&p.sit==='enviado')||null;}
+aptos(sg){return sg.pessoas().filter(p=>['admin','owner'].includes(p.papel)&&p.id!==sg.eu.id).map(p=>p.id);}
+abre(id){this.shut({msg:id});window.sg.endereco({id});}
+reprocessa(m){const sg=window.sg;this.ask({title:'Reprocessar '+m.nome+'?',body:'O arquivo volta ao começo e passa pelo antivírus de novo. Não duplica registros. As tentativas anteriores ficam na lista.',ok:'Reprocessar',done:()=>{const r=sg.reprocessar(m.id);if(r.ok)this.say('Tentativa '+r.p.tent.length+' começou',r);return r;}});}
+reenvia(d,ids){const sg=window.sg,n=ids.length;this.ask({title:n===1?'Reenviar esta entrega?':'Reenviar as '+n+' entregas?',body:'Destino: '+d.nome+'. Vai o mesmo ID de evento, para o destino não processar duas vezes.',ok:'Reenviar',done:()=>{const r=sg.reenviar(d.id,ids);if(r.ok)this.say(d.nome+' respondeu 200',r);return r;}});}
+pede(l){const sg=window.sg,para=this.aptos(sg),um=l.length===1;this.ask({title:um?'Pedir para reexecutar?':'Pedir para reexecutar '+l.length+' falhas?',body:um?l[0].nome+' continua de “'+l[0].etapa+'”. Uma das pessoas abaixo aprova.':'Causa: '+l[0].causa+'. Cada falha vira um pedido, aprovado ou recusado em separado.',para,campo:'O que será enviado',texto:'A causa ('+l[0].causa.toLowerCase()+') foi tratada. Pode aprovar a reexecução'+(um?' de '+l[0].nome:'')+'?',ok:um?'Enviar pedido':'Enviar pedidos',done:(t)=>{let r;for(const m of l){r=sg.pedir({tipo:'reexecutar',para,texto:t,sobre:m.id});if(!r.ok)return r;}this.say((um?'Pedido enviado a ':l.length+' pedidos enviados a ')+para.map(sg.nome).join(', ').replace(/, ([^,]+)$/,' e $1'),r);return r;}});}
+cancela(p){const sg=window.sg;this.ask({title:'Cancelar o seu pedido?',body:'Ele sai da lista de quem recebeu. A falha continua parada.',ok:'Cancelar pedido',done:()=>{const r=sg.mudar((E)=>{const x=E.pedidos.find(k=>k.id===p.id);if(!x||x.sit!=='enviado')sg.nao('Este pedido já foi respondido.');if(x.de!==sg.eu.id)sg.nao('Só quem pediu cancela.');x.sit='cancelado';x.em=sg.AGORA;x.por=sg.eu.id;},{acao:'request.cancel',alvo:p.para.map(sg.nome).join(', '),mudou:'- pedido: enviado\n+ pedido: cancelado',ref:p.id});if(r.ok)this.say('Pedido cancelado',r);return r;}});}
+aprova(m,p){const sg=window.sg;this.ask({title:'Aprovar e executar?',body:m.nome+' continua de “'+m.etapa+'”, ainda em quarentena. Pedido por '+sg.nome(p.de)+'.',mfa:true,ok:'Aprovar e executar',done:()=>{const a=sg.responder(p.id,true,'');if(!a.ok)return a;const r=sg.reprocessar(m.id);if(r.ok)this.say('Aprovado. Tentativa '+r.p.tent.length+' começou',r);return r;}});}
+nega(p){const sg=window.sg;this.ask({title:'Recusar o pedido de '+sg.nome(p.de)+'?',body:'A falha continua parada. Quem pediu lê o motivo.',campo:'Motivo',danger:true,ok:'Recusar pedido',done:(t)=>{const r=sg.responder(p.id,false,t);if(r.ok)this.say('Pedido recusado',r);return r;}});}
+ficha(m,sg){
+const eu=sg.eu.id,p=this.pedido(sg,m.id),d=m.d,run=m.sit==='rodando',ok=m.sit==='concluido',n=m.tent.length,u=m.tent[n-1],re=sg.reexecutar();
+const sol=sg.dados.pedidos.find(x=>x.sobre===m.id&&x.tipo==='reprocessar'&&x.sit==='enviado'&&(x.para.includes(eu)||x.de===eu));
+const ult=!p&&sg.dados.pedidos.find(x=>x.sobre===m.id&&x.tipo==='reexecutar'&&(x.sit==='recusado'||x.sit==='atendido'));
+const C={'Memória insuficiente':['Faltou memória para ler o arquivo.','Um grupo de linhas passou do limite do processo isolado. O arquivo segue em quarentena.'],'Acesso negado no S3':['O S3 recusou a leitura.','Corrija o papel da conexão em Conectores antes de tentar de novo.']}[m.causa]||[m.causa,''];
+const base={regua:sg.regua(m.etapa,ok?'ok':run?'run':'bad',run?'rodando':d?d.nome+' não aceitou':'falhou aqui',!!d),id:m.id,file:m.nome,sub:m.etapa+(d?', '+d.nome:', '+m.p.canal),st:run?'Rodando':ok?(d?'Entregue':'Concluído'):'Parada',c:'chip '+(run?'info':ok?'ok':'bad'),boxC:'note motivo '+(run?'info':ok?'ok':'bad'),
+tents:m.tent.map((t,i)=>({n:(i+1)+'ª',h:sg.hora(t.hora),e:t.roda?'em andamento':(t.erro||'sem erro')+(t.ms?' em '+t.ms.toLocaleString('pt-BR')+' ms':''),s:t.roda?'Rodando':t.erro?'Falhou':'Concluída',c:'chip '+(t.roda?'info':t.erro?'bad':'ok')})).reverse(),
+copia:()=>this.copy(m.id,'ID'),payload:JSON.stringify(d?{message_id:m.id,type:'webhook.deliver',organization_id:'org_aurora',data:{webhook_id:d.id,event:m.e.tipo}}:{message_id:'msg_'+m.id.slice(4),type:'inspect.requested',organization_id:'org_aurora',data:{job_id:m.id,file_id:m.arq||undefined,stage:m.etapa}},null,2),
+temAcao:!run&&!ok,
+href:d?sg.url('Webhooks',{id:d.id}):sg.url('Operacoes',{id:m.id}),hrefTxt:d?'Abrir o webhook':'Ver o registro técnico'};
+if(d)return Object.assign(base,{t:ok?'Entregue na tentativa '+n+', às '+sg.hora(u.hora)+'.':d.nome+' não aceitou a entrega.',d:ok?'As tentativas com erro continuam abaixo.':'Última resposta: '+u.erro+'. '+(re.ok?'':sg.TEXTOS.umaPessoa+' '+sg.TEXTOS.saidaEntrega),acao:()=>this.reenvia(d,[m.id]),acaoTxt:'Reenviar a entrega',acaoDica:'Você resolve agora, sem segunda pessoa.'});
+return Object.assign(base,{t:run?'Tentativa '+n+' rodando desde '+sg.hora(u.hora)+'.':ok?'Concluído na tentativa '+n+', às '+sg.hora(u.hora)+'.':C[0],d:run?'As '+(n-1)+' anteriores estão abaixo.':ok?'Saiu da fila de falhas. Os erros anteriores continuam abaixo.':C[1],acao:()=>this.reprocessa(m),acaoTxt:'Reprocessar',acaoDica:'Volta ao começo. Você resolve agora, sem segunda pessoa.',
+temPed:!!sol,pedT:sol?(sol.de===eu?'Você pediu':sg.nome(sol.de)+' pediu a você')+', '+sg.hora(sol.quando):'',pedD:sol?'“'+sol.texto+'” Reprocessar atende o pedido.':'',
+reexec:!run&&!ok,reTxt:'Continua de “'+m.etapa+'” com a mensagem guardada, sem repetir as etapas anteriores. Exige outra pessoa, Proprietário ou Administrador.',
+uma:!re.ok,umaTxt:re.erro||'',podePedir:re.ok&&!p,pedir:()=>this.pede([m]),
+resp:!!ult,respT:ult?(ult.sit==='recusado'?'Recusado':'Atendido')+' por '+sg.nome(ult.por)+', '+sg.hora(ult.em):'',respD:ult?(ult.resposta||'Sem comentário.'):'',
+meu:!!p&&p.de===eu,paraMim:!!p&&p.para.includes(eu),meuT:p?(p.de===eu?'Pedido enviado a '+p.para.map(sg.nome).join(', ').replace(/, ([^,]+)$/,' e $1')+', '+sg.hora(p.quando)+'. Enviado.':sg.nome(p.de)+' pediu às '+sg.hora(p.quando)):'',meuD:p?'“'+p.texto+'”':'',
+cancela:()=>this.cancela(p),aprova:()=>this.aprova(m,p),nega:()=>this.nega(p)});}
+view(s,sg){
+const M=this.fila(sg),ab=M.filter(m=>m.sit==='falhou'),run=M.filter(m=>m.sit==='rodando'),arq=ab.filter(m=>!m.d),ent=ab.filter(m=>m.d),eu=sg.eu.id;
+const viv=M.filter(m=>m.sit!=='concluido'),causas=[...new Set(viv.map(m=>m.causa))],f=causas.includes(s.f)||s.f==='minha'?s.f:'todas';
+const minha=viv.filter(m=>{const p=this.pedido(sg,m.id);return p&&p.para.includes(eu);});
+const list=viv.filter(m=>!s.st||m.etapa===s.st).filter(m=>f==='todas'||(f==='minha'?minha.includes(m):m.causa===f)).sort((a,b)=>b.desde.localeCompare(a.desde));
+const m=M.find(x=>x.id===s.msg),livres=list.filter(x=>x.sit==='falhou'&&!x.d&&!this.pedido(sg,x.id)),lotE=f!=='todas'&&list.length>1&&list.every(x=>x.d),lotA=f!=='todas'&&f!=='minha'&&livres.length>1&&sg.reexecutar().ok;
+const pl=(n,a,b)=>n+' '+(n===1?a:b);
+return {semNada:!viv.length&&!m,
+headline:ab.length?pl(ab.length,'falha parada.','falhas paradas.'):run.length?'Reprocessando '+run.length+'.':'Nenhuma falha parada.',
+temSub:ab.length>0,sub:[arq.length?pl(arq.length,'arquivo que falhou em Processamentos','arquivos que falharam em Processamentos'):'',ent.length?pl(ent.length,'entrega que o destino não aceitou','entregas que o destino não aceitou'):''].filter(Boolean).join(' e ')+'. Nada aqui roda de novo sozinho.',
+temEspera:minha.length>0,espT:minha.length===1?'1 pedido espera a sua aprovação':minha.length+' pedidos esperam a sua aprovação',espD:minha.map(x=>x.nome).join(', '),espVer:()=>minha.length===1?this.abre(minha[0].id):this.guarda({f:'minha',st:null}),
+pools:this.ETAPAS.map(n=>{const c=viv.filter(x=>x.etapa===n).length;return {name:n,n:String(c),d:n==='Entregar'?'entregas':'arquivos',c:'pool lift'+(c?'':' seco'),on:s.st===n,pick:()=>{this.guarda({st:s.st===n?null:n,f:'todas'});this.mostra();}};}),
+filters:[['todas','Todas',viv.length]].concat(minha.length?[['minha','Para eu aprovar',minha.length]]:[],causas.map(c=>[c,c,viv.filter(x=>x.causa===c).length])).map(x=>({label:x[1],n:String(x[2]),on:f===x[0],c:'seg'+(f===x[0]?' on':''),pick:()=>{this.guarda({f:x[0],st:null});this.mostra();}})),
+temLote:lotE||lotA,loteTxt:lotE?'Reenviar as '+list.length:'Pedir para reexecutar as '+livres.length,lote:()=>lotE?this.reenvia(list[0].d,list.map(x=>x.id)):this.pede(livres),
+temLinhas:list.length>0,semLinhas:!list.length,tudo:()=>this.guarda({f:'todas',st:null}),
+rows:list.map(x=>{const p=this.pedido(sg,x.id),r=sg.dados.pedidos.some(k=>k.sobre===x.id&&k.tipo==='reprocessar'&&k.sit==='enviado'&&k.para.includes(eu)),e=x.sit==='rodando'?['Rodando','info']:p?p.de===eu?['Pedido enviado','info']:p.para.includes(eu)?['Aguarda sua aprovação','warn']:['Aguarda outra pessoa','dim']:r?['Pedido para você','warn']:['Parada','bad'];return {file:x.nome,cause:x.causa,stage:x.etapa,att:String(x.tent.length),since:sg.hora(x.desde),st:e[0],c:'chip '+e[1],open:()=>this.abre(x.id)};}),
+hasMsg:!!m,msg:m?this.ficha(m,sg):{}};}
+}
+</script>
+</body>
+</html>

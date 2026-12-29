@@ -112,9 +112,9 @@ async function logoutFromDashboard(page: Page) {
 
 async function expectDashboard(page: Page) {
   await expect(page).toHaveURL(/\/dashboard$/, { timeout: 45_000 })
-  await expect(page.locator('.dash-topbar-title')).toHaveText('Dashboard')
+  await expect(page.getByTestId('page-title')).toHaveText('Início')
   await expect(page.getByTestId('dashboard-user-menu-toggle')).toBeVisible()
-  await expect(page.getByRole('link', { name: '+ Upload' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Adicionar arquivos' })).toBeVisible()
 }
 
 function buildEphemeralCredentials(prefix: string, testInfo: TestInfo): EphemeralCredentials {

@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StreamGate, auditoria</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+button{font:inherit;cursor:pointer;color:inherit}input,textarea,select{font:inherit}
+a{color:#C8F560}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:2px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.sg{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:14px;line-height:1.45}
+.railw{flex:none}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+.main{flex:1;display:flex;flex-direction:column;gap:18px;padding:16px clamp(12px,3vw,40px) 96px;background:radial-gradient(1000px 560px at 78% 0%,#0F3A40 0%,#08232A 40%,#041316 80%)}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;animation:rise .45s both}
+.head h1{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(23px,2.2vw,31px);line-height:1.15;letter-spacing:-.025em;min-width:0}
+.h1row{display:flex;gap:10px;align-items:center}
+.why{flex:none;width:32px;height:32px;border-radius:99px;border:1px solid rgba(143,179,174,.4);background:transparent;color:#CFE3DE;font-weight:600}
+.head .whybox{margin-top:8px;padding:10px 14px;border-radius:12px;background:#0E282E;border:1px solid rgba(143,179,174,.28);color:#CFE3DE;font-size:14px}
+.head p{margin:0;color:#9FC0BB;font-size:16px;max-width:760px}
+h2{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-size:21px;letter-spacing:-.015em;line-height:1.15}
+h3{margin:0;font-size:15px}
+.disp{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px;overflow-wrap:anywhere}
+.muted{color:#9FC0BB}
+.paper,.drawer,.modal{color:#0C1F22}
+.paper{background:#F6F9F7;border-radius:18px;padding:18px;box-shadow:0 24px 50px rgba(0,0,0,.35);min-width:0}
+.paper .muted,.drawer .muted,.modal .muted{color:#4A6366}
+.paper a,.drawer a,.modal a{color:#0B5563;font-weight:600}
+.stage{position:relative;min-width:0;border-radius:22px;padding:20px;background:linear-gradient(180deg,#0C2C32,#061A1E);border:1px solid rgba(143,179,174,.18);box-shadow:inset 0 1px 0 rgba(230,242,238,.07),0 30px 60px rgba(0,0,0,.35)}
+.gate{background:#C8F560;border-radius:9px;box-shadow:0 0 30px 7px rgba(200,245,96,.32),0 0 100px 30px rgba(200,245,96,.1);animation:breathe 4s ease-in-out infinite}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px;align-items:start}
+.btn{min-height:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:99px;padding:0 18px;border:1px solid rgba(143,179,174,.35);background:transparent;font-weight:600;text-decoration:none;box-sizing:border-box;transition:transform .15s,filter .15s}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+a.btn{color:inherit}
+.btn.lime{background:#C8F560;border-color:#C8F560;color:#041316}
+.btn.ink{background:#041316;border-color:#041316;color:#fff}
+.btn.danger{background:#8A1F12;border-color:#8A1F12;color:#fff}
+.btn.off{background:transparent;color:#7A9094;border-style:dashed;cursor:not-allowed}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.paper .btn:not(.lime):not(.ink):not(.danger),.drawer .btn:not(.lime):not(.ink):not(.danger),.modal .btn:not(.lime):not(.ink):not(.danger){border-color:#B7C8C3}
+.link{background:none;border:0;padding:6px 0;font-weight:600;color:#C8F560;text-decoration:underline;text-underline-offset:3px}
+.paper .link,.drawer .link,.modal .link{color:#0B5563}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:3px 10px;font-size:14px;font-weight:600;white-space:nowrap}
+.chip.ok{background:#DDF4E6;color:#0E5B37}.chip.warn{background:#FFEBCB;color:#6B4200}.chip.bad{background:#FFE1DC;color:#8A1F12}.chip.info{background:#E3ECFF;color:#173B8C}.chip.dim{background:#E2EAE7;color:#2F4C4F}
+.seg{min-height:36px;border-radius:99px;padding:0 14px;border:1px solid rgba(143,179,174,.3);background:transparent;white-space:nowrap}
+.seg.on{background:#C8F560;border-color:#C8F560;color:#041316;font-weight:600}
+.paper .seg,.drawer .seg,.modal .seg{border-color:#CBD8D4}
+.paper .seg.on,.drawer .seg.on,.modal .seg.on{background:#041316;border-color:#041316;color:#fff}
+.tw{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #E2EAE7;vertical-align:middle}
+th{font-size:14px;font-weight:600;color:#4A6366;white-space:nowrap}
+tbody tr:hover{background:#EDF3F0}
+.cell{background:none;border:0;padding:6px 0;text-align:left;font-weight:600;color:#0B5563;font-family:'IBM Plex Mono',monospace;font-size:14px}
+.cell:hover{text-decoration:underline}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:600;min-width:0}
+.field input,.field select,.field textarea,.inp{min-height:44px;border:1px solid #B7C8C3;border-radius:10px;padding:0 12px;background:#fff;color:#0C1F22;font-weight:400;box-sizing:border-box;min-width:0}
+.field textarea{padding:12px;line-height:1.6}
+.sinp{min-height:40px;border:1px solid rgba(143,179,174,.3);background:rgba(230,242,238,.07);color:#E6F2EE;border-radius:99px;padding:0 16px;min-width:0;box-sizing:border-box}
+.sinp::placeholder{color:#8FB3AE}
+.code{margin:0;background:#071A1E;color:#DCEBE7;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;word-break:break-word}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7}
+.note.warn{background:#FFEBCB;color:#6B4200}.note.bad{background:#FFE1DC;color:#8A1F12}.note.info{background:#E3ECFF;color:#173B8C}.note.ok{background:#DDF4E6;color:#0E5B37}
+.ck{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:#fff;border:1px solid #CBD8D4;border-radius:12px;padding:12px}
+.ck i{flex:none;width:20px;height:20px;border-radius:6px;border:2px solid #5C777A;box-sizing:border-box;margin-top:1px}
+.ck[aria-checked=true]{border-color:#041316}
+.ck[aria-checked=true] i{background:#041316;border-color:#041316;box-shadow:inset 0 0 0 3px #C8F560}
+.kv{display:grid;grid-template-columns:minmax(110px,auto) 1fr;gap:6px 14px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;min-width:0;word-break:break-word}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(2,10,12,.66);display:flex}
+.scrim.end{justify-content:flex-end}
+.scrim.mid{align-items:center;justify-content:center;padding:16px}
+.scrim.top{z-index:24}
+.drawer{width:min(580px,100%);height:100%;overflow:auto;background:#F6F9F7;padding:22px clamp(16px,3vw,28px) 32px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;box-shadow:-30px 0 60px rgba(0,0,0,.4);animation:slide .24s both}
+.modal{width:min(540px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#F6F9F7;border-radius:24px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;box-shadow:0 40px 90px rgba(0,0,0,.6);animation:rise .2s both}
+.drawer>*,.modal>*{flex-shrink:0}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;font-size:18px;line-height:1}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:40;background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;width:max-content;max-width:calc(100% - 32px);box-sizing:border-box;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.statesbox{width:250px;overflow:auto;background:#0E282E;border-radius:16px;padding:8px;display:flex;flex-direction:column;gap:2px;z-index:46}
+.statesbox button{text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px}
+.statesbox button[aria-pressed=true]{background:rgba(200,245,96,.14);color:#C8F560;font-weight:600}
+.blank{display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:56px 20px}
+.blank p{margin:0;max-width:520px;color:#9FC0BB;font-size:16px}
+.sk{height:18px;border-radius:9px;background:linear-gradient(90deg,#0E282E 0%,#1B4249 50%,#0E282E 100%);background-size:200% 100%;animation:shimmer 1.4s linear infinite}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.4)}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.65}50%{opacity:1}}
+@keyframes drift{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes shimmer{to{background-position:-200% 0}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.toast{bottom:80px}
+
+.sg{flex-direction:column}
+.hide-s{display:none!important}
+.paper{padding:14px}.stage{padding:14px}
+}
+
+.chain{display:flex;align-items:center;overflow-x:auto;padding:14px 2px}
+.link_{flex:0 0 auto;display:flex;align-items:center}
+.ring_{min-width:118px;text-align:left;border-radius:30px;padding:10px 18px;background:none;border:3px solid #5E8A85}
+.join{width:26px;height:5px;margin:0 -7px;border-radius:9px;background:#5E8A85;position:relative;z-index:1}
+tr.broken{background:#FFE1DC}
+.chain{overflow:visible;padding:4px 0}.link_{flex:1 1 0;min-width:0}.ring_{flex:1;min-width:0;padding:9px 14px}.ring_ .muted{font-size:13px}
+.filtros{display:grid;grid-template-columns:minmax(180px,1fr) auto auto auto;gap:12px;align-items:end}.filtros .field{gap:4px}
+.quem b{font-weight:600}.quem .pq{display:block;color:#3A5052;overflow-wrap:anywhere}
+.paper td{vertical-align:top}.paper td .cell{padding:0}
+@media(max-width:860px){.filtros{grid-template-columns:1fr 1fr}.filtros>:first-child,.filtros>:last-child{grid-column:1/-1}
+.trilha thead{position:absolute;left:-9999px}.trilha,.trilha tbody{display:block}.trilha tr{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;padding:12px 0;border-bottom:1px solid #D5E0DC}.trilha td{border:0;padding:0}.trilha td:nth-child(2){text-align:right}.trilha td:nth-child(n+3){grid-column:1/-1}.trilha td{overflow-wrap:anywhere}
+.chain{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.join{display:none}}
+@media(max-width:640px){.chain .link_:nth-child(-n+3){display:none}.chain{grid-template-columns:1fr 1fr}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Auditoria" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="sg">
+  <div class="railw"><dc-import name="Rail" active="acesso" hint-size="92px,100%"></dc-import></div>
+  <div class="col">
+    <dc-import name="Topo" hint-size="100%,74px"></dc-import>
+    <main class="main">
+      <dc-import name="Abas" sec="acesso:auditoria" hint-size="100%,44px"></dc-import>
+      <header class="head">
+        <div style="flex:1 1 440px;min-width:0"><div class="h1row"><h1>{{headline}}</h1></div>
+          <sc-if value="{{showSub}}" hint-placeholder-val="{{false}}"><p>{{sub}}</p></sc-if></div>
+        <div class="row">
+          <sc-for list="{{actions}}" as="a" hint-placeholder-count="2"><button class="{{a.c}}" onClick="{{a.on}}" data-fora="{{a.fora}}">{{a.label}}</button></sc-for>
+          
+        </div>
+      </header>
+
+      <sc-if value="{{isLive}}" hint-placeholder-val="{{true}}">
+<section class="stage stack" aria-label="Integridade da trilha">
+  <div class="between">
+    <span class="{{vChip}}" role="status">{{vText}}</span>
+    <div class="row"><button class="btn sm lime" onClick="{{verify}}">{{verifyLabel}}</button></div>
+  </div>
+  <sc-if value="{{showChain}}" hint-placeholder-val="{{false}}">
+    <div class="chain"><sc-for list="{{rings}}" as="r" hint-placeholder-count="7"><div class="link_"><button class="ring_ lift" style="{{r.s}}" onClick="{{r.open}}"><b class="mono">{{r.n}}</b><br><span class="mono muted">{{r.h}}</span></button><sc-if value="{{r.join}}" hint-placeholder-val="{{true}}"><span class="join" aria-hidden="true" style="{{r.js}}"></span></sc-if></div></sc-for></div>
+  </sc-if>
+</section>
+
+<section class="paper stack" aria-label="Registros">
+  <div class="filtros">
+    <label class="field">Procurar<input id="aq" class="inp" type="search" placeholder="Pessoa, ação, arquivo ou motivo" value="{{q}}" onInput="{{setQ}}"></label>
+    <label class="field">De<input id="de" type="date" class="inp" value="{{de}}" max="{{ate}}" onInput="{{setDe}}" onChange="{{setDe}}"></label>
+    <label class="field">Até<input id="ate" type="date" class="inp" value="{{ate}}" min="{{de}}" onInput="{{setAte}}" onChange="{{setAte}}"></label>
+    <div class="row" role="group" aria-label="Período"><sc-for list="{{dias}}" as="d" hint-placeholder-count="3"><button class="{{d.c}}" aria-pressed="{{d.on}}" onClick="{{d.pick}}">{{d.label}}</button></sc-for></div>
+  </div>
+  <div class="row" role="group" aria-label="Tipo de ação"><sc-for list="{{kinds}}" as="t" hint-placeholder-count="6"><button class="{{t.c}}" onClick="{{t.pick}}" aria-pressed="{{t.on}}">{{t.label}}</button></sc-for></div>
+  <sc-if value="{{some}}" hint-placeholder-val="{{true}}"><table class="trilha">
+    <thead><tr><th>Nº</th><th>Quando</th><th>Quem fez o quê</th><th>Em quê</th></tr></thead>
+    <tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="8"><tr class="{{r.cls}}"><td><button class="cell" onClick="{{r.open}}" aria-label="{{r.aria}}">{{r.n}}</button></td><td class="mono" style="white-space:nowrap">{{r.at}}</td><td class="quem"><b>{{r.who}}</b> {{r.act}}<span class="pq">{{r.why}}</span></td><td class="mono">{{r.res}}</td></tr></sc-for></tbody>
+  </table></sc-if>
+  <sc-if value="{{none}}" hint-placeholder-val="{{false}}"><div class="note" role="status"><b>{{vazioTitulo}}</b><div class="row" style="margin-top:10px"><button class="btn ink sm" onClick="{{clear}}">Ver todos os registros</button></div></div></sc-if>
+  <div class="between"><span class="muted" role="status">{{count}}</span><button class="link" onClick="{{copyUrl}}">Copiar endereço deste recorte</button></div>
+</section>
+      </sc-if>
+      <sc-if value="{{isLoading}}" hint-placeholder-val="{{false}}">
+        <section class="stage stack" aria-busy="true" aria-label="Carregando">
+          <div class="sk" style="width:36%"></div><div class="sk" style="width:92%;height:54px"></div><div class="sk" style="width:80%;height:54px"></div><div class="sk" style="width:88%;height:54px"></div>
+          <span role="status" class="muted">{{loadingText}}</span>
+        </section>
+      </sc-if>
+      <sc-if value="{{isBlank}}" hint-placeholder-val="{{false}}">
+        <section class="stage blank">
+          <svg width="120" height="64" viewBox="0 0 120 64" aria-hidden="true"><path d="M4 32h40M76 32h40" stroke="#5E8A85" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 9"/><rect x="55" y="4" width="10" height="56" rx="5" fill="{{blank.color}}"/><path d="M48 6h24M48 58h24" stroke="#E6F2EE" stroke-width="6" stroke-linecap="round"/></svg>
+          <h2>{{blank.title}}</h2>
+          <p>{{blank.text}}</p>
+          <div class="row" style="justify-content:center"><button class="btn lime" onClick="{{blank.on}}">{{blank.label}}</button></div>
+        </section>
+      </sc-if>
+    </main>
+  </div>
+
+<sc-if value="{{hasEv}}" hint-placeholder-val="{{false}}">
+  <div class="scrim end">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="Registro">
+      <div class="between"><h2>Registro {{ev.n}}</h2><button class="x" onClick="{{closeAll}}" aria-label="Fechar">×</button></div>
+      <sc-if value="{{ev.broken}}" hint-placeholder-val="{{false}}"><div class="note bad"><b>Este registro não bate com o resumo gravado no seguinte.</b> Foi alterado fora da aplicação. Preserve o banco e acione a segurança.</div></sc-if>
+      <dl class="kv"><dt>Quando</dt><dd class="mono">{{ev.at}}</dd><dt>Quem</dt><dd>{{ev.who}}</dd><dt>Ação</dt><dd class="mono">{{ev.act}}</dd><dt>Recurso</dt><dd class="mono">{{ev.res}}</dd><dt>Motivo</dt><dd>{{ev.why}}</dd><dt>Requisição</dt><dd class="mono">{{ev.req}}</dd></dl>
+      <span class="muted">Antes e depois</span>
+      <pre class="code">{{ev.diff}}</pre>
+      <dl class="kv"><dt>Resumo anterior</dt><dd class="mono">{{ev.prev}}</dd><dt>Resumo deste</dt><dd class="mono">{{ev.hash}}</dd></dl>
+      <div class="row"><button class="btn ink" onClick="{{ev.copy}}">Copiar registro (JSON)</button><button class="btn" onClick="{{ev.same}}">Tudo sobre este item</button><sc-if value="{{ev.temHref}}" hint-placeholder-val="{{false}}"><a class="btn" href="{{ev.href}}">Abrir o item</a></sc-if></div>
+      <span class="muted">Nunca entram: segredo, token, endereço assinado nem conteúdo de arquivo.</span>
+    </aside>
+  </div>
+</sc-if>
+
+  <sc-if value="{{hasConfirm}}" hint-placeholder-val="{{false}}">
+    <div class="scrim mid top">
+      <div class="modal" role="alertdialog" aria-modal="true" aria-label="{{cf.title}}">
+        <h2>{{cf.title}}</h2>
+        <p style="margin:0;line-height:1.55">{{cf.body}}</p>
+        <sc-if value="{{cf.reason}}" hint-placeholder-val="{{true}}">
+          <label class="field">Motivo (vai para a auditoria)<input value="{{reason}}" onInput="{{setReason}}" onChange="{{setReason}}"></label>
+        </sc-if>
+        <sc-if value="{{cf.mfa}}" hint-placeholder-val="{{false}}">
+          <label class="field">Código do segundo fator (6 dígitos)<input inputmode="numeric" maxlength="6" value="{{code}}" onInput="{{setCode}}" onChange="{{setCode}}"></label>
+        </sc-if>
+        <span role="status" class="muted">{{cfHint}}</span>
+        <div class="row" style="justify-content:flex-end"><button class="btn" onClick="{{cancel}}">Voltar</button><button class="{{cfClass}}" onClick="{{doConfirm}}" aria-disabled="{{cfBlocked}}">{{cf.ok}}</button></div>
+      </div>
+    </div>
+  </sc-if>
+
+  <div class="proto"><button class="statesbtn" onClick="{{toggleModes}}" aria-expanded="{{hasModes}}">Protótipo: estados</button></div>
+  <sc-if value="{{hasModes}}" hint-placeholder-val="{{false}}">
+    <div class="statesbox" role="group" aria-label="Simular estado">
+      <sc-for list="{{modeBtns}}" as="m" hint-placeholder-count="6"><button onClick="{{m.pick}}" aria-pressed="{{m.on}}">{{m.label}}</button></sc-for>
+      <span class="muted" style="padding:8px 10px;font-size:14px">Protótipo. Dados fictícios.</span>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div class="toast" role="status">{{toast}}</div></sc-if>
+</div>
+
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1200}}'>
+class Component extends DCLogic {
+meta = {"active":"acesso","title":"auditoria","h":1200,"title_file":"Auditoria.dc.html","empty":["Nenhum registro neste recorte.","A trilha nunca é apagada pela aplicação: é o filtro que não encontrou nada.","Limpar filtros"],"error":["A trilha não pôde ser lida.","Os registros continuam sendo gravados. Ações que não conseguem gravar trilha são recusadas."],"denied":"A auditoria exige o papel Revisor ou acima.","loading":"Carregando a trilha e o último elo conferido…","modes":[["rompida","Verificação encontrou alteração"]],"api":{"CLI":"# A trilha é lida por uma pessoa (papel reviewer ou acima), nesta tela.","Python":"# Contas de serviço não leem a trilha.","HTTP":"GET /api/v1/files/fil_2f8a91/lineage"},"sec":"acesso:auditoria"};
+state = Object.assign({mode:'ok',toast:'',confirm:null,reason:'',code:'',api:false,apiLang:'CLI',modes:false,why:false}, this.init());
+who(){return window.sg?window.sg.eu.id:'rafa';}
+say(t,extra){clearTimeout(this.tt);this.setState(Object.assign({toast:t},extra||{}));this.tt=setTimeout(()=>this.setState({toast:''}),3400);}
+copy(text,what){try{navigator.clipboard.writeText(text).catch(()=>{});}catch(e){}this.say((what||'Texto')+' na área de transferência');}
+ask(c){this.setState({confirm:Object.assign({reason:false,mfa:false,danger:false,ok:'Confirmar'},c),reason:'',code:''});}
+overlays(){return Object.assign({confirm:null,api:false,modes:false,why:false},this.closed());}
+shut(extra){this.setState(Object.assign(this.overlays(),extra||{}));}
+open(o){return ()=>this.shut(o);}
+set(o){return ()=>this.setState(o);}
+field(k){return (e)=>this.setState({[k]:e.target.value});}
+segs(key,list,cls){const cur=this.state[key];return list.map(x=>{const v=Array.isArray(x)?x[0]:x,l=Array.isArray(x)?x[1]:x;return {label:l,on:cur===v,c:'seg'+(cur===v?' on':''),pick:()=>this.setState({[key]:v})};});}
+componentDidMount(){
+if(typeof document==='undefined')return;
+this.onWho=()=>this.setState({});window.addEventListener('sg-persona',this.onWho);
+this.onKey=(e)=>{
+if(e.key==='Escape'){if(this.state.confirm)this.setState({confirm:null});else this.shut();return;}
+const t=e.target&&e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;
+if(this.key)this.key(e.key);};
+document.addEventListener('keydown',this.onKey);}
+componentWillUnmount(){if(this.onKey)document.removeEventListener('keydown',this.onKey);if(this.onWho)window.removeEventListener('sg-persona',this.onWho);clearTimeout(this.tt);clearTimeout(this.tw);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,'Auditoria')?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const m=this.meta,s=(m.deny&&m.deny.includes(this.who())&&this.state.mode==='ok')?Object.assign({},this.state,{mode:'negado'}):this.state,v=this.view(s);
+const c=s.confirm||{};
+const blocked=!!((c.reason&&!s.reason.trim())||(c.mfa&&!/^\d{6}$/.test(s.code)));
+const blanks={
+vazio:{color:'#C8F560',title:m.empty[0],text:m.empty[1],label:m.empty[2],on:()=>{if(m.empty[3])window.location.href=m.empty[3];else this.shut({mode:'ok'});}},
+erro:{color:'#FF9C8F',title:m.error[0],text:m.error[1]+' ID da requisição: req_80e8f4ef.',label:'Tentar de novo',on:()=>{this.shut({mode:'carregando'});this.tw=setTimeout(()=>this.setState({mode:'ok'}),900);}},
+negado:{color:'#FFC266',title:'Seu papel não abre esta tela.',text:m.denied,label:'Pedir acesso a um Administrador',on:()=>{const r=window.sg.pedir({tipo:'papel',para:['carla','marina'],texto:'Preciso abrir a auditoria.',sobre:'Auditoria'});this.say(r.ok?'Pedido enviado a Carla Nunes e Marina Costa':r.erro);}},
+sessao:{color:'#FFC266',title:'Sua sessão expirou.',text:'Nada do que você fez foi perdido. Entre de novo para voltar a este mesmo endereço, com os mesmos filtros.',label:'Entrar de novo',on:()=>{window.location.href='Entrar.dc.html';}}};
+const modeList=[['ok','Normal'],['carregando','Carregando'],['vazio','Vazio'],['erro','Erro'],['negado','Sem permissão'],['sessao','Sessão expirada']].concat(m.modes||[]);
+const api=m.api;
+return Object.assign({
+showSub:!!m.showSub, why:s.why, toggleWhy:()=>this.setState({why:!s.why}),
+isLive:!blanks[s.mode]&&s.mode!=='carregando', isLoading:s.mode==='carregando', isBlank:!!blanks[s.mode], blank:blanks[s.mode]||blanks.vazio, loadingText:m.loading,
+actions:[],
+hasApi:s.api, openApi:()=>this.shut({api:true}), closeAll:()=>this.shut(),
+apiTabs:this.segs('apiLang',Object.keys(api)), apiCode:api[s.apiLang]||api.CLI, copyApi:()=>this.copy(api[s.apiLang]||api.CLI,'Trecho'),
+hasConfirm:!!s.confirm, cf:c, reason:s.reason, code:s.code, setReason:this.field('reason'), setCode:this.field('code'),
+cfBlocked:blocked, cfClass:'btn '+(blocked?'off':(c.danger?'danger':'ink')),
+cfHint:blocked?(c.reason&&!s.reason.trim()?'Escreva o motivo para continuar.':'Digite os 6 dígitos para continuar.'):'',
+cancel:()=>this.setState({confirm:null}),
+doConfirm:()=>{if(blocked)return;const done=c.done;this.setState({confirm:null});if(done)done(this.state.reason);},
+hasModes:s.modes, toggleModes:()=>this.setState({modes:!s.modes}),
+modeBtns:modeList.map(x=>({label:x[1],on:s.mode===x[0],pick:()=>this.shut({mode:x[0]})})),
+hasToast:!!s.toast, toast:s.toast
+},v);}
+
+init(){return {q:'',de:'',ate:'',kind:'todas',ev:null,checking:0};}
+closed(){return {ev:null};}
+abrir(sg){const n=+sg.q('reg'),k=sg.q('tipo');return {q:sg.q('q')||'',de:sg.q('de')||'',ate:sg.q('ate')||'',kind:this.KINDS.some(x=>x[0]===k)?k:'todas',ev:n||null};}
+KINDS=[['todas','Todas'],['decisoes','Decisões de retidos'],['dados','Arquivos e dados'],['acesso','Pessoas e acesso'],['contrato','Contratos'],['ops','Operação']];
+filtra(o){const s=Object.assign({},this.state,o);window.sg.endereco({q:s.q||null,de:s.de||null,ate:s.ate||null,tipo:s.kind==='todas'?null:s.kind,reg:null});this.setState(o);}
+view(s){
+const sg=window.sg,E=sg.trilha(),broken=s.mode==='rompida',BR=4813,HOJE='2026-12-24',ONTEM='2026-12-23';
+const hash=(n)=>((n*2654435761)%4294967296).toString(16).padStart(8,'0').slice(0,8);
+const DEC=/^file\.(release|reject|purge)$/;
+const cat=(a)=>/^(file|delivery|artifact|record|scan)/.test(a)?'dados':/^(member|account|request)/.test(a)?'acesso':a.startsWith('contract')?'contrato':'ops';
+const faz=e=>sg.acao(e);
+const q=s.q.trim().toLowerCase();
+const list=E.filter(e=>(s.kind==='todas'||(s.kind==='decisoes'?DEC.test(e.acao):cat(e.acao)===s.kind))&&(!s.de||e.t.slice(0,10)>=s.de)&&(!s.ate||e.t.slice(0,10)<=s.ate)&&[sg.nome(e.quem),faz(e),e.acao,e.alvo,e.motivo,'#'+e.n].join(' ').toLowerCase().includes(q));
+const abre=(n)=>()=>{sg.endereco({reg:n});this.shut({ev:n});};
+const total=sg.totalDaTrilha(),fmt=n=>n.toLocaleString('pt-BR'),checking=s.checking>0;
+const ult=sg.lembrado('trilhaConferida',{hora:HOJE+'T14:00:00',n:E.filter(e=>e.t<=HOJE+'T14:00:00').reduce((m,e)=>Math.max(m,e.n),0)}),novos=total-ult.n;
+const rings=E.slice(0,7).reverse().map((e,i)=>{const isB=broken&&e.n===BR,novo=e.n>ult.n,espera=checking&&i>=s.checking,col=isB?'#FF9C8F':broken&&e.n>BR?'#7A9094':espera||(novo&&!checking)?'#5E8A85':'#C8F560';
+return {n:'#'+e.n,h:hash(e.n),s:'border-color:'+col+(isB?';background:#3A1512;border-style:dashed':novo&&!checking?';border-style:dashed':''),join:i<6,js:'background:'+(isB?'transparent;border-top:4px dotted #FF9C8F':col),open:abre(e.n)};});
+const X=E.find(e=>e.n===s.ev),dest=X&&X.ref?sg.destinoDe(X.ref):'';
+const ev=X?{n:'#'+X.n,at:X.t.slice(8,10)+'/'+X.t.slice(5,7)+'/'+X.t.slice(0,4)+' '+X.t.slice(11)+' BRT',who:sg.nome(X.quem),act:faz(X)+' ('+X.acao+')',res:X.alvo,why:X.motivo||'sem motivo registrado',diff:X.mudou||'—',req:'req_'+hash(X.n+7),prev:hash(X.n-1),hash:hash(X.n),broken:broken&&X.n===BR,temHref:!!dest,href:dest,
+copy:()=>this.copy(JSON.stringify({n:X.n,at:X.t+'-03:00',actor:sg.nome(X.quem),action:X.acao,resource:X.alvo,reason:X.motivo||''}),'Registro'),same:()=>{this.filtra({q:X.alvo,kind:'todas',de:'',ate:''});this.shut();}}:{};
+const verify=()=>{if(checking)return;clearInterval(this.iv);let n=1;this.setState({checking:1});this.iv=setInterval(()=>{n++;if(n<=7)return this.setState({checking:n});clearInterval(this.iv);this.setState({checking:0});if(broken)return this.say('Elo rompido no registro #4813');const r=sg.lembrar('trilhaConferida',{hora:HOJE+'T14:06:00',n:sg.totalDaTrilha()});this.say(r.ok?'Íntegra: '+fmt(sg.totalDaTrilha())+' registros conferidos às 14:06':r.erro);},220);};
+// texto que começa como fórmula sai com aspa simples, para a planilha não executar
+const cel=v=>{v=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"';};
+const baixa=()=>{const linhas=[['n','quando','quem','acao','em_que','motivo','mudou']].concat(list.map(e=>[e.n,e.t+'-03:00',sg.nome(e.quem),e.acao,e.alvo,e.motivo||'',e.mudou||''])).map(l=>l.map(cel).join(';')).join('\r\n');
+const nomeK=this.KINDS.find(k=>k[0]===s.kind)[1],r=sg.exportar('trilha: '+nomeK.toLowerCase()+(s.de||s.ate?', '+(s.de||'início')+' a '+(s.ate||'hoje'):''),list.length);if(!r.ok)return this.say(r.erro);
+const u=URL.createObjectURL(new Blob(['\ufeff'+linhas],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=u;a.download='trilha_'+HOJE+(s.kind==='todas'?'':'_'+s.kind)+'.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+this.say(list.length+(list.length===1?' registro exportado':' registros exportados')+'. A exportação é o registro #'+r.registro+'.');};
+const periodo=(l,de,ate)=>({label:l,on:s.de===de&&s.ate===ate,c:'seg'+(s.de===de&&s.ate===ate?' on':''),pick:()=>this.filtra({de,ate})});
+return Object.assign(broken?{isLive:true,isBlank:false}:{},{
+headline:broken?'A corrente está rompida no registro #4813.':checking?'Conferindo a trilha...':'Íntegra na verificação das '+ult.hora.slice(11,16)+'.',
+showSub:broken||(!checking&&novos>0),sub:broken?'Algo mudou por fora da aplicação. O que veio depois precisa ser conferido.':novos+(novos===1?' registro chegou depois e ainda não foi conferido.':' registros chegaram depois e ainda não foram conferidos.'),
+actions:list.length?[{label:'Exportar CSV',c:'btn',on:()=>this.ask({title:'Exportar '+list.length+(list.length===1?' registro?':' registros?'),body:'Só o que está filtrado na tela. A exportação também vira registro.',ok:'Exportar',done:baixa})}]:[],
+vChip:checking?'chip info':broken?'chip bad':'chip ok',vText:checking?'Conferindo elo '+s.checking+' de 7':broken?'Elo rompido em #4813':'Conferidos até o #'+ult.n+', hoje às '+ult.hora.slice(11,16),showChain:true,verify,verifyLabel:checking?'Conferindo':'Conferir agora',rings,
+q:s.q,setQ:e=>this.filtra({q:e.target.value}),de:s.de,ate:s.ate,setDe:e=>this.filtra({de:e.target.value}),setAte:e=>this.filtra({ate:e.target.value}),
+dias:[periodo('Tudo','',''),periodo('Hoje',HOJE,HOJE),periodo('Ontem',ONTEM,ONTEM)],
+kinds:this.KINDS.map(k=>({label:k[1],on:s.kind===k[0],c:'seg'+(s.kind===k[0]?' on':''),pick:()=>this.filtra({kind:k[0]})})),
+copyUrl:()=>this.copy('https://streamgate.example'+sg.url('Auditoria',{q:s.q||null,de:s.de||null,ate:s.ate||null,tipo:s.kind==='todas'?null:s.kind}).replace(/^\.?\/?Auditoria(\.dc\.html)?/,'/auditoria'),'Endereço'),
+rows:list.map(e=>({n:'#'+e.n,aria:'Abrir o registro '+e.n,at:e.t.slice(8,10)+'/12 '+e.t.slice(11),who:sg.nome(e.quem),act:faz(e),why:e.motivo||'',res:e.alvo,cls:broken&&e.n===BR?'broken':'',open:abre(e.n)})),
+some:list.length>0,none:!list.length,vazioTitulo:s.de&&s.ate&&s.de>s.ate?'O “De” está depois do “Até”.':s.de||s.ate?'Nenhum registro nesse período.':'Nenhum registro com esse filtro.',clear:()=>this.filtra({q:'',kind:'todas',de:'',ate:''}),
+count:fmt(list.length)+' de '+fmt(total)+' registros. A demonstração traz só os últimos '+E.length+'.',
+closeAll:()=>{sg.endereco({reg:null});this.shut();},hasEv:!!X,ev
+});}
+}
+</script>
+</body>
+</html>

@@ -26,6 +26,18 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+      rabbitmq:
+        image: rabbitmq:3.13-management
+        env:
+          RABBITMQ_DEFAULT_USER: streamgate
+          RABBITMQ_DEFAULT_PASS: streamgate123
+        ports:
+          - 5672:5672
+        options: >-
+          --health-cmd "rabbitmq-diagnostics -q check_port_connectivity"
+          --health-interval 10s
+          --health-timeout 10s
+          --health-retries 10
 
     env:
       RAILS_ENV: test
@@ -48,6 +60,7 @@ jobs:
       BROKER_USERNAME: streamgate
       BROKER_PASSWORD: streamgate123
       BROKER_MANAGEMENT_URL: http://localhost:15672/api
+      BROKER_TESTS: required
       UPLOAD_STORAGE_ENDPOINT: http://localhost:9000
       UPLOAD_STORAGE_BUCKET: streamgate-uploads
       UPLOAD_STORAGE_REGION: us-east-1

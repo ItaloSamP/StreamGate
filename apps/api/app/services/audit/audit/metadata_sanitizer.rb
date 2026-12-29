@@ -25,9 +25,12 @@ module Audit
       lease_id
       organization_id
       link_mode
+      previous_role
+      previous_status
       request_id
       reason
       retryable
+      role
       source
       source_host
       source_type

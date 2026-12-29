@@ -1,0 +1,6 @@
+# Inválido de propósito: validate.rb falha se deixar de acusar.
+paths:
+  /files:
+    $ref: '../../openapi/paths/assets.yaml#/paths/~1arquivos'
+  /home:
+    $ref: 'nao-existe.yaml#/paths/~1home'

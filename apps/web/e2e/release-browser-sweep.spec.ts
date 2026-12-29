@@ -2,13 +2,13 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
 const criticalRoutes = [
-  { path: '/dashboard', title: 'Dashboard' },
-  { path: '/upload', title: 'Upload Center' },
-  { path: '/settings', title: 'Configuracoes' },
-  { path: '/clickhouse', title: 'ClickHouse' },
-  { path: '/etl-explorer', title: 'ETL Explorer' },
-  { path: '/analytics', title: 'Analytics Workspace' },
-  { path: '/events', title: 'Event Log' },
+  { path: '/dashboard', title: 'Início' },
+  { path: '/upload', title: 'Enviar' },
+  { path: '/settings', title: 'Configurações' },
+  { path: '/clickhouse', title: 'Base analítica' },
+  { path: '/etl-explorer', title: 'Percurso' },
+  { path: '/analytics', title: 'Análises' },
+  { path: '/events', title: 'Eventos' },
   { path: '/quarantine', title: 'Quarentena' },
   { path: '/audit', title: 'Auditoria' },
 ]
@@ -38,7 +38,7 @@ test.describe('release browser sweep', () => {
     for (const route of criticalRoutes) {
       await page.goto(route.path)
       await expect(page).toHaveURL(new RegExp(`${route.path.replace('/', '\\/')}$|${route.path.replace('/', '\\/')}\\?`), { timeout: 45_000 })
-      await expect(page.locator('.dash-topbar-title')).toContainText(route.title, { timeout: 45_000 })
+      await expect(page.getByTestId('page-title')).toContainText(route.title, { timeout: 45_000 })
       await expectNoInertControls(page, testInfo, route.path)
     }
 
@@ -48,17 +48,19 @@ test.describe('release browser sweep', () => {
   test('operator role keeps critical operational routes but is denied from audit-only surfaces', async ({ page }, testInfo) => {
     await loginAsOperator(page)
 
+    // A aba Auditoria moraria na área Gestão: é ali que a ausência prova algo.
+    await page.goto('/settings')
+    await expect(page.getByTestId('page-title')).toHaveText('Configurações')
     await expect(page.getByRole('link', { name: 'Auditoria' })).toHaveCount(0)
 
     await page.goto('/audit')
-    await expect(page.locator('.dash-topbar-title')).toContainText('Auditoria')
-    await expect(page.getByText(/Permissao negada para esta superficie/i)).toBeVisible()
+    await expect(page.getByTestId('page-title')).toHaveText('Você não tem acesso a esta tela.')
 
     const errors = collectConsoleErrors(page)
 
     for (const route of criticalRoutes.filter((entry) => entry.path !== '/audit')) {
       await page.goto(route.path)
-      await expect(page.locator('.dash-topbar-title')).toContainText(route.title, { timeout: 45_000 })
+      await expect(page.getByTestId('page-title')).toContainText(route.title, { timeout: 45_000 })
       await expectNoInertControls(page, testInfo, route.path)
     }
 
@@ -165,7 +167,7 @@ async function login(page: Page, email: string, passwords: string[]) {
 
     try {
       await expect(page).toHaveURL(/\/dashboard(?:$|\?)/, { timeout: 12_000 })
-      await expect(page.locator('.dash-topbar-title')).toContainText('Dashboard')
+      await expect(page.getByTestId('page-title')).toContainText('Início')
       return
     } catch {
       // Try the next known local password.

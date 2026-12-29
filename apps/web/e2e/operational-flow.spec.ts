@@ -13,7 +13,7 @@ test.describe('operational e2e flow', () => {
   test('lets an admin manage notification channels and access the safe operations wizard', async ({ page }) => {
     await loginAsAdmin(page)
 
-    await page.getByLabel(/Notificacoes/i).click()
+    await page.getByRole('link', { name: /^Avisos/ }).click()
     await expect(page).toHaveURL(/\/notifications$/, { timeout: 45_000 })
     await expect(page.getByText('Centro de notificacoes')).toBeVisible()
 
@@ -32,7 +32,8 @@ test.describe('operational e2e flow', () => {
     await page.getByRole('button', { name: /Testar webhook/i }).click()
     await expect(page.getByRole('button', { name: /Testar webhook/i })).toBeEnabled()
 
-    await page.getByRole('link', { name: /Operacoes Seguras/i }).click()
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Operação' }).click()
+    await page.getByRole('navigation', { name: 'Seção' }).getByRole('link', { name: 'Ações seguras' }).click()
     await expect(page).toHaveURL(/\/operations$/, { timeout: 45_000 })
     await expect(page.getByText('Wizard admin-only')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Retry de job' })).toBeVisible()
@@ -48,7 +49,7 @@ async function loginAsAdmin(page: Page) {
 
     try {
       await expect(page).toHaveURL(/\/dashboard$/, { timeout: 12_000 })
-      await expect(page.locator('.dash-topbar-title')).toHaveText('Dashboard')
+      await expect(page.getByTestId('page-title')).toHaveText('Início')
       await expect(page.getByTestId('dashboard-user-menu-toggle')).toBeVisible()
       return
     } catch {

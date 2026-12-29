@@ -37,6 +37,11 @@ class Job < ApplicationRecord
 
   validates :trace_id, :source_type, :status, presence: true
 
+  # An infected file is never retried, even if a retry was marked before the verdict.
+  scope :awaiting_retry, -> { failed.where.not(next_attempt_at: nil).where.not(id: Job.malware_detected.select(:id)) }
+  # Failed with no automatic retry ahead: what counts as a failure.
+  scope :final_failures, -> { failed.where.not(id: Job.awaiting_retry.select(:id)) }
+
   scope :for_organization, ->(organization_id) { joins(:requested_by).where(users: { organization_id: organization_id }) }
 
   scope :malware_detected, lambda {
@@ -52,6 +57,10 @@ class Job < ApplicationRecord
 
   def malware_detected?
     error_code == "malware_detected" || upload.quarantined? || MalwareScan.infected.exists?(upload_id: upload_id)
+  end
+
+  def awaiting_retry?
+    failed? && next_attempt_at.present? && !malware_detected?
   end
 
   def start_processing!

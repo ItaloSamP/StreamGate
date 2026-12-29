@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Subseções de área</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+.ab{display:flex;gap:4px;overflow-x:auto;box-sizing:border-box;max-width:100%;padding:3px;margin:-3px;font:14px 'IBM Plex Sans',system-ui,sans-serif;align-items:center}
+.ab a{flex:none;padding:9px 14px;border-radius:99px;text-decoration:none;color:#A9C9C4}
+.ab a:hover{background:rgba(200,245,96,.1);color:#E6F2EE}
+.ab a[aria-current=page]{background:rgba(230,242,238,.12);color:#E6F2EE;font-weight:600}
+.ab a.back{border:1px solid rgba(143,179,174,.3)}
+.ab a:focus-visible{outline:2px solid #C8F560;outline-offset:2px}
+.ab b{flex:none;color:#E6F2EE;padding:0 8px;font:500 14px 'IBM Plex Mono',monospace}
+/* tela estreita: alvo de 44 px e as abas quebram de linha, nenhuma fica fora da faixa */
+@media (max-width:800px){.ab{flex-wrap:wrap;overflow:visible;margin:0;padding:3px 0}.ab a,.ab b{display:flex;align-items:center;min-height:44px;box-sizing:border-box}.ab a{padding:0 14px}}
+</style>
+</helmet>
+<sc-if value="{{semBase}}" hint-placeholder-val="{{false}}"><dc-import name="Base" so="1" hint-size="0px,0px"></dc-import></sc-if>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<nav class="ab" aria-label="{{label}}">
+  <sc-if value="{{detail}}" hint-placeholder-val="{{false}}"><a class="back" href="Datasets.dc.html">← Conjuntos</a><b>{{name}}</b></sc-if>
+  <sc-for list="{{items}}" as="n" hint-placeholder-count="3"><a href="{{n.href}}" aria-current="{{n.cur}}">{{n.label}}</a></sc-for>
+</nav>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sec":{"editor":"text","default":"arquivos:lista"},"$preview":{"width":900,"height":44}}'>
+class Component extends DCLogic {
+semBase=typeof window!=='undefined'&&!window.sg;
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {semBase:this.semBase};}sg.usar(this);return {...this.peca(sg),pronto:true,semBase:this.semBase};}
+peca(sg){
+// sec="area:aba" só vale quando a peça está sozinha; dentro de uma tela, a tela manda.
+const V={conjunto:'conjuntos',acesso:'gestao'};
+const T=sg.TELAS[sg.tela],[pa,pc]=(this.props.sec??'arquivos:lista').split(':');
+const area=T?T.area:(V[pa]||pa),cur=T?T.aba:pc,conj=area==='conjuntos'&&cur;
+const p=conj?{c:sg.nomeConjunto,v:sg.q('v')}:{};
+const L=conj?['Dataset','Comparar','Contrato']:(sg.AREAS.find(x=>x[0]===area)||[0,'',[]])[2];
+const items=L.filter(t=>sg.pode(t)).map(t=>({label:sg.TELAS[t].r,href:sg.url(t,p),cur:sg.TELAS[t].aba===cur?'page':'false'}));
+// Eventos é uma visão de Processamentos, mas mora na mesma faixa: uma faixa de abas só
+if(area==='operacao'){const ev=sg.q('aba')==='eventos'&&cur==='proc';if(ev)items.forEach(i=>{i.cur='false';});items.push({label:'Eventos',href:sg.url('Operacoes',{aba:'eventos'}),cur:ev?'page':'false'});}
+// quem não abre Membros só chega a Acesso pela própria segurança: essa é a aba ativa
+if(sg.tela==='Acesso'&&!sg.pode('Acesso'))items.unshift({label:'Minha segurança',href:sg.url('Acesso',{aba:'seguranca'}),cur:'page'});
+return {label:'Seção',detail:!!conj,name:p.c,items};
+}
+}
+</script>
+</body>
+</html>

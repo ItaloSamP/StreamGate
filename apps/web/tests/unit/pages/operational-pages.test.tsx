@@ -72,14 +72,14 @@ describe.skip('operational pages', () => {
   })
 
   it('hides audit navigation for operators and renders it for admins', async () => {
-    const { unmount } = renderApp('/dashboard', 'operator')
+    const { unmount } = renderApp('/settings', 'operator')
 
-    expect(await screen.findByText('Pipeline de Jobs')).toBeInTheDocument()
+    expect(await screen.findByText('Conectores restritos a administradores')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /Auditoria/i })).not.toBeInTheDocument()
 
     unmount()
 
-    renderApp('/dashboard', 'admin')
+    renderApp('/settings', 'admin')
 
     expect(await screen.findByRole('link', { name: /Auditoria/i })).toBeInTheDocument()
   }, 15000)
@@ -123,7 +123,7 @@ describe.skip('operational pages', () => {
     })
     expect(createObjectUrl).toHaveBeenCalledTimes(2)
     expect((await screen.findAllByText('Quarentena')).length).toBeGreaterThan(0)
-    expect(screen.getByRole('link', { name: '+ Upload' })).toHaveAttribute('href', '/upload')
+    expect(screen.getByRole('link', { name: 'Adicionar arquivos' })).toHaveAttribute('href', '/upload')
     expect(await screen.findByText('Fonte: postgres_derived')).toBeInTheDocument()
     expect(await screen.findByText(/Realtime:/i)).toBeInTheDocument()
     expect(await screen.findByText('Worker processed event_fixture_1 with status processed.')).toBeInTheDocument()
@@ -181,14 +181,12 @@ describe.skip('operational pages', () => {
   it('shows denied states for other admin-only surfaces without dropping the session', async () => {
     const { unmount } = renderApp('/audit', 'operator')
 
-    expect(await screen.findByText('Auditoria operacional')).toBeInTheDocument()
-    expect(await screen.findByText(/Permissao negada para esta superficie/i)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Você não tem acesso a esta tela.' })).toBeInTheDocument()
 
     unmount()
     renderApp('/operations', 'operator')
 
-    expect(await screen.findByText('Wizard admin-only')).toBeInTheDocument()
-    expect(await screen.findByText(/Permissao negada para esta superficie/i)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Você não tem acesso a esta tela.' })).toBeInTheDocument()
 
     unmount()
     renderApp('/quarantine/dlq/0', 'operator')
@@ -228,7 +226,7 @@ describe.skip('operational pages', () => {
   it('renders notification bell and full notification center with rules and channel settings', async () => {
     const { unmount } = renderApp('/dashboard', 'admin')
 
-    expect(await screen.findByLabelText(/notificacoes nao lidas/i)).toBeInTheDocument()
+    expect(await screen.findByLabelText(/Avisos, \d+ não lido/)).toBeInTheDocument()
 
     unmount()
     renderApp('/notifications', 'admin')

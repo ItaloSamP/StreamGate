@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>streamgate, links de envio</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+body{margin:0;background:#041316}
+*{box-sizing:border-box}
+a{color:#C8F560}a:hover{color:#E4FFA8}
+button{font:inherit;cursor:pointer;color:inherit}
+input,textarea,select{font:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid #C8F560;outline-offset:3px}
+.paper :focus-visible,.drawer :focus-visible,.modal :focus-visible{outline-color:#0B5563}
+.app{display:flex;min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.bare{min-height:100vh;background:#041316;color:#E6F2EE;font:14px/1.45 'IBM Plex Sans',system-ui,sans-serif}
+.railw{flex:none;display:flex}
+.col{flex:1;min-width:0;display:flex;flex-direction:column}
+main{padding:22px clamp(14px,3vw,40px) 90px;display:flex;flex-direction:column;gap:20px;min-width:0;flex:1}
+.stage{background:radial-gradient(900px 460px at 70% 40%,#0F3A40 0%,#08232A 46%,#061A1E 100%);border:1px solid rgba(143,179,174,.16);border-radius:24px;padding:clamp(16px,2.4vw,30px);box-shadow:0 30px 70px rgba(0,0,0,.4);position:relative}
+.h1{margin:0;font:800 clamp(23px,2.2vw,31px)/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;overflow-wrap:anywhere}
+.h2{margin:0;font:700 24px/1.15 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;overflow-wrap:anywhere}
+.h3{margin:0;font:700 17px/1.25 'Bricolage Grotesque',sans-serif}
+.sub{margin:0;color:#9FC0BB;font-size:16px}
+.mono{font-family:'IBM Plex Mono',monospace;font-size:14px}
+.big{font:700 34px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em}
+.dim{color:#9FC0BB}
+.paper{background:#F6F9F7;color:#0C1F22;border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.35);min-width:0}
+.paper a,.drawer a,.modal a{color:#0B5563}
+.paper .dim,.drawer .dim,.modal .dim{color:#4A6366}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.stack{display:flex;flex-direction:column;gap:12px;min-width:0}
+.push{margin-left:auto}
+.btn{min-height:42px;border-radius:99px;border:1px solid transparent;padding:6px 18px;font-weight:600;background:transparent;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.sm{min-height:36px;padding:4px 14px;font-size:14px}
+.lime,.paper a.lime,.drawer a.lime,.modal a.lime{background:#C8F560;color:#041316}.lime:hover{background:#E4FFA8;color:#041316}
+.ink,.paper a.ink,.drawer a.ink,.modal a.ink{background:#071A1E;color:#fff}.ink:hover{background:#153238;color:#fff}
+.line{border-color:#B9C9C4;background:#fff;color:#0C1F22}.line:hover{border-color:#0C1F22}
+.paper a.line,.drawer a.line,.modal a.line{color:#0C1F22}
+.ghost,.paper .stage a.ghost{border-color:rgba(143,179,174,.34);color:#E6F2EE}.ghost:hover{background:rgba(200,245,96,.12);color:#fff}
+.danger{background:#8A1F12;color:#fff}
+.btn.off{background:#E2EAE7;color:#5C7174;border-color:#CBD8D4;cursor:not-allowed}
+.txt{background:none;border:0;padding:4px 0;font-weight:600;color:#0B5563;text-decoration:underline;text-underline-offset:3px}
+.stage .txt,.dark .txt{color:#C8F560}
+.x{width:40px;height:40px;flex:none;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22}
+.tag{display:inline-flex;align-items:center;gap:7px;border-radius:8px;padding:3px 10px;font-weight:600;font-size:14px;white-space:nowrap;background:#E2EAE7;color:#2F4C4F}
+.tag.ok{background:#DDF4E6;color:#0E5B37}.tag.hold{background:#FFEBCB;color:#6B4200}.tag.bad{background:#FFE1DC;color:#8A1F12}.tag.info{background:#E3ECFF;color:#173B8C}
+.tag:before{content:'';width:7px;height:7px;background:currentColor;border-radius:99px}
+.tag.bad:before{border-radius:1px}.tag.info:before{transform:rotate(45deg);border-radius:1px}.tag.ok:before{height:4px;width:9px}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid #CBD8D4;padding:0 6px;scrollbar-width:thin}
+.tab{flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:14px 12px 10px;color:#3A5052;font-weight:600}
+.tab.on{color:#0C1F22;border-color:#0C1F22}
+.chip{min-height:36px;border-radius:99px;border:1px solid #CBD8D4;background:#fff;color:#0C1F22;padding:4px 14px;font-size:14px}
+.chip.on{background:#071A1E;border-color:#071A1E;color:#fff}
+.stage .chip{background:rgba(230,242,238,.06);border-color:rgba(143,179,174,.3);color:#E6F2EE}
+.stage .chip.on{background:#C8F560;border-color:#C8F560;color:#041316}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label{font-weight:600}
+.inp{width:100%;min-height:44px;border:1px solid #B9C9C4;border-radius:10px;padding:8px 12px;background:#fff;color:#0C1F22}
+textarea.inp{min-height:88px;resize:vertical}
+.err{color:#8A1F12;font-weight:600;margin:0}
+.note{border-radius:12px;padding:12px 14px;background:#E2EAE7;color:#0C1F22;margin:0}
+.note.hold{background:#FFEBCB;color:#4D3000}.note.bad{background:#FFE1DC;color:#6E170C}.note.ok{background:#DDF4E6;color:#0A4429}.note.info{background:#E3ECFF;color:#10275F}
+.code{margin:0;background:#071A1E;color:#D7F5EE;border-radius:12px;padding:14px;font:14px/1.7 'IBM Plex Mono',monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.overlay{position:fixed;inset:0;background:rgba(2,10,12,.64);z-index:50;display:flex;align-items:center;justify-content:center;padding:14px}
+.overlay.side{justify-content:flex-end;padding:0}
+.modal{width:min(480px,100%);max-height:calc(100vh - 28px);overflow:auto;background:#F6F9F7;color:#0C1F22;border-radius:22px;padding:24px;display:flex;flex-direction:column;gap:14px;animation:rise .2s both;box-shadow:0 40px 90px rgba(0,0,0,.55)}
+.drawer{width:min(500px,100%);height:100%;overflow:auto;background:#F6F9F7;color:#0C1F22;padding:24px;display:flex;flex-direction:column;gap:16px;animation:slide .25s both}
+.drawer>*,.modal>*{flex:none}
+.pop{position:absolute;z-index:20;background:#fff;color:#0C1F22;border-radius:14px;padding:12px;box-shadow:0 24px 60px rgba(0,0,0,.45);border:1px solid #CBD8D4;width:min(320px,86vw);display:flex;flex-direction:column;gap:6px;animation:rise .18s both}
+.anchor{position:relative;display:inline-block}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#C8F560;color:#041316;border-radius:16px;padding:12px 22px;font-weight:600;z-index:70;width:max-content;max-width:calc(100vw - 24px);text-align:center;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+.scen{position:fixed;right:14px;bottom:14px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.scen-btn{min-height:36px;border-radius:99px;border:1px dashed rgba(143,179,174,.6);background:#0E282E;color:#CFE3DE;padding:4px 14px;font-size:14px}
+.scen-pop{background:#0E282E;border:1px solid rgba(143,179,174,.34);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:2px;width:250px;max-height:70vh;overflow:auto;color:#E6F2EE}
+.scen-pop b{padding:4px 8px;font-size:14px;color:#9FC0BB}
+.scen-pop button{flex:none;text-align:left;background:none;border:0;border-radius:8px;padding:8px}
+.scen-pop button:hover{background:rgba(200,245,96,.12)}
+.scen-pop button.on{background:#C8F560;color:#041316;font-weight:600}
+.tbl{overflow-x:auto}
+.tr{display:grid;align-items:center;gap:12px;padding:10px 16px;border-top:1px solid #E2EAE7;min-height:56px}
+.tr.th{min-height:40px;border-top:0;color:#4A6366;font-weight:600;font-size:14px}
+.tr:not(.th):hover{background:#EDF1EE}
+.tr>*{min-width:0;overflow-wrap:anywhere}
+.name{background:none;border:0;padding:6px 0;text-align:left;font:500 14px 'IBM Plex Mono',monospace;color:#0C1F22;overflow-wrap:anywhere}
+.name:hover{color:#0B5563;text-decoration:underline}
+.check{width:24px;height:24px;flex:none;border-radius:6px;border:2px solid #6B8083;background:#fff;padding:0;font:700 14px/1 'IBM Plex Sans';color:#fff}
+.check[aria-checked="true"],.check[aria-checked="mixed"]{background:#071A1E;border-color:#071A1E}
+.kv{display:grid;grid-template-columns:minmax(96px,34%) 1fr;gap:6px 12px;margin:0}
+.kv dt{color:#4A6366}.kv dd{margin:0;overflow-wrap:anywhere}
+.skel{border-radius:10px;background:linear-gradient(90deg,#10343A,#1A4A50,#10343A);background-size:200% 100%;animation:sk 1.4s linear infinite;height:18px}
+.lift{transition:transform .18s,box-shadow .18s}.lift:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(0,0,0,.45)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes slide{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes breathe{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes sk{to{background-position:-200% 0}}
+@keyframes flow{from{background-position:0 0}to{background-position:36px 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:640px){
+.app main{padding-bottom:96px}
+.app .toast{bottom:80px}
+.hide-sm{display:none!important}
+.drawer,.modal{padding:18px}
+.tag{white-space:normal;overflow-wrap:normal;word-break:normal}
+}
+.form a,.card a,.pop a{color:#0B5563}.card a.ink,.form a.ink{color:#fff}.card a.line,.form a.line{color:#0C1F22}
+.form .dim,.card .dim,.pop .dim{color:#4A6366}
+.form .txt,.card .txt{color:#0B5563}
+.paper{position:relative}
+.btn{min-height:44px}.btn.sm{min-height:40px}.x{width:44px;height:44px}
+.btn.falta{background:#FFF6E6;color:#5A3700;border:1px dashed #8A5A00}
+.stage .btn.falta{background:rgba(255,194,102,.1);color:#FFE3B5;border-color:#FFC266}
+.stage .err{color:#FFC1B8}
+.mono-c{font:500 14px 'IBM Plex Mono',monospace}
+.chip{min-height:40px}
+.vaz{font-style:normal;color:#9FC0BB}
+.scen-pop a{padding:8px;color:#C8F560}
+@media (max-width:640px){.btn.sm,.chip,.txt,.name{min-height:44px}.scen-pop button{min-height:44px}}
+.abre{cursor:pointer;min-height:44px;display:list-item;padding:11px 0;color:#C8F560;font-weight:600;width:max-content}
+#ne:focus{outline:none}#ne{scroll-margin-top:24px}
+.toast{pointer-events:none}
+.modal .end span,.modal .mono{overflow-wrap:anywhere}
+.app:has(.drawer,.modal) .scen{visibility:hidden}
+.mouths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:24px}
+.mouthc{text-align:left;border:1px solid rgba(143,179,174,.3);border-radius:18px;background:rgba(4,19,22,.65);padding:16px;color:#E6F2EE;display:flex;flex-direction:column;gap:12px;min-width:0}
+.mouthc:hover{border-color:#C8F560}
+/* cada link é uma entrada: o canal enche com os envios usados; âmbar perto de vencer ou de lotar; cheio, o portão fecha */
+.entrada{--c:#C8F560;position:relative;display:block;height:46px;margin-right:4px}
+.entrada.perto{--c:#FFC266}
+.entrada:before{content:'';position:absolute;left:0;right:14px;top:9px;bottom:9px;border-radius:9px 0 0 9px;background:#10343A;border:1px solid #2A5258;border-right:0}
+.enche{position:absolute;left:1px;top:10px;bottom:10px;min-width:8px;max-width:calc(100% - 15px);border-radius:8px 0 0 8px;background:repeating-linear-gradient(90deg,var(--c) 0 14px,color-mix(in srgb,var(--c) 72%,#071A1E) 14px 22px)}
+@media (prefers-reduced-motion:no-preference){.mouthc:hover .enche,.mouthc:focus-visible .enche{animation:entra 1s linear 3}}
+@keyframes entra{to{background-position:22px 0}}
+.porta{position:absolute;right:2px;top:0;bottom:0;width:10px}
+.porta i,.porta u{position:absolute;left:0;right:0;height:11px;border-radius:6px;background:var(--c);text-decoration:none}
+.porta i{top:0}.porta u{bottom:0}
+.entrada.cheia .porta i,.entrada.cheia .porta u{height:23px}
+.usados{font:700 26px/1 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}
+.avisa{color:#FFC266;font-weight:600}
+.lk{grid-template-columns:minmax(170px,1.5fr) 120px minmax(110px,1fr) 110px 130px 90px}
+.lk .sob{display:none}
+.vista{border-radius:16px;overflow:hidden;border:1px solid #B9C9C4;background:#fff}
+.vista b.faixa{display:block;background:#071A1E;color:#CFE3DE;padding:8px 14px;font-size:14px}
+.vista>div{padding:14px;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.vista .falta{color:#4A6366}
+.sep{border:0;border-top:1px solid #CBD8D4;margin:4px 0;width:100%}
+@media(max-width:980px){.lk{grid-template-columns:1fr auto}.lk>.hide-md{display:none}.tr.th.lk{display:none}.lk .sob{display:block;font-size:14px}}
+@media (min-width:641px){.app .scen,.scen{left:8px;right:auto;bottom:14px;align-items:flex-start}.scen-btn{width:76px;padding:4px 0}}
+</style>
+</helmet>
+<dc-import name="Guarda" hint-size="0px,0px"></dc-import>
+<dc-import name="Base" tela="Links" hint-size="0px,0px"></dc-import>
+<sc-if value="{{pronto}}" hint-placeholder-val="{{true}}">
+<div class="app">
+<div class="railw"><dc-import name="Rail" active="ingestao" hint-size="92px,100%"></dc-import></div>
+<div class="col"><dc-import name="Topo" hint-size="100%,74px"></dc-import>
+<main>
+  <dc-import name="Abas" sec="arquivos:links" hint-size="100%,44px"></dc-import>
+  <section class="stage" aria-labelledby="t">
+    <div class="row"><h1 id="t" class="h1" style="flex:1 1 300px">{{headline}}</h1><sc-if value="{{normal}}" hint-placeholder-val="{{true}}"><button class="btn lime" onClick="{{criarAbrir}}">Criar link</button></sc-if></div>
+    <sc-if value="{{showCards}}" hint-placeholder-val="{{false}}">
+      <div class="mouths">
+        <sc-for list="{{cards}}" as="c" hint-placeholder-count="3"><button class="mouthc lift" onClick="{{c.open}}">
+          <span style="min-width:0;overflow-wrap:anywhere"><b style="display:block;font-size:17px">{{c.name}}</b><span class="dim">{{c.quem}}</span></span>
+          <span class="{{c.entrada}}" aria-hidden="true"><span class="enche" style="{{c.fill}}"></span><span class="porta"><i></i><u></u></span></span>
+          <span class="row" style="justify-content:space-between"><span><b class="usados">{{c.used}}</b> de {{c.max}} envios</span><span class="{{c.leftC}}">{{c.left}}</span></span>
+        </button></sc-for>
+      </div>
+    </sc-if>
+    <sc-if value="{{loading}}" hint-placeholder-val="{{false}}"><div class="mouths" aria-busy="true"><div class="skel" style="height:140px"></div><div class="skel" style="height:140px"></div><div class="skel" style="height:140px"></div></div></sc-if>
+    <sc-if value="{{empty}}" hint-placeholder-val="{{false}}"><div class="stack" style="margin-top:22px;align-items:flex-start"><p class="dim" style="margin:0;max-width:520px">Um link deixa alguém de fora entregar arquivos sem criar conta. A pessoa só envia; tudo passa pelo antivírus e pelas regras.</p><button class="btn lime" onClick="{{criarAbrir}}">Criar o primeiro link</button></div></sc-if>
+    <sc-if value="{{failed}}" hint-placeholder-val="{{false}}"><div class="note bad" style="margin-top:20px"><b>Não carregamos os links.</b> Quem já tem um link continua conseguindo enviar.<br><button class="btn ink" style="margin-top:10px" onClick="{{retry}}">Tentar de novo</button></div></sc-if>
+  </section>
+
+  <sc-if value="{{showList}}" hint-placeholder-val="{{false}}"><section class="paper" aria-label="Todos os links">
+    <div class="row" style="padding:14px 16px"><sc-for list="{{filters}}" as="f" hint-placeholder-count="3"><button class="{{f.cls}}" aria-pressed="{{f.sel}}" onClick="{{f.pick}}">{{f.label}}</button></sc-for><button class="btn sm line push" onClick="{{abrirCli}}">Pela CLI</button></div>
+    <div role="table" aria-label="Links de envio">
+      <div role="row" class="tr th lk"><span role="columnheader">Nome do pedido</span><span role="columnheader">Situação</span><span role="columnheader">Conjunto</span><span role="columnheader">Envios</span><span role="columnheader">Criado por</span><span></span></div>
+      <sc-for list="{{rows}}" as="r" hint-placeholder-count="3"><div role="row" class="tr lk"><div role="cell"><button class="name" style="font-family:inherit;font-size:16px;font-weight:600" onClick="{{r.open}}">{{r.name}}</button><span class="sob dim">{{r.sob}}</span></div><span role="cell"><span class="{{r.tag}}">{{r.status}}</span></span><span role="cell" class="hide-md mono">{{r.set}}</span><span role="cell" class="hide-md mono">{{r.usage}}</span><span role="cell" class="hide-md">{{r.by}}</span><button class="btn sm line hide-md" aria-label="{{r.aria}}" onClick="{{r.open}}">Abrir</button></div></sc-for>
+    </div>
+    <sc-if value="{{noRows}}" hint-placeholder-val="{{false}}"><p style="padding:20px;text-align:center">Nenhum link nesta situação.</p></sc-if>
+  </section></sc-if>
+  <p class="dim" style="margin:0">Dados fictícios.</p>
+</main>
+</div>
+
+<sc-if value="{{isDrawer}}" hint-placeholder-val="{{false}}"><div class="overlay side"><aside class="drawer" role="dialog" aria-modal="true" aria-label="Detalhe do link">
+  <div class="row"><span class="{{l.tag}}">{{l.status}}</span><button class="x push" onClick="{{close}}" aria-label="Fechar">✕</button></div>
+  <h2 class="h2">{{l.name}}</h2>
+  <sc-if value="{{l.active}}" hint-placeholder-val="{{false}}">
+    <div class="row"><button class="btn lime" onClick="{{copiar}}">{{copiarT}}</button><a class="btn line" href="{{l.fora}}">Ver como quem recebe</a></div>
+    <sc-if value="{{l.temEnd}}" hint-placeholder-val="{{false}}"><pre class="code">{{l.endereco}}</pre></sc-if>
+    <p class="dim" style="margin:0">Cada cópia fica registrada na auditoria.</p>
+  </sc-if>
+  <sc-if value="{{l.inactive}}" hint-placeholder-val="{{false}}">
+    <p class="note" style="margin:0">Quem abre este link lê só: “{{l.invalido}}”</p>
+    <button class="btn ink" style="align-self:flex-start" onClick="{{igual}}">Criar outro com os mesmos textos</button>
+  </sc-if>
+  <dl class="kv"><dt>Quem pede</dt><dd>{{l.quemPede}}</dd><dt>Contato</dt><dd>{{l.contatoT}}</dd><dt>Conjunto</dt><dd>{{l.set}}</dd><dt>Vence</dt><dd>{{l.expires}}</dd><dt>Envios</dt><dd>{{l.usage}}</dd><dt>Volume</dt><dd>{{l.bytes}}</dd><dt>Tipos aceitos</dt><dd>{{l.types}}</dd><dt>Criado por</dt><dd>{{l.by}}</dd></dl>
+  <h3 class="h3">O que chegou por aqui</h3>
+  <sc-if value="{{l.hasSub}}" hint-placeholder-val="{{false}}"><div class="stack" style="gap:0"><sc-for list="{{l.subs}}" as="u" hint-placeholder-count="2"><div class="row" style="border-top:1px solid #E2EAE7;padding:10px 0"><a class="mono" style="overflow-wrap:anywhere;min-width:0" href="{{u.href}}">{{u.file}}</a><span class="dim mono">{{u.hora}}</span><span class="{{u.tag}} push">{{u.state}}</span></div></sc-for></div></sc-if>
+  <span class="dim">{{l.subsNota}}</span>
+  <sc-if value="{{l.active}}" hint-placeholder-val="{{false}}"><div class="stack" style="margin-top:auto"><hr class="sep">
+    <sc-if value="{{canManage}}" hint-placeholder-val="{{false}}"><div class="row"><button class="btn line" onClick="{{rotate}}">Trocar o endereço</button><button class="btn line" style="color:#8A1F12" onClick="{{revoke}}">Revogar link</button></div></sc-if>
+    <sc-if value="{{cannot}}" hint-placeholder-val="{{false}}"><p class="note">Trocar ou revogar: {{l.by}}, que criou o link, ou um Revisor ou acima.</p></sc-if>
+  </div></sc-if>
+</aside></div></sc-if>
+
+<sc-if value="{{isCreate}}" hint-placeholder-val="{{false}}"><div class="overlay side"><aside class="drawer" role="dialog" aria-modal="true" aria-label="Criar link">
+  <div class="row" style="flex-wrap:nowrap"><h2 class="h2">Novo link de envio</h2><button class="x push" onClick="{{close}}" aria-label="Fechar">✕</button></div>
+  <p class="note info">{{publico}}</p>
+  <div class="field"><label for="ln">Nome do pedido</label><input id="ln" class="inp" maxlength="80" placeholder="Ex.: Vendas de dezembro" value="{{name}}" onInput="{{setName}}"><sc-if value="{{e.name}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{e.name}}</p></sc-if></div>
+  <div class="field"><label for="lq">Quem está pedindo</label><input id="lq" class="inp" maxlength="80" placeholder="Ex.: Operação das filiais" value="{{quem}}" onInput="{{setQuem}}"><sc-if value="{{e.quem}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{e.quem}}</p></sc-if></div>
+  <div class="field"><label for="lc">Contato (opcional)</label><input id="lc" class="inp" maxlength="80" placeholder="Ex.: ramal 1234" value="{{contato}}" onInput="{{setContato}}"><sc-if value="{{e.contato}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{e.contato}}</p></sc-if></div>
+  <div class="vista" role="group" aria-label="Como a pessoa de fora vai ler"><b class="faixa">Como a pessoa de fora vai ler</b><div><span class="dim">Rede Aurora pede</span><b class="{{pv.nomeC}}" style="font:700 20px/1.2 'Bricolage Grotesque',sans-serif">{{pv.nome}}</b><span class="{{pv.quemC}}">Quem pede: {{pv.quem}}</span><sc-if value="{{pv.temContato}}" hint-placeholder-val="{{false}}"><span>Contato: {{pv.contato}}</span></sc-if></div></div>
+  <hr class="sep">
+  <div class="field" role="group" aria-labelledby="lcj"><b id="lcj">Conjunto de destino</b><span class="dim">Só vocês veem. A pessoa de fora não.</span><div class="row" style="gap:8px"><sc-for list="{{dsets}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" aria-pressed="{{o.sel}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div><sc-if value="{{e.set}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{e.set}}</p></sc-if></div>
+  <sc-if value="{{hasContract}}" hint-placeholder-val="{{false}}"><p class="note hold"><b>Este conjunto tem contrato.</b> Acima de 50 MB o envio fica retido, e ninguém pode liberar. Peça em partes.</p></sc-if>
+  <div class="field" role="group" aria-label="Vale por"><b>Vale por</b><div class="row"><sc-for list="{{terms}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" aria-pressed="{{o.sel}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div></div>
+  <div class="field" role="group" aria-label="Tipos aceitos"><b>Tipos aceitos</b><div class="row"><sc-for list="{{kinds}}" as="o" hint-placeholder-count="3"><button class="{{o.cls}}" aria-pressed="{{o.sel}}" onClick="{{o.pick}}">{{o.label}}</button></sc-for></div><sc-if value="{{e.kinds}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{e.kinds}}</p></sc-if></div>
+  <div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div class="field" style="flex:1"><label for="mx">Máximo de envios</label><input id="mx" class="inp mono" inputmode="numeric" value="{{max}}" onInput="{{setMax}}"><sc-if value="{{e.max}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{e.max}}</p></sc-if></div><div class="field" style="flex:1"><label for="mb">Total em MB</label><input id="mb" class="inp mono" inputmode="numeric" value="{{mb}}" onInput="{{setMb}}"><sc-if value="{{e.mb}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{e.mb}}</p></sc-if></div></div>
+  <sc-if value="{{hasErr}}" hint-placeholder-val="{{false}}"><p class="err" role="alert">{{err}}</p></sc-if>
+  <span class="dim" role="status">{{faltaT}}</span>
+  <button class="{{makeCls}}" onClick="{{make}}">Criar link</button>
+</aside></div></sc-if>
+
+<sc-if value="{{isReady}}" hint-placeholder-val="{{false}}"><div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="Link pronto">
+  <div class="row" style="flex-wrap:nowrap"><h2 class="h2">{{readyT}}</h2><button class="x push" onClick="{{close}}" aria-label="Fechar">✕</button></div>
+  <pre class="code" style="color:#C8F560">{{addr}}</pre>
+  <p style="margin:0">Quem tiver o endereço só envia. Não vê nem baixa nada do que já chegou.</p>
+  <button class="btn lime" onClick="{{copyLink}}">{{copyLabel}}</button>
+  <button class="btn line" onClick="{{copyMsg}}">{{msgLabel}}</button>
+  <a class="btn line" href="{{foraHref}}">Ver como quem recebe</a>
+</div></div></sc-if>
+
+<sc-if value="{{isCli}}" hint-placeholder-val="{{false}}"><div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="Criar link pela CLI">
+  <div class="row" style="flex-wrap:nowrap"><h2 class="h2">Criar link pela CLI</h2><button class="x push" onClick="{{close}}" aria-label="Fechar">✕</button></div>
+  <pre class="code">{{cli}}</pre><button class="btn ink" onClick="{{copyApi}}">Copiar comando</button>
+</div></div></sc-if>
+
+<sc-if value="{{isConfirm}}" hint-placeholder-val="{{false}}"><div class="overlay"><div class="modal" role="alertdialog" aria-modal="true" aria-label="{{c.title}}">
+  <h2 class="h2">{{c.title}}</h2>
+  <p class="note {{c.tone}}">{{c.text}}</p>
+  <div class="row" style="justify-content:flex-end"><button class="btn line" onClick="{{c.back}}">Voltar</button><button class="{{c.cls}}" onClick="{{c.go}}">{{c.btn}}</button></div>
+</div></div></sc-if>
+<sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}"><div role="status" class="toast">{{toast}}</div></sc-if>
+<div class="scen">
+  <sc-if value="{{scOpen}}" hint-placeholder-val="{{false}}"><div class="scen-pop" role="group" aria-label="Estados desta tela"><b>Ver esta tela como</b><sc-for list="{{scens}}" as="x" hint-placeholder-count="4"><button class="{{x.cls}}" aria-pressed="{{x.on}}" onClick="{{x.pick}}">{{x.label}}</button></sc-for></div></sc-if>
+  <button class="scen-btn" onClick="{{toggleScen}}" aria-expanded="{{scOpen}}">Protótipo: estados</button>
+</div>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1150}}'>
+class Component extends DCLogic {
+flash(t,extra){this.setState({modal:null,toast:t,...(extra||{})});clearTimeout(this._t);this._t=setTimeout(()=>this.setState({toast:''}),3600);}
+open(modal,extra){return()=>this.setState({modal,scOpen:false,err:'',...(extra||{})});}
+set(o){return()=>this.setState(o);}
+field(k){return(e)=>this.setState({[k]:e.target.value,err:''});}
+// diz "copiado" só quando copiou
+copy(text,msg,extra){const nao=()=>this.flash('Não deu para copiar. Selecione o texto na tela.',extra);try{navigator.clipboard.writeText(text).then(()=>this.flash(msg,extra),nao);}catch(e){nao();}}
+componentDidMount(){this._k=(e)=>{if(e.key==='Escape')this.setState({modal:null,scOpen:false,pop:null});};window.addEventListener('keydown',this._k);if(this.liga)this.liga();}
+componentWillUnmount(){window.removeEventListener('keydown',this._k);clearTimeout(this._t);clearInterval(this._i);}
+renderVals(){const sg=window.sg;if(!sg){(window.sgEspera=window.sgEspera||[]).push(this);return {};}return sg.porta(this,'Links')?{...this.tela(sg),pronto:true}:{};}
+tela(sg){
+const s=this.state,cur=s.sc||this.scens[0][0];
+return {...this.vals(sg,s,cur),toast:s.toast||'',hasToast:!!s.toast,scOpen:!!s.scOpen,toggleScen:()=>this.setState({scOpen:!s.scOpen}),close:this.set({modal:null}),
+scens:this.scens.map(x=>({label:x[1],on:x[0]===cur,cls:x[0]===cur?'on':'',pick:()=>this.setState({sc:x[0],modal:null,scOpen:false,toast:'',...(this.aoTrocar?this.aoTrocar(x[0]):{})})}))};
+}
+scens=[['normal','Com links'],['limite','Limite de links atingido'],['vazio','Nenhum link'],['carregando','Carregando'],['erro','Erro']];
+VAZIO={name:'',quem:'',contato:'',set:null,term:'7 dias',max:'20',mb:'500',kinds:['CSV','XLSX','Parquet'],e:{}};
+state={f:'Ativos',id:'',modal:null,addr:'',copied:'',err:'',...this.VAZIO};
+CLI='sg links create --name "Vendas de dezembro" --requested-by "Operação das filiais" --dataset vendas_filiais --ttl-days 7';
+abrir(sg){const l=sg.q('id'),c=sg.q('conj')||sg.q('c');if(sg.q('novo'))return {modal:'create',set:c&&sg.conjunto(c)?c:null};return l&&sg.link(l)?{modal:'drawer',id:sg.link(l).id,f:sg.link(l).sit==='ativo'?'Ativos':'Todos'}:null;}
+val(k,msg){return (e)=>this.setState({[k]:e.target.value,err:'',e:{...this.state.e,[k]:''}});}
+// o que falta ou está errado, campo a campo
+confere(s){const e={},web=/(https?:|www\.|:\/\/)/i,inv=/[\u200b-\u200f\u202a-\u202e\u2060\ufeff\r\n]/;
+if(!s.name.trim())e.name='Escreva o nome do pedido.';if(!s.quem.trim())e.quem='Diga quem está pedindo.';
+[['name',s.name],['quem',s.quem],['contato',s.contato]].forEach(x=>{if(web.test(x[1]))e[x[0]]='Sem endereço de site: este texto é público.';else if(inv.test(x[1]))e[x[0]]='Use uma linha só, sem caractere invisível.';});
+if(s.set===null)e.set='Escolha o conjunto, ou marque “Sem conjunto”.';
+if(!(/^\d+$/.test(s.max)&&+s.max>=1&&+s.max<=500))e.max='De 1 a 500.';if(!(/^\d+$/.test(s.mb)&&+s.mb>=1&&+s.mb<=2000))e.mb='De 1 a 2000.';if(!s.kinds.length)e.kinds='Escolha ao menos um tipo.';return e;}
+vals(sg,s,sc){
+const T={ativo:'Ativo',vencido:'Vencido',revogado:'Revogado'},est=sc==='vazio'?[]:sg.links();
+const all=est.map(l=>{const subs=sg.arquivos().filter(a=>a.link===l.id);return {id:l.id,name:l.nome,set:l.conj||'Sem conjunto',used:l.usado,usage:l.usado+' de '+l.max,max:l.max,bytes:String(l.mbUsado).replace('.',',')+' de '+l.mb+' MB',expires:l.vence+(l.falta?', '+l.falta.replace('vence ',''):''),left:l.falta,quem:l.quem,quemPede:l.quem,contato:l.contato,contatoT:l.contato||'não informado',by:sg.nome(l.por),mine:l.por===sg.eu.id,types:l.tipos,sit:l.sit,status:T[l.sit],active:l.sit==='ativo',inactive:l.sit!=='ativo',tag:'tag '+(l.sit==='ativo'?'ok':l.sit==='revogado'?'bad':''),endereco:sg.enderecoDoLink(l),fora:sg.url('EnvioPublico',{k:l.chave}),invalido:sg.TEXTOS.linkInvalido,
+hasSub:!!subs.length,subs:subs.map(a=>({file:a.nome,hora:sg.hora(a.hora),state:sg.sit(a)[0],tag:'tag '+sg.sit(a)[1],href:sg.destinoDe(a.id)})),subsNota:l.usado>subs.length?(subs.length?'A demonstração lista '+subs.length+' dos '+l.usado+' envios.':'A demonstração não lista os '+l.usado+' envios deste link.'):subs.length?'':'Nada chegou por este link ainda.'};});
+const active=all.filter(l=>l.active),normal=sc==='normal'||sc==='limite',l=all.find(x=>x.id===s.id)||all[0]||{subs:[]};
+const abrir=x=>this.open('drawer',{id:x.id,copied:''}),list=all.filter(x=>s.f==='Todos'||(s.f==='Ativos')===x.active);
+const e=s.e||{},faltam=this.confere(s),nf=[faltam.name&&'nome do pedido',faltam.quem&&'quem está pedindo',faltam.set&&'conjunto'].filter(Boolean);
+const chip=(k,v,label)=>({label:label||v,sel:s[k]===v,cls:'chip'+(k==='set'&&v?' mono-c':'')+(s[k]===v?' on':''),pick:this.set({[k]:v,err:'',e:{...e,[k]:''}})});
+const criar=sc==='limite'?this.open('limit'):this.open('create',this.VAZIO);
+const grava=(marca,texto)=>()=>{const r=sg.copiarLink(s.id);if(!r.ok)return this.setState({err:r.erro});const ok=()=>this.setState({copied:marca}),nao=()=>this.setState({copied:marca+'-nao'});try{navigator.clipboard.writeText(texto?texto(r):r.endereco).then(ok,nao);}catch(x){nao();}};
+const rot=(m,t)=>s.copied===m?'Copiado e registrado':s.copied===m+'-nao'?'Não copiou: selecione o endereço':t;
+const volta=this.set({modal:'drawer'});
+const conf={rotate:{title:'Trocar o endereço?',tone:'hold',text:'O endereço atual para de funcionar na hora. Envie o novo para quem precisa.',btn:'Trocar',cls:'btn ink',back:volta,go:()=>{const r=sg.trocarLink(l.id);if(r.ok)this.setState({modal:'ready',addr:r.endereco,id:l.id,copied:'',trocou:true});else this.flash(r.erro);}},
+revoke:{title:'Revogar “'+l.name+'”?',tone:'bad',text:'Ninguém mais envia por ele, e não dá para reativar. O que já chegou continua onde está.',btn:'Revogar',cls:'btn danger',back:volta,go:()=>{const r=sg.revogarLink(l.id);this.flash(r.ok?'Link revogado e registrado na auditoria':r.erro);}},
+limit:{title:'Limite de links ativos',tone:'hold',text:'A organização tem 10 de 10 links ativos. Revogue um que não usa mais para criar outro.',btn:'Ver os ativos',cls:'btn ink',back:this.set({modal:null}),go:this.set({modal:null,f:'Ativos'})}}[s.modal];
+const el=sg.link(s.id)||{};
+return {
+headline:sc==='carregando'?'Procurando os links...':sc==='erro'?'Sem resposta agora.':active.length?active.length+(active.length===1?' link recebe':' links recebem')+' arquivos de fora.':'Nenhum link recebe arquivos de fora.',
+normal,criarAbrir:criar,showCards:normal&&active.length>0,loading:sc==='carregando',empty:sc==='vazio',failed:sc==='erro',showList:normal,retry:this.set({sc:'normal'}),
+cards:active.map(x=>{const d=/(\d+) dias?/.exec(x.left||''),vence=!!d&&+d[1]<=2||/hora/.test(x.left||''),lota=x.used/x.max>=.85;return {...x,open:abrir(x),entrada:'entrada'+(vence||lota?' perto':'')+(x.used>=x.max?' cheia':''),fill:'width:'+Math.round(Math.min(1,x.used/x.max)*100)+'%',leftC:vence?'avisa':'dim'};}),
+filters:['Ativos','Vencidos e revogados','Todos'].map(v=>chip('f',v)),rows:list.map(x=>({...x,open:abrir(x),aria:'Abrir o link '+x.name,sob:x.usage+' envios · '+x.set})),noRows:!list.length,
+abrirCli:this.open('cli'),isCli:s.modal==='cli',cli:this.CLI,copyApi:()=>this.copy(this.CLI,'Comando copiado'),
+isDrawer:s.modal==='drawer'&&!!l.id,l:{...l,temEnd:/^end/.test(s.copied)},copiar:grava('end'),copiarT:rot('end','Copiar endereço'),canManage:!!(l.mine||sg.eu.decide),cannot:!l.mine&&!sg.eu.decide,rotate:this.open('rotate'),revoke:this.open('revoke'),
+igual:()=>this.setState({...this.VAZIO,modal:'create',name:l.name,quem:l.quem,contato:l.contato,kinds:l.types.split(', ')}),
+isCreate:s.modal==='create',name:s.name,setName:this.val('name'),quem:s.quem,setQuem:this.val('quem'),contato:s.contato,setContato:this.val('contato'),max:s.max,setMax:this.val('max'),mb:s.mb,setMb:this.val('mb'),publico:sg.TEXTOS.linkPublico,e,
+pv:{nome:s.name.trim()||'nome do pedido',nomeC:s.name.trim()?'':'falta',quem:s.quem.trim()||'ainda sem texto',quemC:s.quem.trim()?'':'falta',temContato:!!s.contato.trim(),contato:s.contato.trim()},
+dsets:[...sg.conjuntos().map(c=>chip('set',c.nome)),chip('set','','Sem conjunto')],terms:['24 horas','7 dias','30 dias'].map(v=>chip('term',v)),
+kinds:['CSV','XLSX','Parquet','JSON','PDF','DOCX','ZIP'].map(k=>({label:k,sel:s.kinds.includes(k),cls:'chip'+(s.kinds.includes(k)?' on':''),pick:this.set({kinds:s.kinds.includes(k)?s.kinds.filter(x=>x!==k):[...s.kinds,k],e:{...e,kinds:''}})})),
+hasContract:!!(s.set&&(sg.conjunto(s.set)||{}).contrato),err:s.err,hasErr:!!s.err,
+faltaT:nf.length?'Falta: '+nf.join(', ').replace(/, ([^,]*)$/,' e $1')+'.':'',makeCls:'btn '+(Object.keys(faltam).length?'falta':'ink'),
+make:()=>{const k=Object.keys(faltam);if(k.length){this.setState({e:faltam});const alvo={name:'#ln',quem:'#lq',contato:'#lc',max:'#mx',mb:'#mb'}[k[0]];const x=alvo?document.querySelector(alvo):document.querySelector(k[0]==='set'?'[aria-labelledby=lcj] .chip':'[aria-label="Tipos aceitos"] .chip');if(x)x.focus();return;}
+const r=sg.criarLink({nome:s.name,quem:s.quem,contato:s.contato.trim(),conj:s.set,dias:{'24 horas':1,'7 dias':7,'30 dias':30}[s.term],max:s.max,mb:s.mb,tipos:s.kinds.join(', ')});if(!r.ok)return this.setState({err:r.erro});
+this.setState({modal:'ready',addr:sg.enderecoDoLink(r.l),id:r.id,copied:'',trocou:false,f:'Ativos'});},
+isReady:s.modal==='ready',readyT:s.trocou?'Endereço novo':'Link pronto',addr:s.addr,copyLink:grava('end'),copyLabel:rot('end','Copiar endereço'),copyMsg:grava('msg',r=>'Olá! '+el.quem+' pede: '+el.nome+'. Envie por este endereço, sem criar conta: '+r.endereco),msgLabel:rot('msg','Copiar com uma mensagem pronta'),foraHref:sg.url('EnvioPublico',{k:el.chave}),
+isConfirm:!!conf,c:conf||{}
+};
+}
+}
+</script>
+</body>
+</html>

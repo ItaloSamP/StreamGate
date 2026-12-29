@@ -8,7 +8,8 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
-import { DashboardSurface } from '@/features/dashboard/components/dashboard-surface'
+import '@/features/dashboard/components/dashboard-surface.css'
+import { WorkspaceOverview } from '@/features/dashboard/components/workspace-overview'
 import { SectionLabel, ShellPanel, StreamGateMark } from '@/shared/components/app/brand'
 import { Button } from '@/shared/components/ui/button'
 
@@ -55,8 +56,7 @@ export function LandingPage() {
   return (
     <main className="min-h-screen overflow-hidden bg-background text-foreground">
       <div className="relative isolate">
-        <div className="pointer-events-none absolute inset-x-0 top-0 h-[640px] bg-[radial-gradient(circle_at_top_left,rgba(77,157,224,0.18),transparent_32%),radial-gradient(circle_at_65%_10%,rgba(60,207,207,0.12),transparent_28%)]" />
-        <div className="pointer-events-none absolute inset-0 opacity-40 panel-grid" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-[640px] bg-[radial-gradient(circle_at_top_left,rgba(127,200,188,0.18),transparent_32%),radial-gradient(circle_at_65%_10%,rgba(127,200,188,0.12),transparent_28%)]" />
 
         <header className="sticky top-0 z-20 border-b border-white/8 bg-black/40 backdrop-blur-xl">
           <div className="mx-auto flex max-w-[1440px] items-center gap-6 px-6 py-4 lg:px-8">
@@ -66,7 +66,7 @@ export function LandingPage() {
                 <div className="text-sm font-bold tracking-[-0.03em]">
                   Stream<span className="font-normal text-[var(--text-dim)]">Gate</span>
                 </div>
-                <div className="text-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-faint)]">
+                <div className="text-mono text-[13px] text-[var(--text-faint)]">
                   data operations platform
                 </div>
               </div>
@@ -98,7 +98,7 @@ export function LandingPage() {
         <section className="mx-auto max-w-[1440px] px-6 pb-18 pt-14 lg:px-8 lg:pb-20 lg:pt-18">
           <div className="max-w-4xl">
             <SectionLabel>Plataforma para operacao de dados</SectionLabel>
-            <h1 className="mt-6 max-w-[11ch] text-5xl font-semibold leading-none tracking-[-0.08em] sm:text-6xl lg:text-7xl">
+            <h1 className="mt-6 max-w-[11ch] text-5xl font-semibold leading-none tracking-[-0.03em] sm:text-6xl lg:text-7xl">
               Visualize, controle e opere seus pipelines de dados.
             </h1>
             <p className="mt-6 max-w-2xl text-base leading-8 text-[var(--text-dim)] sm:text-lg">
@@ -142,7 +142,7 @@ export function LandingPage() {
           </div>
 
           <div className="relative mt-12">
-            <div className="pointer-events-none absolute inset-x-14 top-1/2 h-24 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(77,157,224,0.18),transparent_70%)] blur-3xl" />
+            <div className="pointer-events-none absolute inset-x-14 top-1/2 h-24 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(127,200,188,0.18),transparent_70%)] blur-3xl" />
 
             <div className="flex items-center justify-between gap-3 px-1">
               <div className="text-sm text-[var(--text-dim)]">
@@ -154,15 +154,15 @@ export function LandingPage() {
               </div>
             </div>
 
-            <div className="relative mt-4 overflow-hidden rounded-[28px] border border-white/8 bg-[linear-gradient(180deg,rgba(18,18,18,0.98),rgba(10,10,10,0.96))] p-2 sm:p-3">
-              <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-18 bg-[linear-gradient(90deg,rgba(10,10,10,0.96),rgba(10,10,10,0))]" />
-              <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-18 bg-[linear-gradient(270deg,rgba(10,10,10,0.96),rgba(10,10,10,0))]" />
-              <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-12 bg-[linear-gradient(180deg,rgba(10,10,10,0.42),rgba(10,10,10,0))]" />
+            <div className="relative mt-4 overflow-hidden rounded-[28px] border border-white/8 bg-[linear-gradient(180deg,rgba(14,40,46,0.98),rgba(4,19,22,0.96))] p-2 sm:p-3">
+              <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-18 bg-[linear-gradient(90deg,rgba(4,19,22,0.96),rgba(4,19,22,0))]" />
+              <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-18 bg-[linear-gradient(270deg,rgba(4,19,22,0.96),rgba(4,19,22,0))]" />
+              <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-12 bg-[linear-gradient(180deg,rgba(4,19,22,0.42),rgba(4,19,22,0))]" />
 
               <div className="relative h-[150px] overflow-hidden rounded-[22px] border border-white/8 bg-black/30 sm:h-[180px] lg:h-[220px]">
                 <div className="absolute left-1/2 top-1/2 w-[1140px] -translate-x-1/2 -translate-y-[32%] scale-[0.47] sm:w-[1240px] sm:scale-[0.52] lg:w-[1360px] lg:scale-[0.6]">
                   <div className="[mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
-                    <DashboardSurface locked />
+                    <div inert><WorkspaceOverview /></div>
                   </div>
                 </div>
               </div>
@@ -174,7 +174,7 @@ export function LandingPage() {
           <div className="mx-auto max-w-[1440px] px-6 py-16 lg:px-8">
             <div className="max-w-3xl">
               <SectionLabel>O que o produto centraliza</SectionLabel>
-              <h2 className="mt-4 text-4xl font-semibold tracking-[-0.06em] sm:text-5xl">
+              <h2 className="mt-4 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
                 Uma camada operacional para quem depende de pipelines saudaveis.
               </h2>
             </div>
@@ -188,7 +188,7 @@ export function LandingPage() {
                     <div className="flex size-12 items-center justify-center rounded-2xl border border-white/10 bg-white/4 text-[var(--signal-teal)]">
                       <Icon className="size-5" />
                     </div>
-                    <h3 className="mt-5 text-2xl font-semibold tracking-[-0.05em]">{block.title}</h3>
+                    <h3 className="mt-5 text-2xl font-semibold tracking-[-0.03em]">{block.title}</h3>
                     <p className="mt-3 text-sm leading-7 text-[var(--text-dim)]">{block.copy}</p>
                   </ShellPanel>
                 )
@@ -200,7 +200,7 @@ export function LandingPage() {
         <section id="resolve" className="mx-auto max-w-[1440px] px-6 py-18 lg:px-8 lg:py-22">
           <div className="max-w-3xl">
             <SectionLabel>O que o StreamGate resolve</SectionLabel>
-            <h2 className="mt-4 text-4xl font-semibold tracking-[-0.06em] sm:text-5xl">
+            <h2 className="mt-4 text-4xl font-semibold tracking-[-0.03em] sm:text-5xl">
               Menos leitura fragmentada, mais decisao com contexto.
             </h2>
           </div>
@@ -212,13 +212,13 @@ export function LandingPage() {
                 className="grid gap-4 rounded-[24px] border border-white/8 bg-[var(--surface-2)] px-5 py-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:px-6"
               >
                 <div>
-                  <div className="text-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-faint)]">
+                  <div className="text-mono text-[13px] text-[var(--text-faint)]">
                     Problema
                   </div>
                   <p className="mt-2 text-base leading-7 text-white">{item.problem}</p>
                 </div>
                 <div>
-                  <div className="text-mono text-[10px] uppercase tracking-[0.18em] text-[var(--text-faint)]">
+                  <div className="text-mono text-[13px] text-[var(--text-faint)]">
                     Como o produto ajuda
                   </div>
                   <p className="mt-2 text-base leading-7 text-[var(--text-dim)]">{item.solution}</p>
@@ -229,11 +229,11 @@ export function LandingPage() {
         </section>
 
         <section id="beneficios" className="mx-auto max-w-[1440px] px-6 pb-20 lg:px-8 lg:pb-28">
-          <ShellPanel className="overflow-hidden bg-[linear-gradient(135deg,rgba(77,157,224,0.13),rgba(10,10,10,0.2)_40%,rgba(60,207,207,0.08))]">
+          <ShellPanel className="overflow-hidden bg-[linear-gradient(135deg,rgba(127,200,188,0.13),rgba(4,19,22,0.2)_40%,rgba(127,200,188,0.08))]">
             <div className="grid gap-8 px-6 py-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:px-8 lg:py-10">
               <div>
                 <SectionLabel>O que empresas ganham</SectionLabel>
-                <h2 className="mt-4 max-w-[16ch] text-3xl font-semibold tracking-[-0.06em] sm:text-4xl">
+                <h2 className="mt-4 max-w-[16ch] text-3xl font-semibold tracking-[-0.03em] sm:text-4xl">
                   Um produto mais claro para operar dados com menos atrito.
                 </h2>
                 <div className="mt-6 flex flex-col gap-3">
