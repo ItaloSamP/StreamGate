@@ -1,5 +1,3 @@
-require "net/http"
-
 module Notifications
   class DispatchPendingService < ApplicationService
     def initialize(limit: 25)
@@ -23,28 +21,27 @@ module Notifications
       when "webhook"
         post_webhook(delivery)
       end
-    rescue StandardError => error
+    rescue SafeHttp::Error => error
       delivery.schedule_retry!(error: error.message)
+    rescue StandardError => error
+      # Only the class: the message may carry a header, an address or data.
+      delivery.schedule_retry!(error: error.class.name)
     end
 
     def post_webhook(delivery)
       url = delivery.notification_setting.webhook_url
-      raise "missing webhook url" if url.blank?
+      return delivery.schedule_retry!(error: "missing webhook url") if url.blank?
 
-      uri = URI.parse(url)
-      request = Net::HTTP::Post.new(uri)
-      request["Content-Type"] = "application/json"
-      request["X-StreamGate-Signature"] = delivery.signature if delivery.signature.present?
-      request.body = JSON.generate(delivery.payload)
+      headers = { "Content-Type" => "application/json" }
+      headers["X-StreamGate-Signature"] = delivery.signature if delivery.signature.present?
 
-      response = Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 2, read_timeout: 3) do |http|
-        http.request(request)
-      end
+      response = SafeHttp.post(url, body: JSON.generate(delivery.payload), headers: headers, read_body: false,
+                                    connect_timeout: 2, total_timeout: 5)
 
-      if response.is_a?(Net::HTTPSuccess)
-        delivery.update!(status: :delivered, attempts_count: delivery.attempts_count + 1, delivered_at: Time.current, response_status: response.code.to_i)
+      if response.success?
+        delivery.update!(status: :delivered, attempts_count: delivery.attempts_count + 1, delivered_at: Time.current, response_status: response.status)
       else
-        delivery.schedule_retry!(error: "http_#{response.code}")
+        delivery.schedule_retry!(error: "http_#{response.status}")
       end
     end
   end
