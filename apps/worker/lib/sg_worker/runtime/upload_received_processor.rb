@@ -6,6 +6,7 @@ module SgWorker
   module Runtime
     class UploadReceivedProcessor # rubocop:disable Metrics/ClassLength
       OPERATION = "worker.upload_received.consume"
+      QUARANTINE_INSERT_BATCH_SIZE = 500
       AUDIT_ALLOWLIST = %w[
         action
         attempt_id
@@ -132,22 +133,19 @@ module SgWorker
 
         :processed
       rescue TransientProcessingError => e
-        fail_attempt(attempt_id, ids, error_code: "transient_processing_error", error_category: "transient_infra", retryable: true)
-        release_event_reservation(ids)
-        logger.warn("transient processing failure event_id=#{ids && ids[:event_id]} job=#{ids && ids[:job_id]} retry_count=#{retry_count} error=#{e.message}")
+        fail_transient(attempt_id, ids, retry_count, e)
         raise
       rescue FileNotClearedError => e
         refuse_file(attempt_id, ids, e)
         raise
+      rescue ProcessingLimitError => e
+        fail_limit(attempt_id, ids, e)
+        raise
       rescue TerminalProcessingError => e
-        fail_attempt(attempt_id, ids, error_code: "terminal_processing_error", error_category: "integration", retryable: false)
-        fail_job(ids, error_code: "terminal_processing_error", error_category: "integration")
-        logger.error("terminal processing failure event_id=#{ids && ids[:event_id]} job=#{ids && ids[:job_id]} error=#{e.message}")
+        fail_terminal(attempt_id, ids, e)
         raise
       rescue StandardError => e
-        fail_attempt(attempt_id, ids, error_code: "unexpected_processing_error", error_category: "unexpected", retryable: true)
-        release_event_reservation(ids)
-        logger.error("unexpected processing failure event_id=#{ids && ids[:event_id]} job=#{ids && ids[:job_id]} error=#{e.class.name}")
+        fail_unexpected(attempt_id, ids, e)
         raise TransientProcessingError, "unexpected_processing_error: #{e.class.name}"
       end
 
@@ -234,6 +232,32 @@ module SgWorker
         logger.error("file refused without clean verdict event_id=#{ids[:event_id]} job=#{ids[:job_id]} error=#{error.message}")
       end
 
+      def fail_limit(attempt_id, ids, error)
+        fail_attempt(attempt_id, ids, error_code: error.message, error_category: "validation", retryable: false)
+        fail_job(ids, error_code: error.message, error_category: "validation")
+        logger.error("processing limit exceeded event_id=#{ids && ids[:event_id]} job=#{ids && ids[:job_id]} error=#{error.message}")
+      end
+
+      def fail_transient(attempt_id, ids, retry_count, error)
+        fail_attempt(attempt_id, ids, error_code: "transient_processing_error", error_category: "transient_infra", retryable: true)
+        release_event_reservation(ids)
+        event_id = ids && ids[:event_id]
+        job_id = ids && ids[:job_id]
+        logger.warn("transient processing failure event_id=#{event_id} job=#{job_id} retry_count=#{retry_count} error=#{error.message}")
+      end
+
+      def fail_terminal(attempt_id, ids, error)
+        fail_attempt(attempt_id, ids, error_code: "terminal_processing_error", error_category: "integration", retryable: false)
+        fail_job(ids, error_code: "terminal_processing_error", error_category: "integration")
+        logger.error("terminal processing failure event_id=#{ids && ids[:event_id]} job=#{ids && ids[:job_id]} error=#{error.message}")
+      end
+
+      def fail_unexpected(attempt_id, ids, error)
+        fail_attempt(attempt_id, ids, error_code: "unexpected_processing_error", error_category: "unexpected", retryable: true)
+        release_event_reservation(ids)
+        logger.error("unexpected processing failure event_id=#{ids && ids[:event_id]} job=#{ids && ids[:job_id]} error=#{error.class.name}")
+      end
+
       def mark_processing!(connection, job_id)
         connection.exec_params("UPDATE jobs SET status = 'processing', updated_at = NOW() WHERE id = $1", [job_id])
         JobSnapshot.sync(connection, job_id)
@@ -310,26 +334,42 @@ module SgWorker
       end
 
       def create_quarantine_records!(connection, ids, batch_id, parse_result)
-        parse_result.invalid_records.each do |record|
-          connection.exec_params(
-            <<~SQL,
-              INSERT INTO quarantine_records
-                (id, job_id, job_batch_id, row_number, code, message, severity, trace_id, payload, created_at, updated_at)
-              VALUES
-                ($1, $2, $3, $4, $5, $6, 'warning', $7, $8::jsonb, NOW(), NOW())
-            SQL
-            [
-              SgWorker::Id.generate("quarantine"),
-              ids[:job_id],
-              batch_id,
-              record[:row_number],
-              record[:code],
-              record[:message],
-              ids[:trace_id],
-              record[:payload].to_json
-            ]
+        return if parse_result.invalid_records.empty?
+
+        parse_result.invalid_records.each_slice(QUARANTINE_INSERT_BATCH_SIZE) do |slice|
+          insert_quarantine_batch!(connection, ids, batch_id, slice)
+        end
+      end
+
+      def insert_quarantine_batch!(connection, ids, batch_id, records)
+        values_sql = []
+        params = []
+
+        records.each_with_index do |record, index|
+          offset = index * 8
+          placeholders = (1..8).map { |position| "$#{offset + position}" }
+          values_sql << "(#{placeholders[0..5].join(", ")}, 'warning', #{placeholders[6]}, #{placeholders[7]}::jsonb, NOW(), NOW())"
+          params.push(
+            SgWorker::Id.generate("quarantine"),
+            ids[:job_id],
+            batch_id,
+            record[:row_number],
+            record[:code],
+            record[:message],
+            ids[:trace_id],
+            record[:payload].to_json
           )
         end
+
+        connection.exec_params(
+          <<~SQL,
+            INSERT INTO quarantine_records
+              (id, job_id, job_batch_id, row_number, code, message, severity, trace_id, payload, created_at, updated_at)
+            VALUES
+              #{values_sql.join(",\n  ")}
+          SQL
+          params
+        )
       end
 
       def load_clickhouse_after_commit(ids, batch_id, parse_result)

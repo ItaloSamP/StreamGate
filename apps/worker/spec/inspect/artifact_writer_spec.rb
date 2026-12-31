@@ -41,6 +41,17 @@ RSpec.describe SgWorker::Runtime::ArtifactWriter do
     expect(connection.artifact_metrics.map { |metric| metric[:status] }).to eq(%w[artifact_generated artifact_generated artifact_generated])
   end
 
+  it "writes a nested record without growing it" do
+    nested = 90.times.reduce(Array.new(1_000, 0)) { |inner, _| [inner] }
+    parse_result.invalid_records = [{ row_number: 1, code: "invalid_record", message: "Registro invalido no arquivo.", payload: nested }]
+    written = []
+    allow(storage_client).to receive(:write_object) { |body:, **| written << body }
+
+    writer.call(connection: connection, ids: ids, batch_id: "batch_fixture", status: "quarantined_with_warnings", parse_result: parse_result)
+
+    expect(written[1].bytesize).to be < JSON.generate(nested).bytesize + 1_000
+  end
+
   it "raises and lets the processor record a non-blocking artifact failure" do
     allow(storage_client).to receive(:write_object).and_raise(StandardError, "storage down")
 

@@ -41,7 +41,7 @@ module SgWorker
         raise
       rescue TerminalProcessingError => e
         record_infected(ids) if e.is_a?(MalwareDetectedError)
-        mark_failed(ids, e.message)
+        mark_failed(ids, e)
         record_warning(ids, code: "public_link_fetch_failed", status: "failed", retry_count: retry_count, message: e.message)
         raise
       end
@@ -125,15 +125,17 @@ module SgWorker
         db_client.with_connection { |connection| ScanVerdict.record(connection, ids, "infected") }
       end
 
-      def mark_failed(ids, message)
+      def mark_failed(ids, error)
+        # The message of a limit error is its code. See errors.rb.
+        code, category = error.is_a?(ProcessingLimitError) ? [error.message, "validation"] : %w[public_link_fetch_failed integration]
         db_client.with_connection do |connection|
           connection.exec_params(
             "UPDATE upload_acquisitions SET status = 'failed', last_error = $1, updated_at = NOW() WHERE id = $2",
-            [message.to_s[0, 1_000], ids[:acquisition_id]]
+            [error.message.to_s[0, 1_000], ids[:acquisition_id]]
           )
           connection.exec_params(
-            "UPDATE jobs SET status = 'failed', error_code = 'public_link_fetch_failed', error_category = 'integration', updated_at = NOW() WHERE id = $1",
-            [ids[:job_id]]
+            "UPDATE jobs SET status = 'failed', error_code = $2, error_category = $3, updated_at = NOW() WHERE id = $1",
+            [ids[:job_id], code, category]
           )
           JobSnapshot.sync(connection, ids[:job_id])
         end

@@ -9,6 +9,11 @@ module SgWorker
     class ClickhouseWarehouseLoader
       class Error < StandardError; end
 
+      # Rows built and sent in one request. A whole file at once takes more memory than the worker has.
+      RECORD_INSERT_BATCH_SIZE = 10_000
+      # Each row writes its column names again, so long names close a request before it has that many rows.
+      RECORD_INSERT_NAME_BYTES = 8 * 1024 * 1024
+
       def initialize(config:, client: nil)
         @config = config
         @client = client || ClickhouseClient.new(config: config)
@@ -74,7 +79,7 @@ module SgWorker
         processed_at = context.fetch("processed_at")
 
         client.insert_json_each_row("streamgate_jobs", [job_row(context, ids, parse_result, processing_latency_ms, processed_at)])
-        client.insert_json_each_row("streamgate_records", record_rows(context, ids, batch_id, parse_result, processing_latency_ms, processed_at))
+        insert_record_rows(context, ids, batch_id, parse_result, processing_latency_ms, processed_at)
       rescue ClickhouseClient::Error => e
         raise Error, e.message
       end
@@ -109,7 +114,7 @@ module SgWorker
         }
 
         client.insert_json_each_row("streamgate_jobs", [job_row(context, ids, parse_result, 0, context.fetch("processed_at"))])
-        client.insert_json_each_row("streamgate_records", record_rows(context, ids, batch.fetch("id"), parse_result, 0, context.fetch("processed_at")))
+        insert_record_rows(context, ids, batch.fetch("id"), parse_result, 0, context.fetch("processed_at"))
       rescue ClickhouseClient::Error => e
         raise Error, e.message
       end
@@ -163,16 +168,27 @@ module SgWorker
         }
       end
 
-      def record_rows(context, ids, batch_id, parse_result, processing_latency_ms, processed_at)
-        valid_rows = Array(parse_result.valid_records).map do |record|
-          payload = record.fetch(:payload, {})
-          record_row(context, ids, batch_id, processed_at, processing_latency_ms, record, "valid", "", payload)
+      def insert_record_rows(context, ids, batch_id, parse_result, processing_latency_ms, processed_at)
+        # Parsed once: parsing the same text for each row takes most of the time of a large load.
+        processed_at = Time.parse(processed_at.to_s) unless processed_at.respond_to?(:utc)
+        records = Enumerator.new do |yielder|
+          Array(parse_result.valid_records).each { |record| yielder << [record, "valid", ""] }
+          Array(parse_result.invalid_records).each { |record| yielder << [record, "invalid", record.fetch(:code, "")] }
         end
-        invalid_rows = Array(parse_result.invalid_records).map do |record|
-          payload = record.fetch(:payload, {})
-          record_row(context, ids, batch_id, processed_at, processing_latency_ms, record, "invalid", record.fetch(:code, ""), payload)
+
+        rows = []
+        name_bytes = 0
+        records.each do |record, status, error_code|
+          row = record_row(context, ids, batch_id, processed_at, processing_latency_ms, record, status, error_code, record.fetch(:payload, {}))
+          rows << row
+          name_bytes += row.fetch(:column_names).sum(&:bytesize)
+          next if rows.size < RECORD_INSERT_BATCH_SIZE && name_bytes < RECORD_INSERT_NAME_BYTES
+
+          client.insert_json_each_row("streamgate_records", rows)
+          rows = []
+          name_bytes = 0
         end
-        valid_rows + invalid_rows
+        client.insert_json_each_row("streamgate_records", rows) unless rows.empty?
       end
 
       def synthetic_records(count, status)

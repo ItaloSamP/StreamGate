@@ -234,6 +234,111 @@ RSpec.describe SgWorker::Runtime::UploadReceivedProcessor do
       expect(db_client.connection.job_status("job_fixture")).to eq("completed")
     end
   end
+
+  describe "processing limit failures" do
+    before do
+      allow(storage_client).to receive(:read_object).and_return("order_id,amount\n1001,42\n1002,84\n")
+      allow(artifact_writer).to receive(:call).and_return([])
+      allow(notifier).to receive(:emit_job_transition)
+    end
+
+    %w[row_limit_exceeded cell_limit_exceeded column_limit_exceeded xlsx_cell_reference_out_of_bounds].each do |reason|
+      it "ends the job as failed with #{reason} instead of leaving it processing" do
+        allow(parser).to receive(:parse).and_raise(SgWorker::ProcessingLimitError, reason)
+
+        expect { processor.process(event, retry_count: 0) }.to raise_error(SgWorker::ProcessingLimitError, reason)
+
+        expect(db_client.connection.job_status("job_fixture")).to eq("failed")
+        expect(db_client.connection.job_error_code("job_fixture")).to eq(reason)
+        expect(db_client.connection.job_error_category("job_fixture")).to eq("validation")
+        expect(db_client.connection.attempt_statuses).to eq(["failed"])
+        expect(artifact_writer).not_to have_received(:call)
+        expect(warehouse_loader).not_to have_received(:call)
+        expect(notifier).to have_received(:emit_job_transition).with(
+          hash_including(ids: hash_including(job_id: "job_fixture"), status: "failed", event_name: "job.failed")
+        )
+      end
+    end
+  end
+
+  describe "failure handling paths" do
+    before do
+      allow(storage_client).to receive(:read_object).and_return("order_id,amount\n1001,42\n1002,84\n")
+      allow(artifact_writer).to receive(:call).and_return([])
+      allow(notifier).to receive(:emit_job_transition)
+    end
+
+    it "releases the event reservation and fails the attempt on transient errors" do
+      allow(parser).to receive(:parse).and_raise(SgWorker::TransientProcessingError, "temporary outage")
+
+      expect { processor.process(event, retry_count: 1) }
+        .to raise_error(SgWorker::TransientProcessingError, "temporary outage")
+
+      expect(db_client.connection.attempt_statuses).to eq(["failed"])
+      expect(db_client.connection.job_status("job_fixture")).to eq("processing")
+
+      allow(parser).to receive(:parse).and_return(parse_result)
+      expect(processor.process(event, retry_count: 2)).to eq(:processed)
+    end
+
+    it "fails the job and attempt on terminal processing errors" do
+      allow(parser).to receive(:parse).and_raise(SgWorker::TerminalProcessingError, "invalid_csv: malformed")
+
+      expect { processor.process(event, retry_count: 0) }
+        .to raise_error(SgWorker::TerminalProcessingError, "invalid_csv: malformed")
+
+      expect(db_client.connection.job_status("job_fixture")).to eq("failed")
+      expect(db_client.connection.job_error_code("job_fixture")).to eq("terminal_processing_error")
+      expect(db_client.connection.job_error_category("job_fixture")).to eq("integration")
+      expect(db_client.connection.attempt_statuses).to eq(["failed"])
+    end
+
+    it "wraps unexpected errors as transient and releases the event reservation" do
+      allow(parser).to receive(:parse).and_raise(RuntimeError, "boom")
+
+      expect { processor.process(event, retry_count: 0) }
+        .to raise_error(SgWorker::TransientProcessingError, "unexpected_processing_error: RuntimeError")
+
+      expect(db_client.connection.attempt_statuses).to eq(["failed"])
+
+      allow(parser).to receive(:parse).and_return(parse_result)
+      expect(processor.process(event, retry_count: 1)).to eq(:processed)
+    end
+  end
+
+  it "inserts quarantined records in batches" do
+    batch_size = described_class::QUARANTINE_INSERT_BATCH_SIZE
+    invalid_records = Array.new(batch_size + 3) do |index|
+      {
+        row_number: index + 2,
+        code: "empty_row",
+        message: "Linha vazia no arquivo.",
+        payload: { "order_id" => "", "amount" => "" }
+      }
+    end
+    quarantined_result = SgWorker::Processing::CsvZipParser::ParseResult.new(
+      input_rows: invalid_records.size,
+      valid_rows: 0,
+      invalid_rows: invalid_records.size,
+      valid_records: [],
+      invalid_records: invalid_records
+    )
+
+    allow(storage_client).to receive(:read_object).and_return("order_id,amount\n1001,42\n1002,84\n")
+    allow(parser).to receive(:parse).and_return(quarantined_result)
+    allow(artifact_writer).to receive(:call).and_return([])
+    allow(notifier).to receive(:emit_job_transition)
+
+    result = processor.process(event, retry_count: 0)
+
+    expect(result).to eq(:processed)
+    expect(db_client.connection.job_status("job_fixture")).to eq("quarantined_with_warnings")
+    expect(db_client.connection.quarantine_inserts.size).to eq(2)
+    expect(db_client.connection.quarantine_inserts[0][:params].size).to eq(batch_size * 8)
+    expect(db_client.connection.quarantine_inserts[1][:params].size).to eq(3 * 8)
+    expect(db_client.connection.quarantine_inserts[1][:sql]).to include("$1, $2, $3, $4, $5, $6, 'warning', $7, $8::jsonb")
+    expect(db_client.connection.quarantine_inserts[1][:sql]).to include("$17, $18, $19, $20, $21, $22, 'warning', $23, $24::jsonb")
+  end
 end
 
 class FakeProcessorDbClient
@@ -249,7 +354,7 @@ class FakeProcessorDbClient
 end
 
 class FakeProcessorConnection
-  attr_reader :audit_events, :metrics, :operational_warnings, :batch_numbers, :expired_artifacts_of
+  attr_reader :audit_events, :metrics, :operational_warnings, :batch_numbers, :expired_artifacts_of, :quarantine_inserts
   attr_writer :scans
 
   def initialize
@@ -268,6 +373,7 @@ class FakeProcessorConnection
     @operational_warnings = []
     @batch_numbers = []
     @expired_artifacts_of = []
+    @quarantine_inserts = []
   end
 
   def mark_duplicate!(event_id)
@@ -280,6 +386,10 @@ class FakeProcessorConnection
 
   def job_error_code(job_id)
     @jobs.fetch(job_id)["error_code"]
+  end
+
+  def job_error_category(job_id)
+    @jobs.fetch(job_id)["error_category"]
   end
 
   def attempt_statuses
@@ -295,6 +405,8 @@ class FakeProcessorConnection
   end
 
   def exec_params(sql, params)
+    return insert_quarantine_records(sql, params) if sql.match?(/INSERT INTO quarantine_records/)
+
     handler = sql_handlers.find { |matcher, _method_name| sql.match?(matcher) }
     if handler
       _matcher, method_name = handler
@@ -319,7 +431,7 @@ class FakeProcessorConnection
       [/SELECT COALESCE\(MAX\(batch_number\), 0\) AS max_batch FROM job_batches/, :select_max_batch],
       [/INSERT INTO job_batches/, :insert_batch],
       [/UPDATE job_artifacts SET status = 'expired'/, :expire_artifacts],
-      [/(INSERT INTO|UPDATE) quarantine_records/, :return_empty_result],
+      [/UPDATE quarantine_records/, :return_empty_result],
       [/UPDATE jobs SET status = \$1, quarantined_records_count = \$2, updated_at = NOW\(\) WHERE id = \$3/, :update_job_status],
       [/UPDATE processing_attempts SET status = 'succeeded'/, :mark_attempt_succeeded],
       [/UPDATE processing_attempts\s+SET status = 'failed'/, :mark_attempt_failed],
@@ -353,7 +465,12 @@ class FakeProcessorConnection
   end
 
   def update_job_failed(params)
-    @jobs.fetch(params[2]).merge!("status" => "failed", "error_code" => params[0])
+    @jobs.fetch(params[2]).merge!("status" => "failed", "error_code" => params[0], "error_category" => params[1])
+    result_rows([])
+  end
+
+  def insert_quarantine_records(sql, params)
+    @quarantine_inserts << { sql: sql, params: params }
     result_rows([])
   end
 

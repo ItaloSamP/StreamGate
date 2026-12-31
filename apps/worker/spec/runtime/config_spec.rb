@@ -7,6 +7,10 @@ RSpec.describe SgWorker::Config do
     expect(described_class.new(env: {}).clamav_enabled).to be(true)
   end
 
+  it "defaults public_link_max_bytes to 100 MB" do
+    expect(described_class.new(env: {}).public_link_max_bytes).to eq(100 * 1024 * 1024)
+  end
+
   ["true", "yes", "", "2"].each do |value|
     it "refuses CLAMAV_ENABLED=#{value.inspect}" do
       expect { described_class.new(env: { "CLAMAV_ENABLED" => value, "WORKER_ENV" => "test" }) }.to raise_error(ArgumentError, /CLAMAV_ENABLED/)

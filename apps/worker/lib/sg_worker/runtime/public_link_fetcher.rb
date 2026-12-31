@@ -6,6 +6,7 @@ require "net/http"
 require "stringio"
 require "tempfile"
 require "uri"
+require_relative "../scan/malware_scanner"
 
 module SgWorker
   module Runtime
@@ -13,6 +14,9 @@ module SgWorker
       HttpResponse = Struct.new(:status, :headers, :body, :final_url, keyword_init: true)
       Result = Struct.new(:content_type, :byte_size, :checksum_sha256, :final_url, :scan_status, keyword_init: true)
 
+      # The antivirus refuses anything larger, so there is no point in downloading it.
+      MAX_BYTES = MalwareScanner::MAX_BYTES
+      CHUNK_SIZE = 64 * 1024
       SAFE_SCHEMES = %w[http https].freeze
       SAFE_PORTS = [80, 443].freeze
       REDIRECT_STATUSES = [301, 302, 303, 307, 308].freeze
@@ -30,9 +34,9 @@ module SgWorker
         IPAddr.new("fe80::/10")
       ].freeze
 
-      def initialize(storage_client:, max_bytes:, resolver: nil, http_client: nil, scanner: nil)
+      def initialize(storage_client:, max_bytes: MAX_BYTES, resolver: nil, http_client: nil, scanner: nil)
         @storage_client = storage_client
-        @max_bytes = max_bytes
+        @max_bytes = [max_bytes.to_i, MAX_BYTES].min
         @resolver = resolver || method(:resolve_host)
         @http_client = http_client || NetHttpClient.new
         @scanner = scanner
@@ -42,15 +46,24 @@ module SgWorker
         validate_public_url!(url)
         head = request_with_redirects(:head, url)
         content_length = header(head.headers, "content-length").to_i
-        raise TerminalProcessingError, "public_link_too_large" if content_length.positive? && content_length > max_bytes
+        raise ProcessingLimitError, "public_link_too_large" if content_length.positive? && content_length > max_bytes
 
-        response = request_with_redirects(:get, head.final_url || url)
-        raise TerminalProcessingError, "public_link_http_status=#{response.status}" unless response.status.to_i.between?(200, 299)
-
-        content_type = normalize_content_type(header(response.headers, "content-type"), response.final_url || head.final_url || url)
         tempfile = Tempfile.new(["streamgate-public-link-", ".bin"], binmode: true)
         digest = Digest::SHA256.new
-        byte_size = stream_body(response.body, tempfile, digest)
+        content_type = nil
+        final_url = nil
+        byte_size = 0
+
+        get_with_redirects(head.final_url || url) do |response|
+          raise TerminalProcessingError, "public_link_http_status=#{response.status}" unless response.status.to_i.between?(200, 299)
+
+          get_content_length = header(response.headers, "content-length").to_i
+          raise ProcessingLimitError, "public_link_too_large" if get_content_length.positive? && get_content_length > max_bytes
+
+          final_url = response.final_url || head.final_url || url
+          content_type = normalize_content_type(header(response.headers, "content-type"), final_url)
+          byte_size = stream_body(response.body, tempfile, digest)
+        end
 
         scan_status = scan_download!(tempfile, content_type)
         tempfile.rewind
@@ -60,7 +73,7 @@ module SgWorker
           content_type: content_type,
           byte_size: byte_size,
           checksum_sha256: digest.hexdigest,
-          final_url: response.final_url || url,
+          final_url: final_url || url,
           scan_status: scan_status
         )
       ensure
@@ -99,6 +112,42 @@ module SgWorker
         end
       end
 
+      def get_with_redirects(url)
+        current_url = url
+        MAX_REDIRECTS.succ.times do |redirect_index|
+          validate_public_url!(current_url)
+          redirect_url = nil
+          result = nil
+
+          call_get(current_url) do |response|
+            response.final_url ||= current_url
+            if REDIRECT_STATUSES.include?(response.status.to_i)
+              location = header(response.headers, "location")
+              raise TerminalProcessingError, "public_link_redirect_missing_location" if location.to_s.empty?
+              raise TerminalProcessingError, "public_link_too_many_redirects" if redirect_index >= MAX_REDIRECTS
+
+              redirect_url = URI.join(current_url, location).to_s
+            else
+              result = yield(response)
+            end
+          end
+
+          return result if redirect_url.nil?
+
+          current_url = redirect_url
+        end
+      end
+
+      def call_get(url, &block)
+        yielded = false
+        yielded_result = nil
+        response = http_client.get(url) do |streamed_response|
+          yielded = true
+          yielded_result = block.call(streamed_response)
+        end
+        yielded ? yielded_result : block.call(response)
+      end
+
       def validate_public_url!(url)
         uri = URI.parse(url.to_s)
         raise TerminalProcessingError, "public_link_url_not_public" unless SAFE_SCHEMES.include?(uri.scheme)
@@ -126,14 +175,26 @@ module SgWorker
 
       def stream_body(body, tempfile, digest)
         byte_size = 0
-        while (chunk = body.read(64 * 1024))
+        each_chunk(body) do |chunk|
+          next if chunk.nil? || chunk.empty?
+
           byte_size += chunk.bytesize
-          raise TerminalProcessingError, "public_link_too_large" if byte_size > max_bytes
+          raise ProcessingLimitError, "public_link_too_large" if byte_size > max_bytes
 
           digest.update(chunk)
           tempfile.write(chunk)
         end
         byte_size
+      end
+
+      def each_chunk(body, &block)
+        if body.respond_to?(:read_body)
+          body.read_body(&block)
+        else
+          while (chunk = body.read(CHUNK_SIZE))
+            yield chunk
+          end
+        end
       end
 
       def normalize_content_type(value, url)
@@ -152,11 +213,30 @@ module SgWorker
           request(url, Net::HTTP::Head)
         end
 
-        def get(url)
+        def get(url, &block)
+          return stream_get(url, &block) if block_given?
+
           request(url, Net::HTTP::Get)
         end
 
         private
+
+        def stream_get(url)
+          uri = URI.parse(url)
+          Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https", open_timeout: 10, read_timeout: 60) do |http|
+            http.request(Net::HTTP::Get.new(uri)) do |response|
+              wrapped = HttpResponse.new(
+                status: response.code.to_i,
+                headers: response.each_header.to_h,
+                body: response,
+                final_url: url
+              )
+              return yield(wrapped)
+            end
+          end
+        rescue Timeout::Error, IOError, SystemCallError => e
+          raise TransientProcessingError, "public_link_network_error: #{e.class.name}"
+        end
 
         def request(url, klass)
           uri = URI.parse(url)

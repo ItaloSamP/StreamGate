@@ -8,4 +8,7 @@ module SgWorker
 
   # The message is the error_code recorded on the job.
   class FileNotClearedError < TerminalProcessingError; end
+
+  # The message is the error_code recorded on the job.
+  class ProcessingLimitError < TerminalProcessingError; end
 end
