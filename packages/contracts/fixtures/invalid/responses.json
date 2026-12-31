@@ -1,5 +1,8 @@
 [
-  { "case": "campo a mais na rota pública", "expect": "corpo.data.dataset: campo fora do contrato",
+  { "case": "padrão vale para o texto inteiro, não para uma das linhas", "expect": "corpo.data.id: fora do padrão ^[a-z]+_[0-9a-f]{6,32}$",
+    "method": "GET", "path": "/session", "status": 200,
+    "body": { "data": { "id": "sess_19cd02\nx", "expires_at": "2026-12-27T01:20:00Z", "mfa_confirmed_at": null, "csrf_token": "abc123" }, "meta": { "request_id": "req_7c1e42" } } },
+  { "case": "campo a mais na rota pública","expect": "corpo.data.dataset: campo fora do contrato",
     "method": "GET", "path": "/public/link", "status": 200,
     "body": { "data": { "organization_name": "Organização Exemplo", "request_name": "Filiais", "requested_by": "Equipe de Dados", "contact": null, "accepted_types": ["csv"], "max_bytes": 1000, "dataset": "vendas_filiais" } } },
   { "case": "campo obrigatório ausente", "expect": "corpo.data.csrf_token: falta",
