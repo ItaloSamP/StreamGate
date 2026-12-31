@@ -89,7 +89,16 @@ describe('dashboard command center adapter', () => {
       role: 'operator',
       dismissedAlertIds: [],
     })
+    const warehouseDetail = (role: 'owner' | 'reviewer') => buildDashboardCommandCenterModel({
+      dashboard: currentDashboard(),
+      jobs: [],
+      uploads: [],
+      role,
+      dismissedAlertIds: [],
+    }).sourceHealth.rows.find((row) => row.name === 'warehouse')?.detail
 
+    expect(warehouseDetail('owner')).toBe('clickhouse_unavailable')
+    expect(warehouseDetail('reviewer')).toBe('fallback ativo')
     expect(adminModel.sourceHealth.rows.find((row) => row.name === 'warehouse')?.detail).toBe('clickhouse_unavailable')
     expect(operatorModel.sourceHealth.rows.find((row) => row.name === 'warehouse')?.detail).toBe('fallback ativo')
   })

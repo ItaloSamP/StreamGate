@@ -7,7 +7,9 @@ import {
   type DashboardCommandCenterModel,
   type DashboardDetailTarget,
   type DashboardExportKind,
+  type DashboardRole,
 } from '@/shared/lib/dashboard-command-center'
+import { isAdministrator } from '@/shared/lib/auth'
 import type { DashboardRealtimeState } from '@/shared/lib/dashboard-realtime'
 
 type QuickUploadState = {
@@ -333,13 +335,13 @@ export function DashboardAlertStrip({
   onDismiss,
 }: {
   model: DashboardCommandCenterModel
-  role: 'operator' | 'admin' | 'service_account'
+  role: DashboardRole
   onReview: (alertId: string, reason: string) => void
   onDismiss: (alertId: string, reason: string) => void
 }) {
   const [reason, setReason] = useState('')
   const alert = model.alerts.rows[0]
-  const canDismiss = role === 'admin'
+  const canDismiss = isAdministrator(role)
   const reasonReady = reason.trim().length >= 8
 
   if (!alert) {

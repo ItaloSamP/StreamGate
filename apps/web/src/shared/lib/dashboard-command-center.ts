@@ -1,4 +1,5 @@
 import { buildCsv, formatDateTime, formatNumber, maskOperationalPayload } from '@/shared/lib/operational-utils'
+import { isAdministrator } from '@/shared/lib/auth'
 import type {
   AnalyticsDashboardAlert,
   AnalyticsDashboardEvent,
@@ -10,10 +11,11 @@ import type {
   AnalyticsDashboardTimeseriesPoint,
   AnalyticsDashboardWorkerLive,
   JobSummary,
+  AuthUser,
   UploadSummary,
 } from '@/shared/lib/streamgate-api'
 
-export type DashboardRole = 'operator' | 'admin' | 'service_account'
+export type DashboardRole = AuthUser['role']
 export type DashboardModelStatus = 'live' | 'derived' | 'empty' | 'degraded' | 'backend-pending' | string
 export type DashboardTone = 'up' | 'down' | 'info' | 'warn' | 'neutral'
 export type DashboardExportKind = 'snapshot' | 'series' | 'heatmap' | 'event_log'
@@ -713,7 +715,7 @@ function buildSourceHealth(dashboard: AnalyticsDashboardSnapshot | null, role: D
       name,
       status: dependency.status,
       source: dependency.source ?? '--',
-      detail: role === 'admin'
+      detail: isAdministrator(role)
         ? dependency.fallback_reason ?? dependency.reason ?? '--'
         : dependency.fallback_reason || dependency.reason
           ? 'fallback ativo'

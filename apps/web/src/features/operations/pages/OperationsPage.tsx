@@ -8,6 +8,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { useAuth } from '@/features/auth/auth-context'
+import { isAdministrator } from '@/shared/lib/auth'
 import { formatDateTime, humanizeOperationalError } from '@/shared/lib/operational-utils'
 import {
   streamgateApi,
@@ -88,7 +89,7 @@ export function OperationsPage() {
     }
   }, [])
 
-  const isAdmin = session?.user.role === 'admin'
+  const isAdmin = isAdministrator(session?.user.role)
 
   function chooseOperation(next: OperationKind) {
     setOperation(next)

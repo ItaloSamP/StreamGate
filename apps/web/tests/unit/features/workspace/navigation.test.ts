@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { screenFor, screensOf, searchScreens, workspaceAreas } from '@/features/workspace/navigation'
+import { screenFor, screensOf, searchScreens, workspaceAreas, workspaceScreens } from '@/features/workspace/navigation'
 
 const labels = (query: string, role: 'admin' | 'operator' = 'admin') => searchScreens(query, role).map((screen) => screen.label)
 
@@ -15,6 +15,16 @@ describe('workspace navigation', () => {
     expect(screensOf('gestao', 'operator').map((screen) => screen.route)).toEqual(['/settings'])
     expect(screensOf('gestao', 'admin').map((screen) => screen.route)).toEqual(['/audit', '/settings'])
     expect(labels('auditoria', 'operator')).toEqual([])
+  })
+
+  it('gives the owner the admin menu and the reviewer no admin screen', () => {
+    const routes = (role: 'owner' | 'admin' | 'reviewer' | 'operator') => workspaceAreas.flatMap((area) => screensOf(area.id, role)).map((screen) => screen.route)
+
+    expect(routes('owner')).toEqual(routes('admin'))
+    expect(routes('owner')).toHaveLength(workspaceScreens.length)
+    expect(routes('reviewer')).toEqual(routes('operator'))
+    expect(routes('reviewer')).not.toEqual(expect.arrayContaining(['/audit']))
+    expect(routes('reviewer')).not.toEqual(expect.arrayContaining(['/operations']))
   })
 
   it('leaves no area without a screen for any role', () => {

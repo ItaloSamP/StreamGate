@@ -11,6 +11,7 @@ import {
 import { WorkspacePageFrame } from '@/features/dashboard/components/workspace-page-frame'
 import { ApiClientError } from '@/shared/lib/api-client'
 import { useAuth } from '@/features/auth/auth-context'
+import { isAdministrator } from '@/shared/lib/auth'
 import { useOperationalQueryState } from '@/shared/hooks/use-operational-query-state'
 import { buildCsv, buildOperationalQuery, downloadCsv, formatDateTime, humanizeOperationalError } from '@/shared/lib/operational-utils'
 import { streamgateApi, type AuditEvent, type PaginationMeta } from '@/shared/lib/streamgate-api'
@@ -28,7 +29,7 @@ const INITIAL_PAGINATION = { page: 1, per_page: 20, total_count: 0, total_pages:
 
 export function AuditPage() {
   const { session } = useAuth()
-  const isAdmin = session?.user.role === 'admin'
+  const isAdmin = isAdministrator(session?.user.role)
   const { query, queryKey } = useOperationalQueryState({ defaultSortBy: 'occurred_at', extraKeys: EXTRA_KEYS })
   const [reloadToken, setReloadToken] = useState(0)
   const [viewState, setViewState] = useState<AuditViewState>({

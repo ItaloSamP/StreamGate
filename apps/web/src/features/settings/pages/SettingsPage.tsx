@@ -1,6 +1,7 @@
 import { WorkspaceModule } from '@/features/dashboard/components/workspace-module'
 import { WorkspacePageFrame } from '@/features/dashboard/components/workspace-page-frame'
 import { useAuth } from '@/features/auth/auth-context'
+import { isAdministrator } from '@/shared/lib/auth'
 import { ConnectorProfilesPanel } from '@/features/settings/components/ConnectorProfilesPanel'
 import { GoogleDrivePanel } from '@/features/settings/components/GoogleDrivePanel'
 import { OrganizationAdminPanel } from '@/features/settings/components/OrganizationAdminPanel'
@@ -9,7 +10,7 @@ import { SecurityAdminPanel } from '@/features/settings/components/SecurityAdmin
 
 export function SettingsPage() {
   const { session } = useAuth()
-  const isAdmin = session?.user.role === 'admin'
+  const isAdmin = isAdministrator(session?.user.role)
 
   return (
     <WorkspacePageFrame pathname="/settings">

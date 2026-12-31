@@ -1,4 +1,5 @@
 import type { AuthUser } from '@/shared/lib/api/types'
+import { isAdministrator } from '@/shared/lib/auth'
 
 export type WorkspaceRole = AuthUser['role']
 
@@ -185,7 +186,7 @@ export const notificationsScreen: WorkspaceScreen = {
 const allScreens = [...workspaceScreens, notificationsScreen]
 
 export function canOpen(screen: WorkspaceScreen, role: WorkspaceRole) {
-  return !screen.adminOnly || role === 'admin'
+  return !screen.adminOnly || isAdministrator(role)
 }
 
 export function screenFor(pathname: string) {
