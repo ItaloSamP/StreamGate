@@ -32,7 +32,9 @@ module SafeHttp
 
     def call
       @deadline = now + total_timeout
-      Timeout.timeout(total_timeout) { follow }
+      # Without a class, Timeout raises something Net::HTTP does not rescue, and a socket still connecting
+      # stays open until the garbage collector finds it.
+      Timeout.timeout(total_timeout, Timeout::Error) { follow }
     rescue Timeout::Error
       failed(:timeout)
     rescue SocketError
@@ -136,8 +138,8 @@ module SafeHttp
       connection.max_bytes = max_bytes
       connection.use_ssl = uri.scheme == "https"
       connection.verify_mode = OpenSSL::SSL::VERIFY_PEER
-      # Net::HTTP closes the socket on its own timeout, not when the total deadline interrupts it. This
-      # one applies twice, to TCP and to TLS, so less than half of the time left keeps both inside it.
+      # This one applies twice, to TCP and to TLS, so less than half of the time left keeps both inside
+      # the total time.
       connection.open_timeout = [ connect_timeout, (@deadline - now) * 0.45 ].min.clamp(0.001..)
       connection.read_timeout = total_timeout
       connection.write_timeout = total_timeout

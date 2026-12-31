@@ -126,13 +126,34 @@ class SafeHttpTest < ActiveSupport::TestCase
       end
 
       with_dns({ HOST => [ [ "127.0.0.1" ] ] }) do
-        assert_kind(:timeout, name) { SafeHttp.get("https://#{HOST}:#{port}/", ports: [ port ], total_timeout: 0.4) }
+        # Long enough for the connection to exist on a busy machine: without one there is nothing to close.
+        assert_kind(:timeout, name) { SafeHttp.get("https://#{HOST}:#{port}/", ports: [ port ], total_timeout: 1) }
       end
       assert closed.pop(timeout: 1), name
     ensure
       server&.kill&.join
       listener&.close
     end
+  end
+
+  test "closes the socket when the total time ends during the handshake" do
+    listener = TCPServer.new("127.0.0.1", 0)
+    port = listener.addr[1]
+    # Without the shorter limit of its own, only the total time can interrupt the handshake.
+    SafeHttp::Connection.define_method(:open_timeout=) { |_| super(60) }
+
+    with_dns({ HOST => [ [ "127.0.0.1" ] ] }) do
+      assert_kind(:timeout) { SafeHttp.get("https://#{HOST}:#{port}/", ports: [ port ], total_timeout: 1) }
+    end
+    socket = listener.accept_nonblock
+    assert socket.wait_readable(1), "no handshake"
+    socket.readpartial(16_384)
+    assert socket.wait_readable(1), "still open"
+    assert_raises(EOFError) { socket.readpartial(1) }
+  ensure
+    SafeHttp::Connection.remove_method(:open_timeout=)
+    socket&.close
+    listener&.close
   end
 
   test "threads share one test authority" do

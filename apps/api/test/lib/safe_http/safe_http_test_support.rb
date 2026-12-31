@@ -1,6 +1,10 @@
 require "openssl"
 require "socket"
 
+# As in production. Loaded on demand, its files would spend the time limit of the first request, which
+# could then end before there is a connection.
+Rails.autoloaders.main.eager_load_namespace(SafeHttp)
+
 # A real local server and a fake DNS. Only the test thread sees the fake answers, and only the
 # loopback addresses it lists are treated as public.
 module SafeHttpTestSupport
