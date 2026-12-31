@@ -12,7 +12,7 @@ const user = { id: 'user_1', email: 'ana@example.com', full_name: 'Ana Costa', s
 
 let unread = 1
 
-function renderShell(path: string, role: 'admin' | 'operator', unavailable = false) {
+function renderShell(path: string, role: 'owner' | 'admin' | 'reviewer' | 'operator', unavailable = false) {
   window.history.pushState(null, '', path)
   const session = { id: 'sess_1', token_type: 'Bearer', access_token: 'token_test', expires_at: '2099-01-01T00:00:00Z' }
   storeAuthSession(createStoredAuthSession({ remember: true, user: { ...user, role }, session }))
@@ -121,6 +121,20 @@ describe('AppShell', () => {
     renderShell('/audit', 'operator')
 
     expect(screen.getByRole('heading', { name: 'Você não tem acesso a esta tela.' })).toBeInTheDocument()
+    expect(screen.queryByText('trilha secreta')).not.toBeInTheDocument()
+  })
+
+  it('recognizes the owner and opens the admin screens', () => {
+    renderShell('/audit', 'owner')
+
+    expect(screen.getByRole('button', { name: 'Sua conta: Ana Costa, Proprietário' })).toBeInTheDocument()
+    expect(screen.getByText('trilha secreta')).toBeInTheDocument()
+  })
+
+  it('recognizes the reviewer and keeps the admin screens closed', () => {
+    renderShell('/audit', 'reviewer')
+
+    expect(screen.getByRole('button', { name: 'Sua conta: Ana Costa, Revisor' })).toBeInTheDocument()
     expect(screen.queryByText('trilha secreta')).not.toBeInTheDocument()
   })
 

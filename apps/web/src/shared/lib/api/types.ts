@@ -904,7 +904,7 @@ export type AuthUser = {
   id: string
   email: string
   full_name: string
-  role: 'operator' | 'admin' | 'service_account'
+  role: 'owner' | 'admin' | 'reviewer' | 'operator' | 'service_account'
   status: 'invited' | 'active' | 'suspended'
   created_at?: string
   updated_at?: string

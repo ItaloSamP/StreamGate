@@ -10,7 +10,7 @@ class NotificationSetting < ApplicationRecord
 
   validates :user_id, uniqueness: true
   validates :webhook_url, presence: true, if: :webhook_enabled?
-  validate :webhook_url_must_be_https
+  validate :webhook_url_must_be_acceptable
 
   attr_accessor :webhook_secret
 
@@ -27,12 +27,10 @@ class NotificationSetting < ApplicationRecord
     self.webhook_secret_digest = Digest::SHA256.hexdigest(webhook_secret)
   end
 
-  def webhook_url_must_be_https
+  # Same rule as the delivery, so a URL that could never be called is refused here.
+  def webhook_url_must_be_acceptable
     return if webhook_url.blank?
 
-    uri = URI.parse(webhook_url)
-    errors.add(:webhook_url, :invalid) unless uri.is_a?(URI::HTTPS) && uri.host.present?
-  rescue URI::InvalidURIError
-    errors.add(:webhook_url, :invalid)
+    errors.add(:webhook_url, :invalid) unless SafeHttp::Url.parse(webhook_url)
   end
 end

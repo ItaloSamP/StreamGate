@@ -4,10 +4,13 @@ import { Link } from 'react-router-dom'
 import { CommandPalette } from '@/features/workspace/components/command-palette'
 import type { WorkspaceScreen } from '@/features/workspace/navigation'
 import type { AuthUser } from '@/shared/lib/api/types'
+import { isAdministrator } from '@/shared/lib/auth'
 import { Dialog } from '@/shared/components/ui/dialog'
 
 const roleLabels: Record<AuthUser['role'], string> = {
+  owner: 'Proprietário',
   admin: 'Administrador',
+  reviewer: 'Revisor',
   operator: 'Operador',
   service_account: 'Conta de serviço',
 }
@@ -94,7 +97,7 @@ export function Topbar({
             <>
               <h2>{screen.label}</h2>
               <p>{screen.about.purpose}</p>
-              <p><b>Como {roleLabel}:</b> {(user.role === 'admin' && screen.about.adminRole) || screen.about.role}</p>
+              <p><b>Como {roleLabel}:</b> {(isAdministrator(user.role) && screen.about.adminRole) || screen.about.role}</p>
               {screen.about.terms ? <p>{screen.about.terms}</p> : null}
               <button type="button" className="sg-close" onClick={close}>Fechar</button>
             </>

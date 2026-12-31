@@ -115,6 +115,20 @@ RSpec.describe SgWorker::Runtime::UploadReceivedProcessor, :postgres do
     expect(storage).to have_received(:read_object).once
   end
 
+  it "ignores the same event after the worker is killed in the middle of the file, and finishes it under a new event" do
+    killed = Class.new(Exception) # rubocop:disable Lint/InheritException
+    allow(storage).to receive(:read_object).and_raise(killed)
+    expect { process }.to raise_error(killed)
+    allow(storage).to receive(:read_object).and_return(csv)
+
+    expect(process).to eq(:duplicate)
+    expect(job).to include("status" => "processing")
+
+    expect(process("event_id" => "event_2")).to eq(:processed)
+    expect(job).to include("status" => "quarantined_with_warnings")
+    expect(attempts.map { |row| [row["attempt_number"], row["status"]] }).to eq([%w[1 started], %w[2 succeeded]])
+  end
+
   it "marks the attempt failed and retryable and releases the event reservation on a transient error" do
     allow(storage).to receive(:read_object).and_raise(SgWorker::TransientProcessingError, "storage timeout")
 

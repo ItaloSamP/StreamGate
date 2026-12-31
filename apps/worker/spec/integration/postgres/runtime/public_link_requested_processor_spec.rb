@@ -59,6 +59,15 @@ RSpec.describe SgWorker::Runtime::PublicLinkRequestedProcessor, :postgres do
     expect(warnings).to eq([{ "code" => "public_link_fetch_failed", "status" => "failed", "message" => "public_link_too_large", "retry_count" => "2" }])
   end
 
+  it "records the limit the link exceeded as the error of the job" do
+    allow(fetcher).to receive(:call).and_raise(SgWorker::ProcessingLimitError, "public_link_too_large")
+
+    expect { process }.to raise_error(SgWorker::ProcessingLimitError)
+
+    expect(job).to eq("status" => "failed", "error_code" => "public_link_too_large", "error_category" => "validation")
+    expect(query("SELECT status FROM analytics_job_snapshots")).to eq([{ "status" => "failed" }])
+  end
+
   it "keeps the job open and leaves a warning when the fetch will be retried" do
     allow(fetcher).to receive(:call).and_raise(SgWorker::TransientProcessingError, "timeout")
 

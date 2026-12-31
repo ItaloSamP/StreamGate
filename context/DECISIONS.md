@@ -361,6 +361,50 @@ Prazo maior contado da publicação: qualquer valor falha com fila longa e atras
 
 Uma mensagem pequena e uma coluna a mais por etapa; nenhum processo novo. O aviso não altera estado nem veredito. Detalhe: especificação, 8.3.
 
+## ADR 0018: Limites de leitura do worker
+
+- Status: Aceita e implementada no worker. A situação "grande demais para conferir" ainda não existe
+- Data: 2026-12-30
+
+#### Contexto
+
+A leitura precisa caber na memória do worker (1536 MB no compose). O dono do produto decidiu que o limite do produto é em bytes (200 MB para entrar, 50 MB para conferir na demo) e que linhas e células são só trava de proteção: alvo de 1.000.000 de linhas e 5.000.000 de células, piso de 250.000 e 2.500.000. Passar da trava é "grande demais para conferir", não falha.
+
+#### Decisão
+
+Trava de **500.000 linhas, 4.000.000 de células e 16.384 colunas**. O alvo não coube com folga.
+
+Pico de memória do contêiner (`memory.peak`, limite de 1536 MB), com antivírus simulado, Postgres, S3 e ClickHouse reais, em MB; dois valores são dois arquivos seguidos no mesmo processo:
+
+| Arquivo | Linhas x colunas | Pico |
+|---|---|---|
+| CSV de 100 MB (trava escolhida) | 400.000 x 10 | 1191, 1298 |
+| CSV de 100 MB (trava escolhida) | 500.000 x 8 | 1088, 1186 |
+| CSV só com linhas vazias, todas em quarentena | 500.000 x 8 | 977 |
+| CSV de 100 MB, nomes de 60 letras (252 MB de nomes somados) | 400.000 x 10 | 1182, 1280 |
+| CSV só com linhas vazias, nomes de 14 letras (61 MB de nomes) | 500.000 x 8 | 1083 |
+| CSV de 100 MB (alvo) | 1.000.000 x 5 | 1315, 1381; em outra execução 1498, 1529 |
+| CSV de 100 MB, 5.000.000 de células | 500.000 x 10 | morto por falta de memória |
+| CSV de 100 MB, 3.000.000 de células | 300.000 x 10 | 1119, 1178 |
+| XLSX, 3.000.000 de células | 299.999 x 10 | 562 |
+| `vendas_filiais` (33 MB) | 214.886 x 11 | 591 |
+
+Folga no pior caso medido da trava: 238 MB (15%).
+
+Para caber, o worker envia os registros ao ClickHouse em lotes de 10.000 linhas, solta as linhas do XLSX conforme viram registros e não procura cada coluna do CSV pelo nome.
+
+#### Alternativas
+
+Alvo (1.000.000 e 5.000.000): chegou a 7 MB do limite e morreu com 10 colunas. Ler em partes (especificação, 6.3): permite subir a trava e fica para a inspeção do M2a. Aumentar a memória do worker: a máquina da demo (ADR 0008) não foi medida.
+
+#### Consequências
+
+- Hoje quem passa da trava termina como processamento com falha, com o código do limite (`row_limit_exceeded`, `cell_limit_exceeded` etc.) e categoria `validation`. Mostrar "grande demais para conferir" (retido, ou disponível como "Não inspecionado") depende do estado do arquivo e da retenção do M2a.
+- Uma falha no meio da carga do ClickHouse pode deixar parte das linhas de um processamento; fica o aviso `clickhouse_load_failed`.
+- Um arquivo no limite leva minutos; o RabbitMQ encerra o canal de mensagem sem confirmação depois de 30 minutos (padrão do broker, não medido aqui).
+- Outros tetos do worker: JSON 50 MB; linha NDJSON 1 MB; cabeçalho CSV 1 MB; registro CSV 8 MB; partes de apoio do XLSX 32 MB; valores 150 MB; nomes de coluna repetidos, 64 MB somando os registros em quarentena (o relatório de qualidade os guarda de uma vez) e 256 MB somando todos (vão ao ClickHouse em pedidos de até 8 MB de nomes); arquivo, link público ou conteúdo extraído 100 MB (antivírus); número em JSON ou NDJSON com até 1.000 dígitos; de um registro que não é objeto, a quarentena guarda 4 KB.
+- No XLSX, o pacote é conferido antes de ser aberto, incluindo as entradas de pasta nos nomes e na contagem: XML só em UTF-8 ou UTF-16, referência de planilha só com nome simples em `worksheets/`, cada parte referida uma vez, não mais planilhas que partes e número no nome da parte dentro do limite de entradas.
+
 ## Reorganização v2 (2026-12-24)
 
 Pastas da API colapsadas por módulo sem renomear constantes; a renomeação para namespaces (`Assets::`, `Identity::`) acontece na fatia que reescrever cada módulo.

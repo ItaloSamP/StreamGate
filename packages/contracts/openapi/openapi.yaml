@@ -2530,8 +2530,10 @@ components:
         role:
           type: string
           enum:
-            - operator
+            - owner
             - admin
+            - reviewer
+            - operator
             - service_account
         status:
           type: string

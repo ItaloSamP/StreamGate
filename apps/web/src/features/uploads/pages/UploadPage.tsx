@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Button } from '@/shared/components/ui/button'
 import { WorkspacePageFrame } from '@/features/dashboard/components/workspace-page-frame'
 import { useAuth } from '@/features/auth/auth-context'
+import { isAdministrator } from '@/shared/lib/auth'
 import { streamgateApi, type ConnectorProfile, type JobSummary, type UploadSummary } from '@/shared/lib/streamgate-api'
 import { humanizeOperationalError } from '@/shared/lib/operational-utils'
 
@@ -52,7 +53,7 @@ const INITIAL_JOBS_STATE: ListState<JobSummary> = {
 export function UploadPage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const { session } = useAuth()
-  const isAdmin = session?.user.role === 'admin'
+  const isAdmin = isAdministrator(session?.user.role)
 
   const [uploadMode, setUploadMode] = useState<UploadMode>('file')
   const [connectorProfiles, setConnectorProfiles] = useState<ConnectorProfile[]>([])

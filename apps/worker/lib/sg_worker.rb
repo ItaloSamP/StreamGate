@@ -1,5 +1,8 @@
 # frozen_string_literal: true
 
+# Upper bound, in seconds, for one regular expression match.
+Regexp.timeout = 30
+
 require_relative "sg_worker/runtime/config"
 require_relative "sg_worker/runtime/logger"
 require_relative "sg_worker/runtime/id"

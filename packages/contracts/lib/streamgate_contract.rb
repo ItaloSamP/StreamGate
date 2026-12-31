@@ -306,10 +306,16 @@ class StreamgateContract
 
   def string_errors(rules, value, at)
     found = range_errors(rules, value.length, at, "minLength", "maxLength")
-    found << "#{at}: fora do padrão #{rules['pattern']}" if rules["pattern"] && !value.match?(Regexp.new(rules["pattern"]))
+    found << "#{at}: fora do padrão #{rules['pattern']}" if rules["pattern"] && !value.match?(whole_text_pattern(rules["pattern"]))
     found << "#{at}: formato sem suporte #{rules['format']}" if rules["format"] && !FORMATS.include?(rules["format"])
     found << "#{at}: data e hora inválida" if rules["format"] == "date-time" && !date_time?(value)
     found
+  end
+
+  # No JSON Schema, ^ e $ são o começo e o fim do texto; em Ruby, de cada linha.
+  def whole_text_pattern(pattern)
+    anchors = { "^" => "\\A", "$" => "\\z" }
+    Regexp.new(pattern.gsub(/\\.|\[(?:\\.|[^\]\\])*\]|[\^$]/) { |token| anchors.fetch(token, token) })
   end
 
   def date_time?(value)

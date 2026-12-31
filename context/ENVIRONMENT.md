@@ -58,7 +58,7 @@ Modelo em `.env.example` (copie para `.env`; nunca versione o `.env`). Ele traz 
 | `UPLOAD_SIGNED_URL_LIMIT_PER_IP`, `UPLOAD_REGISTER_LIMIT_PER_IP`, `UPLOAD_THROTTLE_WINDOW_SECONDS` | limites | código | não | sim |
 | `UPLOAD_VERIFY_OBJECT_BEFORE_REGISTER` | confere o objeto antes de registrar | `true` | não | sim |
 | `UPLOAD_MAX_BYTE_SIZE` | tamanho máximo | código | não | não |
-| `PUBLIC_LINK_MAX_BYTES` | teto da importação por URL | 10 GiB | não | não |
+| `PUBLIC_LINK_MAX_BYTES` | teto da importação por URL; o worker não aceita valor acima do padrão | 100 MB | não | não |
 
 ## Worker e antivírus
 
@@ -69,6 +69,8 @@ Modelo em `.env.example` (copie para `.env`; nunca versione o `.env`). Ele traz 
 | `CLAMAV_ENABLED` | `1` ou `0`; outro valor impede o worker de iniciar. `0` desliga o antivírus e só é aceito com `WORKER_ENV` igual a `development` ou `test` | 1 | sim |
 | `WORKER_ENV` | ambiente do worker; ausente vale como produção | - | fixada pelo compose em `development` |
 | `CLAMAV_HOST`, `CLAMAV_PORT` | clamd. Qualquer clamd usado precisa de `AlertExceedsMax yes`; no compose, `CLAMD_CONF_AlertExceedsMax` | `clamav`, 3310 | sim |
+
+Os tetos de leitura do worker (linhas, células, bytes) são constantes no código, sem variável: ver [ADR 0018](DECISIONS.md#adr-0018-limites-de-leitura-do-worker).
 
 ## Operação, retenção e painel
 

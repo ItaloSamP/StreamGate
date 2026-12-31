@@ -68,6 +68,29 @@ RSpec.describe SgWorker::Runtime::ClickhouseWarehouseLoader do
     expect(record_rows.to_json).not_to include("bob@example.com")
   end
 
+  it "sends the records of a large file in more than one request" do
+    stub_const("SgWorker::Runtime::ClickhouseWarehouseLoader::RECORD_INSERT_BATCH_SIZE", 2)
+    allow(client).to receive(:insert_json_each_row).and_call_original
+
+    loader.call(connection: connection, ids: ids, batch_id: "batch_fixture", parse_result: parse_result)
+
+    expect(client).to have_received(:insert_json_each_row).with("streamgate_records", anything).twice
+    expect(client.inserted.fetch("streamgate_records").map { |row| row.fetch(:row_number) }).to eq([2, 3, 4])
+    expect(client.inserted.fetch("streamgate_records").map { |row| row.fetch(:processed_at) }.uniq).to eq(
+      [client.inserted.fetch("streamgate_jobs").first.fetch(:processed_at)]
+    )
+  end
+
+  it "closes a request early when the column names in it are long" do
+    stub_const("SgWorker::Runtime::ClickhouseWarehouseLoader::RECORD_INSERT_NAME_BYTES", 1)
+    allow(client).to receive(:insert_json_each_row).and_call_original
+
+    loader.call(connection: connection, ids: ids, batch_id: "batch_fixture", parse_result: parse_result)
+
+    expect(client).to have_received(:insert_json_each_row).with("streamgate_records", anything).exactly(3).times
+    expect(client.inserted.fetch("streamgate_records").map { |row| row.fetch(:row_number) }).to eq([2, 3, 4])
+  end
+
   it "uses HMAC so identical rows have stable hashes without exposing the source value" do
     first = loader.send(:record_hash, { "email" => "alice@example.com" })
     second = loader.send(:record_hash, { "email" => "alice@example.com" })

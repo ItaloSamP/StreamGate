@@ -11,6 +11,7 @@ import {
 } from '@/features/operations/components/operational-readout'
 import { WorkspacePageFrame } from '@/features/dashboard/components/workspace-page-frame'
 import { useAuth } from '@/features/auth/auth-context'
+import { isAdministrator } from '@/shared/lib/auth'
 import { useOperationalQueryState } from '@/shared/hooks/use-operational-query-state'
 import { buildCsv, buildOperationalQuery, downloadCsv, formatDateTime, humanizeOperationalError } from '@/shared/lib/operational-utils'
 import { streamgateApi, type DlqMessage, type PaginationMeta, type QuarantineRecord } from '@/shared/lib/streamgate-api'
@@ -30,7 +31,7 @@ const INITIAL_PAGINATION = { page: 1, per_page: 20, total_count: 0, total_pages:
 
 export function QuarantinePage() {
   const { session } = useAuth()
-  const isAdmin = session?.user.role === 'admin'
+  const isAdmin = isAdministrator(session?.user.role)
   const { query, queryKey } = useOperationalQueryState({ defaultSortBy: 'created_at', extraKeys: EXTRA_KEYS })
   const [reloadToken, setReloadToken] = useState(0)
   const [viewState, setViewState] = useState<QuarantineViewState>({

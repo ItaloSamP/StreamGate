@@ -23,7 +23,8 @@ module SgWorker
 
         ARTIFACTS.map do |artifact_type|
           body = artifact_body(artifact_type, ids, batch_id, status, parse_result, generated_at)
-          payload = JSON.pretty_generate(body)
+          # Compact: programs read it, and indentation grows nested records.
+          payload = JSON.generate(body)
           storage_key = "artifacts/#{ids[:job_id]}/#{ids[:event_id]}/#{artifact_type}.json"
 
           storage_client.write_object(storage_key: storage_key, body: payload, content_type: CONTENT_TYPE)

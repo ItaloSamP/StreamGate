@@ -137,6 +137,116 @@ RSpec.describe SgWorker::Runtime::PublicLinkFetcher do
     expect(storage_client.written).to be_nil
   end
 
+  it "caps max_bytes at 100 MB" do
+    expect(described_class::MAX_BYTES).to eq(100 * 1024 * 1024)
+
+    head_response = SgWorker::Runtime::PublicLinkFetcher::HttpResponse.new(
+      status: 200,
+      headers: { "content-type" => "text/csv", "content-length" => ((100 * 1024 * 1024) + 1).to_s },
+      body: StringIO.new(""),
+      final_url: "https://data.example.com/huge.csv"
+    )
+    fake_client = Class.new do
+      define_method(:head) { |_| head_response }
+      define_method(:get) { |_| raise "should not be called" }
+    end.new
+
+    capped_fetcher = described_class.new(
+      storage_client: storage_client,
+      max_bytes: 200 * 1024 * 1024,
+      resolver: ->(_) { ["93.184.216.34"] },
+      http_client: fake_client
+    )
+
+    expect do
+      capped_fetcher.call(url: "https://data.example.com/huge.csv", storage_key: "uploads/external/huge.csv")
+    end.to raise_error(SgWorker::ProcessingLimitError, "public_link_too_large")
+
+    expect(storage_client.written).to be_nil
+  end
+
+  it "reads the response in chunks and stops as soon as max_bytes is exceeded" do
+    chunks_read = 0
+    chunked_body = Class.new do
+      define_method(:read_body) do |&block|
+        %w[12345 67890 ABCDE].each do |chunk|
+          chunks_read += 1
+          block.call(chunk)
+        end
+      end
+    end.new
+
+    head_response = SgWorker::Runtime::PublicLinkFetcher::HttpResponse.new(
+      status: 200,
+      headers: { "content-type" => "text/csv" },
+      body: StringIO.new(""),
+      final_url: "https://data.example.com/stream.csv"
+    )
+    get_response = SgWorker::Runtime::PublicLinkFetcher::HttpResponse.new(
+      status: 200,
+      headers: { "content-type" => "text/csv" },
+      body: chunked_body,
+      final_url: "https://data.example.com/stream.csv"
+    )
+    streaming_http_client = Class.new do
+      define_method(:head) { |_| head_response }
+      define_method(:get) do |_url, &block|
+        block.call(get_response)
+      end
+    end.new
+
+    streaming_fetcher = described_class.new(
+      storage_client: storage_client,
+      max_bytes: 8,
+      resolver: ->(_) { ["93.184.216.34"] },
+      http_client: streaming_http_client
+    )
+
+    expect do
+      streaming_fetcher.call(url: "https://data.example.com/stream.csv", storage_key: "uploads/external/stream.csv")
+    end.to raise_error(SgWorker::ProcessingLimitError, "public_link_too_large")
+
+    expect(chunks_read).to eq(2)
+    expect(storage_client.written).to be_nil
+  end
+
+  it "streams GET responses through NetHttpClient without buffering response.body" do
+    chunks_read = 0
+    fake_net_response = Class.new do
+      define_method(:code) { "200" }
+      define_method(:each_header) { { "content-type" => "text/csv" } }
+      define_method(:body) { raise "response.body must not be buffered" }
+      define_method(:read_body) do |&block|
+        %w[12345 67890 ABCDE].each do |chunk|
+          chunks_read += 1
+          block.call(chunk)
+        end
+      end
+    end.new
+
+    fake_http = Class.new do
+      define_method(:request) do |_req, &block|
+        raise "request must stream via block" unless block
+
+        block.call(fake_net_response)
+      end
+    end.new
+
+    allow(Net::HTTP).to receive(:start).and_yield(fake_http)
+
+    client = described_class::NetHttpClient.new
+    collected = []
+    client.get("https://data.example.com/stream.csv") do |response|
+      response.body.read_body do |chunk|
+        collected << chunk
+        break if collected.size == 2
+      end
+    end
+
+    expect(collected).to eq(%w[12345 67890])
+    expect(chunks_read).to eq(2)
+  end
+
   def fake_http_client
     Class.new do
       def head(_url)

@@ -15,6 +15,11 @@ export type CreateStoredAuthSessionInput = {
   remember: boolean
 }
 
+/** Proprietário e Administrador abrem as mesmas telas; o servidor confere a permissão de qualquer forma. */
+export function isAdministrator(role: AuthUser['role'] | undefined) {
+  return role === 'owner' || role === 'admin'
+}
+
 export function createStoredAuthSession({ user, session, remember }: CreateStoredAuthSessionInput): StoredAuthSession {
   return {
     user,

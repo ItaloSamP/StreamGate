@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../scan/malware_scanner"
+
 module SgWorker
   class Config
     SCANNER_OPTIONAL_ENVIRONMENTS = %w[development test].freeze
@@ -95,7 +97,7 @@ module SgWorker
 
     def configure_runtime(env)
       @max_retries = env.fetch("WORKER_MAX_RETRIES", "3").to_i
-      @public_link_max_bytes = env.fetch("PUBLIC_LINK_MAX_BYTES", (10 * 1024 * 1024 * 1024).to_s).to_i
+      @public_link_max_bytes = env.fetch("PUBLIC_LINK_MAX_BYTES", Runtime::MalwareScanner::MAX_BYTES.to_s).to_i
       @worker_internal_api_url = env.fetch("WORKER_INTERNAL_API_URL", "http://api:3000")
       @worker_internal_token = env.fetch("WORKER_INTERNAL_TOKEN", "streamgate-worker-dev-token")
     end

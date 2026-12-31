@@ -6,7 +6,12 @@ require "pathname"
 require "zip"
 require "stringio"
 require "tempfile"
-require "rexml/document"
+require_relative "csv_record_validator"
+require_relative "json_value_validator"
+require_relative "xlsx_archive_validator"
+require_relative "xlsx_minimal_reader"
+require_relative "xlsx_shared_strings"
+require_relative "xlsx_sheet_reader"
 
 module SgWorker
   module Processing
@@ -17,6 +22,32 @@ module SgWorker
       MAX_ZIP_ENTRIES = 50
       MAX_XLSX_ENTRIES = 1_000
       MAX_ZIP_EXPANSION_RATIO = 100
+      # A guard for the memory of the worker, not a product limit: the product limits bytes. See context/DECISIONS.md.
+      MAX_ROWS = 500_000
+      MAX_CELLS = 4_000_000
+      MAX_COLUMNS = 16_384
+      MAX_JSON_BYTES = 50 * 1024 * 1024
+      MAX_CSV_HEADER_BYTES = 1 * 1024 * 1024
+      MAX_NDJSON_LINE_BYTES = 1 * 1024 * 1024
+      MAX_XLSX_NON_SHEET_BYTES = 32 * 1024 * 1024
+      # Elements and attributes of the parts that Roo loads as a tree: workbook, styles and relationships.
+      MAX_XLSX_TREE_NODES = 1_000_000
+      # Values of a JSON file, nested ones included. Enough for MAX_CELLS in MAX_ROWS objects.
+      MAX_JSON_VALUES = MAX_ROWS + MAX_CELLS
+      # A longer number is refused.
+      MAX_JSON_NUMBER_DIGITS = 1_000
+      # What is kept of a record that is not an object.
+      MAX_INVALID_RECORD_BYTES = 4 * 1024
+      # The CSV library matches a quoted value with a regular expression, whose memory grows with the value.
+      MAX_CSV_RECORD_BYTES = 8 * 1024 * 1024
+      # Separators in one line of a CSV file, even inside quotes: the CSV library splits the line before it looks at the quotes.
+      MAX_CSV_LINE_SEPARATORS = 1_000_000
+      # A file can repeat one long text or one long column name in many records.
+      MAX_VALUE_BYTES = 150 * 1024 * 1024
+      # The quality report holds the names of every quarantined record at once.
+      MAX_QUARANTINED_KEY_BYTES = 64 * 1024 * 1024
+      # The names of all records go to ClickHouse a few at a time, so this bounds the traffic and the time, not the memory.
+      MAX_KEY_BYTES = 256 * 1024 * 1024
 
       def parse(content_type:, raw_content:)
         raw_content = read_content(raw_content)
@@ -138,7 +169,12 @@ module SgWorker
       end
 
       def parse_json(raw_content)
-        payload = JSON.parse(raw_content.to_s)
+        content = raw_content.to_s
+        raise SgWorker::ProcessingLimitError, "json_size_limit_exceeded" if content.bytesize > MAX_JSON_BYTES
+
+        check_utf8!(content, "invalid_json")
+        check_json_values!(content)
+        payload = JSON.parse(content)
         records = if payload.is_a?(Array)
                     payload
                   elsif payload.is_a?(Hash) && payload["records"].is_a?(Array)
@@ -147,59 +183,51 @@ module SgWorker
                     raise SgWorker::TerminalProcessingError, "json_records_required"
                   end
 
-        invalid_records = []
-        valid_records = []
-
-        records.each_with_index do |record, index|
-          unless record.is_a?(Hash)
-            invalid_records << invalid_record(index, "invalid_record", record)
-            next
-          end
-
-          normalized = record.transform_values { |value| value.to_s.strip }
-          if normalized.empty? || normalized.values.all?(&:empty?)
-            invalid_records << invalid_record(index, "empty_record", normalized)
-            next
-          end
-
-          valid_records << { row_number: index + 1, payload: normalized }
-        end
-
-        ParseResult.new(
-          input_rows: records.size,
-          valid_rows: valid_records.size,
-          invalid_rows: invalid_records.size,
-          invalid_records: invalid_records,
-          valid_records: valid_records
-        )
+        parse_records(records)
       rescue JSON::ParserError => e
-        raise SgWorker::TerminalProcessingError, "invalid_json: #{e.message}"
+        # Only the position goes to the log, never the content of the file.
+        raise SgWorker::TerminalProcessingError, "invalid_json: #{e.message[/line \d+ column \d+/]}"
+      end
+
+      def check_utf8!(content, code)
+        return if content.dup.force_encoding(Encoding::UTF_8).valid_encoding?
+
+        raise SgWorker::TerminalProcessingError, "#{code}: utf-8 required"
+      end
+
+      def check_json_values!(content)
+        JsonValueValidator.new(max_values: MAX_JSON_VALUES, max_number_digits: MAX_JSON_NUMBER_DIGITS).validate!(content)
       end
 
       def parse_ndjson(raw_content)
+        io = raw_content.respond_to?(:gets) ? raw_content : StringIO.new(raw_content.to_s)
+        line_number = 0
         records = Enumerator.new do |yielder|
-          if raw_content.respond_to?(:each_line)
-            raw_content.each_line do |line|
-              stripped = line.strip
-              yielder << JSON.parse(stripped) unless stripped.empty?
-            end
-          else
-            raw_content.to_s.each_line do |line|
-              stripped = line.strip
-              yielder << JSON.parse(stripped) unless stripped.empty?
-            end
+          while (line = io.gets("\n", MAX_NDJSON_LINE_BYTES + 1))
+            line_number += 1
+            raise SgWorker::ProcessingLimitError, "ndjson_line_limit_exceeded" if line.chomp.bytesize > MAX_NDJSON_LINE_BYTES
+
+            check_utf8!(line, "invalid_ndjson")
+            stripped = line.strip
+            next if stripped.empty?
+
+            check_json_values!(stripped)
+            yielder << JSON.parse(stripped)
           end
         end
 
         parse_records(records.lazy)
-      rescue JSON::ParserError => e
-        raise SgWorker::TerminalProcessingError, "invalid_ndjson: #{e.message}"
+      rescue JSON::ParserError
+        raise SgWorker::TerminalProcessingError, "invalid_ndjson: line #{line_number}"
       end
 
       def parse_xlsx(raw_content)
+        validate_xlsx_limits!(raw_content)
         if roo_available?
           begin
             return parse_xlsx_with_roo(raw_content)
+          rescue SgWorker::ProcessingError
+            raise
           rescue StandardError
             # Some generated/minimal XLSX files omit optional workbook parts
             # that Roo expects. Fall back to a conservative XML reader.
@@ -209,83 +237,62 @@ module SgWorker
         parse_xlsx_minimal(raw_content)
       end
 
+      def validate_xlsx_limits!(raw_content)
+        XlsxArchiveValidator.new(
+          max_rows: MAX_ROWS,
+          max_cells: MAX_CELLS,
+          max_columns: MAX_COLUMNS,
+          max_entries: MAX_XLSX_ENTRIES,
+          max_expansion_ratio: MAX_ZIP_EXPANSION_RATIO,
+          max_non_sheet_bytes: MAX_XLSX_NON_SHEET_BYTES,
+          max_tree_nodes: MAX_XLSX_TREE_NODES
+        ).validate!(raw_content)
+      end
+
       def parse_xlsx_with_roo(raw_content)
         require "roo" unless defined?(Roo)
         with_tempfile(raw_content, ".xlsx") do |file|
-          sheet = Roo::Spreadsheet.open(file.path).sheet(0)
-          headers = sheet.row(1).map { |header| header.to_s.strip }
-          raise SgWorker::TerminalProcessingError, "xlsx_header_required" if headers.empty? || headers.any?(&:empty?)
+          workbook = Roo::Spreadsheet.open(file.path)
+          sheet = XlsxSheetReader.new(workbook, XlsxSharedStrings.read(Zip::File.open_buffer(StringIO.new(raw_content))))
+          raise SgWorker::TerminalProcessingError, "xlsx_header_required" if sheet.empty?
 
-          records = (2..sheet.last_row).map do |row_number|
-            values = sheet.row(row_number)
-            headers.each_with_index.to_h { |header, index| [header, values[index].to_s.strip] }
-          end
+          headers = sheet.row(1).map { |header| header.to_s.strip }
+          raise SgWorker::TerminalProcessingError, "xlsx_header_required" if headers.any?(&:empty?)
+
+          check_column_limit!(headers.size)
+          data_rows = sheet.last_row - 1
+          check_row_limit!(data_rows)
+          check_cell_limit!(data_rows * headers.size)
+
+          # One row at a time, so that the size of the values is checked before all of them are copied.
+          records = (2..sheet.last_row).lazy.map { |row_number| headers.zip(sheet.take_row(row_number)).to_h }
           parse_records(records, first_row_number: 2)
         end
       end
 
       def parse_xlsx_minimal(raw_content)
-        rows = []
-        Zip::File.open_buffer(StringIO.new(raw_content)) do |zip|
-          rows = read_xlsx_rows(zip, read_xlsx_shared_strings(zip))
-        end
-
-        parse_xlsx_rows(rows)
-      rescue Zip::Error, REXML::ParseException => e
-        raise SgWorker::TerminalProcessingError, "invalid_xlsx: #{e.message}"
-      end
-
-      def read_xlsx_shared_strings(zip)
-        shared_entry = zip.find_entry("xl/sharedStrings.xml")
-        return [] if shared_entry.nil?
-
-        doc = REXML::Document.new(shared_entry.get_input_stream.read)
-        REXML::XPath.each(doc, "//*[local-name()='si']").map do |si|
-          si.get_elements(".//*[local-name()='t']").map(&:text).join
-        end
-      end
-
-      def read_xlsx_rows(zip, shared_strings)
-        sheet_entry = zip.find_entry("xl/worksheets/sheet1.xml")
-        raise SgWorker::TerminalProcessingError, "xlsx_sheet_required" if sheet_entry.nil?
-
-        doc = REXML::Document.new(sheet_entry.get_input_stream.read)
-        REXML::XPath.each(doc, "//*[local-name()='row']").map do |row|
-          xlsx_row_values(row, shared_strings)
-        end
-      end
-
-      def xlsx_row_values(row, shared_strings)
-        values = []
-        REXML::XPath.each(row, "*[local-name()='c']") do |cell|
-          index = column_index(cell.attributes["r"])
-          values[index] = xlsx_cell_value(cell, shared_strings)
-        end
-        values
-      end
-
-      def parse_xlsx_rows(rows)
-        headers = Array(rows.shift).map { |header| header.to_s.strip }
+        zip = Zip::File.open_buffer(StringIO.new(raw_content))
+        headers, rows = XlsxMinimalReader.new(max_columns: MAX_COLUMNS, max_cells: MAX_CELLS).read(zip)
         raise SgWorker::TerminalProcessingError, "xlsx_header_required" if headers.empty? || headers.any?(&:empty?)
 
-        records = rows.map do |row|
-          headers.each_with_index.to_h { |header, index| [header, row[index].to_s.strip] }
-        end
-        parse_records(records, first_row_number: 2)
+        parse_records(rows.lazy.map { |row| headers.each_with_index.to_h { |header, index| [header, row[index]] } }, first_row_number: 2)
+      rescue Zip::Error => e
+        raise SgWorker::TerminalProcessingError, "invalid_xlsx: #{e.message}"
       end
 
       def parse_parquet(raw_content)
         require "parquet" unless defined?(Parquet)
 
-        records = []
         with_tempfile(raw_content, ".parquet") do |file|
-          Parquet.each_row(file.path) do |row|
-            records << row
+          records = Enumerator.new do |yielder|
+            Parquet.each_row(file.path) { |row| yielder << row }
           end
+          parse_records(records.lazy)
         end
-        parse_records(records)
       rescue LoadError => e
         raise SgWorker::TerminalProcessingError, "parquet_runtime_unavailable: #{e.message}"
+      rescue SgWorker::ProcessingLimitError
+        raise
       rescue StandardError => e
         raise SgWorker::TerminalProcessingError, "invalid_parquet: #{e.message}"
       end
@@ -300,18 +307,44 @@ module SgWorker
       end
 
       def parse_records(records, first_row_number: 1)
+        row_count = 0
+        cell_count = 0
+        value_bytes = 0
+        key_bytes = 0
+        quarantined_key_bytes = 0
         invalid_records = []
         valid_records = []
 
         records.each_with_index do |record, index|
+          row_count += 1
+          check_row_limit!(row_count)
+
           row_number = first_row_number + index
           unless record.is_a?(Hash)
-            invalid_records << invalid_record(row_number - 1, "invalid_record", record)
+            cell_count += nested_value_count(record)
+            check_cell_limit!(cell_count)
+            text = json_text(record)
+            value_bytes += text.bytesize
+            check_value_limit!(value_bytes)
+            kept = text.bytesize > MAX_INVALID_RECORD_BYTES ? text.byteslice(0, MAX_INVALID_RECORD_BYTES).scrub("") : record
+            invalid_records << invalid_record(row_number - 1, "invalid_record", kept)
             next
           end
 
-          normalized = record.transform_keys(&:to_s).transform_values { |value| value.to_s.strip }
+          check_column_limit!(record.size)
+          cell_count += record.size
+          check_cell_limit!(cell_count)
+          value_bytes += record.each_value.sum { |value| value.to_s.bytesize }
+          check_value_limit!(value_bytes)
+
+          record_key_bytes = key_size(record.keys)
+          key_bytes += record_key_bytes
+          check_key_limit!(key_bytes)
+
+          normalized = record.transform_keys(&:to_s).transform_values { |value| stripped(value) }
           if normalized.empty? || normalized.values.all?(&:empty?)
+            quarantined_key_bytes += record_key_bytes
+            check_quarantined_key_limit!(quarantined_key_bytes)
             invalid_records << invalid_record(row_number - 1, "empty_record", normalized)
             next
           end
@@ -335,20 +368,42 @@ module SgWorker
         raise SgWorker::TerminalProcessingError, "invalid_csv: utf-8 required" unless text.valid_encoding?
 
         normalized_content = text.sub(/\A\xEF\xBB\xBF/, "")
-        io = StringIO.new(normalized_content)
-        csv = CSV.new(io, headers: true, col_sep: detect_delimiter(normalized_content), encoding: Encoding::UTF_8)
+        row_sep = normalized_content[/\r\n|\n|\r/] || "\n"
+        col_sep = detect_delimiter(normalized_content)
+        CsvRecordValidator.new(
+          max_rows: MAX_ROWS,
+          max_columns: MAX_COLUMNS,
+          max_header_bytes: MAX_CSV_HEADER_BYTES,
+          max_record_bytes: MAX_CSV_RECORD_BYTES,
+          max_line_separators: MAX_CSV_LINE_SEPARATORS
+        ).validate!(normalized_content, row_sep: row_sep, col_sep: col_sep)
+        csv = CSV.new(StringIO.new(normalized_content), headers: true, col_sep: col_sep, row_sep: row_sep, encoding: Encoding::UTF_8)
 
-        # Le a primeira linha para carregar os headers
         first_row = csv.shift
-        headers = csv.headers&.map { |header| header.to_s.strip }
-        raise SgWorker::TerminalProcessingError, "csv_header_required" if headers.nil? || headers.empty? || headers.any?(&:empty?)
+        headers = csv.headers.is_a?(Array) ? csv.headers.map { |header| header.to_s.strip } : []
+        raise SgWorker::TerminalProcessingError, "csv_header_required" if headers.empty? || headers.any?(&:empty?)
 
+        check_column_limit!(headers.size)
+        header_bytes = key_size(headers)
+
+        row_count = 0
+        cell_count = 0
         invalid_records = []
         valid_records = []
 
         process_csv_row = lambda do |row, index|
-          normalized = row.to_h.transform_values { |value| value.to_s.strip }
+          row_count += 1
+          check_row_limit!(row_count)
+          check_column_limit!(row.length)
+          cell_count += row.length
+          check_cell_limit!(cell_count)
+          check_key_limit!(row_count * header_bytes)
+
+          # CSV::Row#to_h looks up each header one by one, which never ends on a file with thousands of columns.
+          normalized = {}
+          row.each { |header, value| normalized[header] = value.to_s.strip unless normalized.key?(header) }
           if normalized.values.all?(&:empty?)
+            check_quarantined_key_limit!((invalid_records.size + 1) * header_bytes)
             invalid_records << {
               row_number: index + 2,
               code: "empty_row",
@@ -379,7 +434,7 @@ module SgWorker
       # rubocop:enable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
 
       def detect_delimiter(raw_content)
-        first_line = raw_content.to_s.each_line.first.to_s
+        first_line = raw_content.byteslice(0, MAX_CSV_HEADER_BYTES).b.each_line.first.to_s
         semicolon_count = first_line.count(";")
         comma_count = first_line.count(",")
         semicolon_count > comma_count ? ";" : ","
@@ -402,14 +457,55 @@ module SgWorker
         tempfile&.close!
       end
 
-      def column_index(reference)
-        letters = reference.to_s[/[A-Z]+/].to_s
-        letters.chars.reduce(0) { |sum, char| sum * 26 + char.ord - "A".ord + 1 } - 1
+      # Keeps the text it was given when there is nothing to remove, so that a repeated text stays in memory once.
+      def stripped(value)
+        text = value.to_s
+        result = text.strip
+        result.bytesize == text.bytesize ? text : result
       end
 
-      def xlsx_cell_value(cell, shared_strings)
-        value = cell.get_elements("*[local-name()='v']").first&.text.to_s
-        cell.attributes["t"] == "s" ? shared_strings[value.to_i].to_s : value
+      def nested_value_count(value)
+        case value
+        when Array then 1 + value.sum { |item| nested_value_count(item) }
+        when Hash then 1 + value.each_value.sum { |item| nested_value_count(item) }
+        else 1
+        end
+      end
+
+      # The names of the columns are written with every record, as JSON.
+      def key_size(keys)
+        keys.sum { |key| key.to_s.to_json.bytesize }
+      end
+
+      # A number too large for a float is read as infinity, which JSON cannot write.
+      def json_text(record)
+        JSON.generate(record)
+      rescue JSON::GeneratorError
+        raise SgWorker::TerminalProcessingError, "invalid_json: number out of range"
+      end
+
+      def check_value_limit!(bytes)
+        raise SgWorker::ProcessingLimitError, "value_size_limit_exceeded" if bytes > MAX_VALUE_BYTES
+      end
+
+      def check_key_limit!(bytes)
+        raise SgWorker::ProcessingLimitError, "value_size_limit_exceeded" if bytes > MAX_KEY_BYTES
+      end
+
+      def check_quarantined_key_limit!(bytes)
+        raise SgWorker::ProcessingLimitError, "value_size_limit_exceeded" if bytes > MAX_QUARANTINED_KEY_BYTES
+      end
+
+      def check_row_limit!(count)
+        raise SgWorker::ProcessingLimitError, "row_limit_exceeded" if count > MAX_ROWS
+      end
+
+      def check_cell_limit!(count)
+        raise SgWorker::ProcessingLimitError, "cell_limit_exceeded" if count > MAX_CELLS
+      end
+
+      def check_column_limit!(count)
+        raise SgWorker::ProcessingLimitError, "column_limit_exceeded" if count > MAX_COLUMNS
       end
     end
   end
